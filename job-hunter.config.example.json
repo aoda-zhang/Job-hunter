@@ -63,7 +63,8 @@
         "Node.js",
         "NestJS",
         "Express",
-        "Redux"
+        "Redux",
+        "Angular"
       ],
       "matchMode": "any",
       "minMatches": 2
