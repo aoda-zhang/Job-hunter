@@ -21,12 +21,20 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
   "phone": "+86 191 0263 2826",
   "city": "Chengdu, China",
   "salary_expectation": "",
-  "note": "apply DONE"
+  "note": "apply DONE",
+  "verification": {
+    "phone": "pass",
+    "identity": "pass",
+    "dates": "pass",
+    "answers": "pass",
+    "files": "pass",
+    "form": "pass"
+  }
 }
 ```
 
 - The file is a flat object: one key per field the application requires, value = the answer to fill. Key = the form label in `snake_case`, value = the configured answer, or `""` when the answer is unknown, unconfigured or unanswered (never `null`, never invented).
-- `note` is the only non-field key: `apply DONE` when this run submitted the application automatically, otherwise `blocked: <concrete blocker>` or `not applied: <reason>`.
+- `note` and `verification` are the only non-field keys. `note` is `apply DONE` when this run submitted the application automatically, otherwise `blocked: <concrete blocker>` or `not applied: <reason>`. `verification` is the mandatory post-fill check from `job-apply` §4c: `pass` or `fail: <what>` for `phone`, `identity`, `dates`, `answers`, `files`, `form`. It is written after the form is filled and before Submit; a missing or failed verification means no submission.
 - No job metadata inside the file (`jobId`, `company`, `ats`, `applyUrl`, …): the folder name identifies the vacancy, the report row carries the link and status.
 - Easy Apply: with `applications.easyApply.enabled: true`, record only the label during discovery and let `job-apply` fill one modal at a time; otherwise open the apply modal read-only once, record the fields it shows, close it — **discovery never fills or submits it**.
 - Folder name = company + published job title, spaces → hyphens, umlauts transliterated (`ä`→`ae`, `ö`→`oe`, `ü`→`ue`, `ß`→`ss`) and gender markers dropped: `AboutYou-Senior-TypeScript-Developer`, `Wolt-Senior-Software-Engineer`. Never use ids or dates in the name.

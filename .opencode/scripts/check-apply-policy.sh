@@ -76,5 +76,16 @@ if [ ${#CONTRADICTIONS[@]} -gt 0 ]; then
   exit 1
 fi
 
+# The mandatory post-fill verification and the China phone rule are safety
+# gates, not optional prose. Fail when either disappears from job-apply.
+APPLY_DOC="$REPO/.opencode/skills/job-apply/SKILL.md"
+for required in "## 4c. Mandatory post-fill verification" "Phone country is always China"; do
+  if ! grep -qF -- "$required" "$APPLY_DOC"; then
+    print -u2 -- "apply-policy: job-apply is missing the required safety gate: $required"
+    print -u2 -- "apply-policy: FAIL — restore the post-fill verification / China phone rule before applying"
+    exit 1
+  fi
+done
+
 print -- "apply-policy: OK"
 exit 0

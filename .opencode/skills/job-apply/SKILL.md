@@ -57,6 +57,7 @@ Any other missing field is not fatal for the whole run: fill what is known, leav
 
 ## 3. Hard rules
 
+- **Phone country is always China (中国) / +86.** Every phone country selector or dial-code dropdown must be set to China before typing the number, even when the form prefills Germany or the job is in Germany. Never accept another country. If the selector cannot be changed to China, stop that application, record `blocked: phone country selector locked to <country> (must be China +86)`, append a `help.json` entry, and never submit.
 - **English only on the form.** Everything typed into an application — free-text answers, motivation, additional information, cover letter, uploaded documents — is in **English**, whatever `common.preferredReportLanguage` says. The report language is for the user's report; it never changes what an employer receives.
 - Never create an account, set a password, verify an email, complete SSO, or accept an account-creation step. A form that requires registration is abandoned (`help.json` entry, `fixed`): the user's policy is to skip it.
 - When the phone country code is locked to a value other than the configured one, try the configured code first; if it cannot be set, abandon the application and record the blocker.
@@ -91,7 +92,7 @@ Any other missing field is not fatal for the whole run: fill what is known, leav
    - `required-only` — only when the form marks it required.
    - `always` — whenever the form offers it.
    - For a text box, paste the filled template. For a file upload, use the job's existing `<First>_<Last>_Cover_Letter.pdf`; create the JSON and render it first when the job has none, and upload it only when the accept list includes `.pdf`; otherwise record `blocked — cover letter file must be exported to PDF` and stop.
-8. Re-read the completed form. Check identity, phone, dates, salary and every yes/no answer against the config. Fix only with configured values.
+8. Run **§4c mandatory post-fill verification** on the completed form. Do not treat this as a memory check: read every value back from the live page, especially the phone country selector. Fix only with configured values, then re-verify. No Submit until every item passes.
 9. When `applications.externalApply` is `fill`: do not click Submit. Capture a screenshot, list any remaining required field, leave the tab open on the completed form, and record `applyStatus: "filled"` with `filledAt`. Never close the tab or reload away from the form.
 10. When `applications.externalApply` is `true` (or the legacy `submit`) and the form is complete: click Submit once. Verify a confirmation page or confirmation text/email. Record `applyStatus: "submitted"`, `appliedOn`, `applicationRef`. Close the tab only after the confirmation is captured. If a validation error appears and cannot be resolved from the config, record `blocked` and stop.
 11. On any unexpected error, record `failed` with the exact error text, append it to `help.json`, and continue with the next job.
@@ -107,7 +108,7 @@ Run only with `applications.enabled: true`, `applications.easyApply.enabled: tru
 3. Resume: use the CV already selected; upload `applicant.cvPath` only when the step has no valid resume. Cover letter: follow `applications.coverLetterMode`; when the modal offers a message box, use the shortened text version.
 4. Answer every screening question from §5, the config or an `answered` `help.json` entry. Never guess and never invent a project, number, language level, degree or date. A required question with no configured answer: close the modal, record `blocked: unanswerable <exact field>`, append one `help.json` entry, and continue with the next vacancy — never submit a partial form.
 5. Leave `Follow <company>` unchecked and `Mark as top choice` unselected unless the user asked. Never use `Tailor resume with AI` or any other AI-assist control.
-6. On the review page re-read every answer against §5. Re-check the daily halt file immediately before Submit; if it appeared, abort without submitting. Otherwise submit once. Verify a confirmation state (`Application submitted`, confirmation text or reference). Record `submitted` and the application-log row.
+6. On the review page run **§4c mandatory post-fill verification** against §5, including the phone country selector = China +86. Record the verification result in `fields.json`. Re-check the daily halt file immediately before Submit; if it appeared, abort without submitting. Only when every verification item is `pass`, submit once. Verify a confirmation state (`Application submitted`, confirmation text or reference). Record `submitted` and the application-log row.
 7. Close the modal and the tab before the next vacancy. A validation error that the config can answer may be fixed once; a repeated error is `failed` with the exact text.
 
 ## 4b. Inspect mode (`applications.externalApply: false` / `inspect`)
@@ -119,6 +120,36 @@ Run only with `applications.enabled: true`, `applications.easyApply.enabled: tru
 5. Never type, upload, check consent, or submit. Write the field map to `<run>/<Company>-<JobTitle>/fields.json` (folder = company + job title, e.g. `Wolt-Senior-Software-Engineer`; object of field → answer, `""` when unknown, plus `note`), then close the inspection tab immediately; do not leave it for a batch cleanup. The daily report carries only the `Apply form` status.
 6. Record `applyStatus: "not_started"`, `applyForm: "inspected"`, `applyChannel`, `applyUrl`, `coverLetterDraft` and `applyNote: "form inspected"`; use `applyForm: "blocked"` with the concrete blocker when the form cannot be reached.
 
+## 4c. Mandatory post-fill verification
+
+Run this after every form is filled and before any Submit, for both external and Easy Apply flows. It is mandatory, not a memory check: read the values back from the live page and compare them with the config/CV.
+
+**Phone country is always China — non-negotiable.** Every phone field with a country selector or dial-code dropdown must be set to **China (中国) / +86** before typing the number. Never accept a prefilled Germany (+49), US (+1) or any other country, even if the form, the job location or the ATS suggests it. The phone number is `191 0263 2826`; keep the country selector on China and do not duplicate the `+86` prefix. If the selector cannot be changed to China, close the form, record `blocked: phone country selector locked to <country> (must be China +86)`, append a `help.json` entry, and do not submit.
+
+Checklist, in this order:
+
+1. **Phone** — country selector shows China / +86; the full number matches `applicant.phone` (`191 0263 2826`); no other country, no duplicate prefix, no truncation, no missing digits.
+2. **Identity** — first name, last name, email exact; native-script names only where the form asks.
+3. **Dates** — date of birth, earliest start date, notice period exact.
+4. **Answers** — salary, work authorization, sponsorship, language levels, degree, office attendance, every yes/no answer against §5.
+5. **Files** — CV filename/content is the applicant's, cover letter is the right company/role or intentionally absent per `coverLetterMode`.
+6. **Form state** — every required field filled, no validation error, no hidden duplicate phone field left with another country.
+
+Fix any mismatch with configured values only, then re-read the fixed field. Write the result to `<run>/<Company>-<JobTitle>/fields.json`:
+
+```json
+"verification": {
+  "phone": "pass",
+  "identity": "pass",
+  "dates": "pass",
+  "answers": "pass",
+  "files": "pass",
+  "form": "pass"
+}
+```
+
+Use `"fail: <what>"` for a failed item. A failed item that cannot be fixed means `blocked` and no Submit. Only when every item is `pass` may you click Submit; after a step transition, validation error or prefill reload, run the verification again on the new step. A Submit without a recorded verification pass is a process failure: record `failed: verification missing` and never claim success.
+
 ## 5. Field mapping
 
 | Form field | Source | Rule |
@@ -129,11 +160,12 @@ Run only with `applications.enabled: true`, `applications.easyApply.enabled: tru
 | Native-script given name (e.g. `Vorname - Chinesisch`) | `applicant.nativeFirstName` | exact; empty → leave blank |
 | Date of birth / Birthday | `applicant.dateOfBirth` | exact ISO date (`1994-03-20`, shown as 20/03/1994 where the form asks for DD/MM/YYYY); never guess |
 | Email | `applicant.email` | exact |
-| Phone / Mobile | `applicant.phone` | exact, keep country code |
+| Phone country selector / dial code | China (中国) / `+86` | **mandatory**: select China before typing the number; never accept a prefilled Germany +49, US +1 or any other country; if the selector cannot be set to China → `blocked: phone country selector locked to <country> (must be China +86)` |
+| Phone / Mobile number | `applicant.phone` | `191 0263 2826`; keep the configured country code, no duplicate `+86`, no truncation; re-verify in §4c |
 | Current location / City | `applicant.currentCity` | empty → leave blank |
 | City on a form that only accepts German cities | `applicant.germanFormCity` | use it only when the form rejects the configured city |
 | "Have you worked at <company>?" / "Do you have relatives at <company>?" | `applications.screening.workedAtCompanyOrRelative` | exact Yes/No |
-| Country | derived from phone or location | never guess without config |
+| Country (address/residence) | `applicant.countryOfResidence` | never derive it from the job location; the phone country is separately and always China +86 |
 | Nationality (free text) | `applicant.nationality` | exact; **always `Chinese`** |
 | Country of citizenship (select) | `applicant.citizenships` | exact option text; **always `China`** when offered; blank when no option matches |
 | "Are you a national/citizen of <work country>?" | derived: `applicant.citizenships` vs the posting's work country | `Yes` only when the work country is in the list, otherwise `No`; the work country comes from the posting's stated location, never guessed |
@@ -196,6 +228,7 @@ Do not write `reports/job-index.json` (legacy). Record the same facts in `report
 - `applyAttemptedAt`: ISO date-time of the attempt.
 - `applicationRef`: confirmation number/text only when the site shows one.
 - `applyNote`: one short verifiable fact, e.g. `blocked: account creation required` or `filled: awaiting user submit`.
+- `verification`: `pass` only when §4c passed every item; otherwise `fail: <item>` (and no submission). Also store the per-item object in the job's `fields.json`.
 - `appliedOn`: set only when the application was actually submitted (user-confirmed, or `applications.externalApply: true` / `"submit"`).
 
 Write `reports/applications/YYYY-MM-DD.md` (create the directory when missing), merge with an existing file, never delete rows:
