@@ -179,6 +179,10 @@ Use `"fail: <what>"` for a failed item. A failed item that cannot be fixed means
 | Require visa sponsorship | `applications.screening.requiresSponsorship` | `null` + required → blocked |
 | Earliest start date | `applications.screening.earliestStartDate`, else `applicant.availableInGermanyFrom` | exact wording from config |
 | Notice period | `applications.screening.noticePeriod` | exact |
+| Current employer | `applicant.currentEmployer` | exact; empty + required → blocked |
+| Desired weekly hours / "hours per week" | `applications.screening.weeklyHours` | exact; empty + required → blocked |
+| Criminal record declaration | `applications.screening.criminalRecordDeclaration` | exact `Yes`/`No`; never default when the key is missing |
+| Additional / secondary employment | `applications.screening.additionalEmployment` | exact `Yes`/`No`; never default when the key is missing |
 | Expected salary | `applications.screening.salaryExpectation` | never invent; empty + required → blocked |
 | Years of experience | `applications.screening.yearsOfExperience` | exact |
 | React years | `applications.screening.reactYears` | exact |

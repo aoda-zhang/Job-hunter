@@ -105,7 +105,8 @@
     "portfolioUrl": "",
     "cvPath": "",
     "availableInGermanyFrom": "",
-    "governmentEmployee": null
+    "governmentEmployee": null,
+    "currentEmployer": ""
   },
   "applications": {
     "enabled": false,
@@ -132,7 +133,10 @@
       "englishLevel": "",
       "highestEducation": "",
       "willingToRelocate": true,
-      "howDidYouHear": "LinkedIn"
+      "howDidYouHear": "LinkedIn",
+      "weeklyHours": "",
+      "criminalRecordDeclaration": "",
+      "additionalEmployment": ""
     }
   },
   "platforms": {
