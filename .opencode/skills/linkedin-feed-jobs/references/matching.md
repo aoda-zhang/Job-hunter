@@ -82,7 +82,6 @@ Never reject for these. Record the evidence in `Notes`:
 | Work mode | Stated mode; `mode not specified` when absent |
 | Employment type | Stated type; `employment not specified` when absent |
 | Seniority | Stated level; `level not specified` when absent |
-| JD language | Full JD outside `common.jdLanguages.include`; write `JD language: <language>` |
 | Poster type | `third party: <client>` / `third party: client not stated` / `poster type unclear` |
 | Time | `24h boundary` when applicable |
 

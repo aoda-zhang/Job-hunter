@@ -20,7 +20,7 @@ Apply the `Date` filter first and verify it is visibly active next to the search
 |---|---|---|
 | `date` | `Date` | on |
 | `employmentType` | `Type of employment` → `Full-time` from `common.employmentTypes` | **on** |
-| `language` | `Language` (`lang=en`) | off — read the JD instead |
+| `language` | `Language` (`lang=en`) | always off — the JD language is never a filter |
 | `remote` | `working from home` | off — read the posting |
 | `quickApply` | `Quick application` | off — it hides external-ATS postings |
 
@@ -31,12 +31,11 @@ Any dimension whose flag is `false` is judged from the posting itself, exactly l
 | effective lookback (`common.lookbackHours`, or `search.lookbackHours` when set) | `Date` filter | **Always applied** — date is scope, not match. `Last 24 hours` / `Last 3 days` / `Last 7 days` / `Last 14 days`, never a narrower window than configured. |
 | `common.employmentTypes` | `Type of employment` | Applied only when `filters.employmentType` is `true`. |
 | `common.workModes` | `working from home` (Remote) | Only when `filters.remote` is `true`, and only when the set is exactly `["Remote"]`. |
-| `common.jdLanguages.include` | `Language` | Only when `filters.language` is `true`. Judging the JD itself is always preferred. |
 | `common.technicalKeywords.include` | `Programming language` | Optional convenience filter; never needed, and not mapped by default. |
 | `common.seniority.include` | — | No equivalent. Judge from the title or explicit level wording. |
 | `common.countries`, `common.locations` | location field | Country comes from the domain; put configured cities in the field. |
 
-`filters.date` and `filters.employmentType` are the only two that should normally be on: the date defines scope, and full-time is reliable and cheap to bind. Keep `language`, `remote` and `quickApply` off so no valid JD is silently dropped by Indeed's buckets; judge those on the posting page instead.
+`filters.date` and `filters.employmentType` are the only two that should normally be on: the date defines scope, and full-time is reliable and cheap to bind. Keep `language`, `remote` and `quickApply` off so no valid JD is silently dropped by Indeed's buckets; judge work mode on the posting page. There is no language dimension at all now: a German-language JD is a normal candidate.
 
 Verified URL parameters — valid shortcuts, but only after confirming the page shows the same selection:
 
@@ -107,7 +106,7 @@ Record while the job is open; these are informational and never affect match/rev
 
 **Quick application form** — when `applications.easyApply.enabled` is `true`, record only `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`; otherwise open it once, read-only, and record every visible field into `<run>/<Company>-<JobTitle>/fields.json`, then close it. Discovery never fills, uploads or submits it in either mode; in manual mode the row stays with the user.
 
-**External form** — click `Continue to the application` once, record the ATS, host, final `applyUrl` and every field read-only. `job-apply` files it after the report; a blocker becomes `blocked: <reason>` in `fields.json` plus one entry in `.opencode/skills/job-apply/help.json`.
+**External form** — click `Continue to the application` once, record the ATS, host, final `applyUrl` and every field read-only. `job-apply` files it after the report; a blocker becomes `blocked: <reason>` in `fields.json` plus one entry in `help.json`.
 
 ## 8. Access boundaries
 

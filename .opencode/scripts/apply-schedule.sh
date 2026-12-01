@@ -4,8 +4,9 @@
 #
 # LinkedIn job search: schedules.linkedinJobSearch.times[] / .timezone
 # Indeed (weekly phase):        schedules.indeedJobSearch.times[] / .timezone
-# LinkedIn feed review:         schedules.linkedinFeedReview.times[] / .timezone
-#                               empty times array = no job
+# LinkedIn feed review:         platforms.LinkedIn.feedReview.enabled (or feedJobs.enabled)
+#                               schedules.linkedinFeedReview.times[] / .timezone
+#                               disabled when both flags are false; empty times = no job
 # Report expiry:                common.reportExpiryHours
 #                               event-driven: report-publish.sh arms a one-shot
 #                               launchd job at publish + TTL (no polling timer)
@@ -240,6 +241,13 @@ EOF
 }
 
 apply_feed_review() {
+  local feed_review feed_jobs
+  feed_review="$(jq -r '.platforms.LinkedIn.feedReview.enabled // false' "$CONFIG")"
+  feed_jobs="$(jq -r '.platforms.LinkedIn.feedJobs.enabled // false' "$CONFIG")"
+  if [ "$feed_review" != "true" ] && [ "$feed_jobs" != "true" ]; then
+    disable_job "$FEED_LABEL" "$FEED_PLIST" "feedReview.enabled and feedJobs.enabled are false; feed review job disabled"
+    return 0
+  fi
   if [ "$(jq -r '(.schedules.linkedinFeedReview // null) != null' "$CONFIG")" != "true" ]; then
     disable_job "$FEED_LABEL" "$FEED_PLIST" "no schedules.linkedinFeedReview block; feed review job disabled"
     return 0

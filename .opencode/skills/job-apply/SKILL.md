@@ -9,9 +9,11 @@ Run locally in this repository with the configured browser tools. This skill ins
 
 ## 1. Preconditions and scope
 
-Read `job-hunter.config.json` first, then `.opencode/skills/job-apply/help.json`. `help.json` is the blocked-field queue: an entry with `status: "answered"` supplies `answer` for that field, `open` still blocks, and `fixed` is already in the config. Never start filling without reading it.
+Read `job-hunter.config.json` first, then `help.json`. `help.json` is the blocked-field queue: an entry with `status: "answered"` supplies `answer` for that field, `open` still blocks, and `fixed` is already in the config. Never start filling without reading it.
 
-**Policy rule check (mandatory, before the first form).** Run `.opencode/scripts/check-apply-policy.sh`. It compares `applications.enabled`, `applications.externalApply`, `applications.easyApply.enabled` and `germanJdPass.enabled` with the prose in `.opencode/agents/` and `.opencode/skills/`. A non-zero exit means the docs contradict the config: stop, name the offending lines to the user, and submit nothing until they are fixed. Never resolve the conflict yourself by picking whichever sentence you read last — the config switch is authoritative.
+**Policy rule check (mandatory, before the first form).** Run `.opencode/scripts/check-apply-policy.sh`. It compares `applications.enabled`, `applications.externalApply` and `applications.easyApply.enabled` with the prose in `.opencode/agents/` and `.opencode/skills/`. A non-zero exit means the docs contradict the config: stop, name the offending lines to the user, and submit nothing until they are fixed. Never resolve the conflict yourself by picking whichever sentence you read last — the config switch is authoritative.
+
+**Language never gates a job.** Matching is stack-only: apply to every matched vacancy whatever language its JD is written in, and answer every form in English. A JD that requires German is still a candidate when the technical fit is real; never skip it for language and never claim a language level the config does not state.
 
 Run only when `applications.enabled` is `true`. Two independent switches decide what may be submitted:
 
@@ -22,7 +24,7 @@ Run only when `applications.enabled` is `true`. Two independent switches decide 
 
 **Daily application halt.** Before the first application and again before every submission, read `reports/runs/apply-halt-YYYY-MM-DD.json`. If it exists, submit nothing today, record `blocked: daily application halt active (<reason>)` and tell the user. Only the user may delete it; any platform anomaly writes it (§3).
 
-**External blockers (always).** For a matched external vacancy, attempt it. When it cannot be completed — login or account creation, a required unconfigured field, a rejected value, CAPTCHA, upload restriction, expired posting — set `note: "blocked: <reason>"` in that job's `fields.json` and append one object to `.opencode/skills/job-apply/help.json` with `status: "open"` (format in section 6a). One object per company + role + field; never duplicate an open entry.
+**External blockers (always).** For a matched external vacancy, attempt it. When it cannot be completed — login or account creation, a required unconfigured field, a rejected value, CAPTCHA, upload restriction, expired posting — set `note: "blocked: <reason>"` in that job's `fields.json` and append one object to `help.json` with `status: "open"` (format in section 6a). One object per company + role + field; never duplicate an open entry.
 
 When `job-discovery` already inspected the form inline, reuse its recorded fields instead of reopening the page.
 
@@ -30,7 +32,7 @@ Candidate vacancies:
 
 1. Read this run's report `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` and today's `reports/applications/YYYY-MM-DD.md`. When this skill runs as part of a discovery run, `HHMM` is that run's start time; never read or edit another run's report.
 2. **Pre-apply check (mandatory).** Before opening any form, read the previous job-search run's `job-audit.md` merged list plus this run's rows: a vacancy that appears in the previous run was already handled there. A feed-only run (no `job-audit.md`) is never the dedupe source. A candidate that matches is `skipped: already applied` — no form opened, no field filled, no second submission. With `common.dedupe.checkAppliedHistory: false` older history is not scanned. Record the count in this run's report.
-3. Take only rows in the matched tables of this run's report (or the agency/third-party table only when `applications.excludeThirdParty` is `false`). When the pass is scoped to one platform, take only that platform's rows. Never take `review`, excluded, expired or feed-sourced rows unless `applications.scope` explicitly says `review` or `all`.
+3. Take only rows in the matched tables of this run's report (or the agency/third-party table only when `applications.excludeThirdParty` is `false`). When the pass is scoped to one platform, take only that platform's rows. Never take `review`, excluded, expired or feed-sourced rows unless `applications.scope` explicitly says `review` or `all`. Apply to these rows in one pass, in report order; the JD language never splits or reorders them.
 4. Route by apply channel. With `applications.easyApply.enabled: true`, a confirmed one-click Apply control (LinkedIn Easy Apply, Indeed Quick application / `Schnellbewerbung`, or an Apply click that stays on the platform) goes to §4a. Otherwise require `easyApply: "no"` and an Apply click that leaves the platform for a third-party/employer page; verify the destination host is neither `linkedin.com` nor `indeed.com`/`smartapply.indeed.com`. If the flow stays on the platform, opens a one-click form, shows `unknown`, or the destination cannot be confirmed, skip the job, record `skipped: easy apply (manual mode)` and leave it to the user.
 5. Skip any job with `appliedOn` set or `applyStatus` in `filled`, `submitted`, `blocked` or `failed`, unless the user explicitly asks to retry that job.
 6. Skip any job whose normalized `company + title + city` matches an applied entry (index or applications log) from **another** platform when `common.dedupe.skipApplied` is `true`. Record `skipped: applied on <source>`. The user's rule: one vacancy is applied to once, on whichever platform saw it first.
@@ -39,15 +41,11 @@ Candidate vacancies:
 
 Never apply through a platform one-click apply flow unless `applications.easyApply.enabled` is `true` and §4a applies. Never apply to a job that is not in this run's report/index.
 
-## 1a. Both-lan pass (Part 2)
+## 1a. One-shot application
 
-A second, optional pass over German-language JDs that Part 1 deferred. Run it only after this run's `report.md` has been written and published, and only when `germanJdPass.enabled` is `true` and `applications.enabled` is `true`. It is a separate part: it never edits `report.md`, `job-audit.md` or `german-jd-audit.md`, never changes Part 1 counts, and never delays Part 1's publish.
+Apply to every matched vacancy in one pass, in report order, whatever language its JD uses. Language is never a filter and never changes the order here: a German JD is a normal match, never deferred, never left `pending` and never skipped because of its language. The report records the JD language for information only; `job-apply` does not use it to batch or order applications.
 
-1. Read this run's `<run>/german-jd-audit.md` and the local queue `reports/runs/both-lan-queue.md`. The full specification — eligibility gates, queue rules, `both-lan.md` format, ordering — is `job-discovery/references/german-jd-pass.md`.
-2. Process `interrupted` queue rows oldest first (only rows left by a hard stop), then this run's deferrals — one posting at a time, to the end of the list. Apply every eligibility gate in that reference §2.1: a candidate that passes is applied to, a candidate that fails is recorded with its reason, then the next posting is opened. There is no per-run cap, and no row is ever carried over as "pending": it is either applied, blocked, closed, skipped, or the run itself is stopped.
-3. Skip a posting only when the JD explicitly requires German and never names English (`germanJdPass.excludeGermanOnly`); a JD that says nothing about languages passes. Then apply with the normal field mapping and hard rules of this skill. Save first when `common.saveMatchedJobs` is `true`, draft the cover letter when `common.isNeededCover` is `true`, route a one-click apply through §4a when `applications.easyApply.enabled` is `true` (otherwise leave it to the user), and tag every `help.json` entry with `"pass": "both-lan"`.
-4. Write `<run>/both-lan.md` (reference §4), append the rows to `reports/applications/YYYY-MM-DD.md` with a `both-lan:` Notes prefix, update the queue, then publish the run folder again with `report-publish.sh` so the published copy contains the new file.
-5. A blocker is `blocked: <reason>` in `fields.json` plus one `help.json` entry; never guess a value. When the user answers an entry, that row is retried and becomes `applied` or `skipped` — it never sits in a "pending" state.
+If a row has no JD language recorded, open the posting and note it for the report, but do not change the application decision. A job that requires German is still applied to when the technical fit is real; the form is answered in English under the hard rules below.
 
 ## 2. Candidate data
 
@@ -188,6 +186,7 @@ Salary, availability and "tell us about yourself" free-text boxes use only the t
 
 Do not write `reports/job-index.json` (legacy). Record the same facts in `reports/applications/YYYY-MM-DD.md` and the job's Notes in this run's report:
 
+- `jdLanguage`: `English` / `German` / `Other` / `Unknown`, taken from the report row (or detected on the page when missing).
 - `easyApply`, `applyType`: `easy_apply` / `external` / `unknown`.
 - `applyStatus`: `not_started` / `filled` / `submitted` / `blocked` / `failed` / `skipped`.
 - `applyForm`: `inspected` / `blocked` / `not_external`.
@@ -211,7 +210,7 @@ Write `reports/applications/YYYY-MM-DD.md` (create the directory when missing), 
 
 Status values: `Inspected`, `Filled (awaiting submit)`, `Submitted`, `Blocked`, `Failed`, `Skipped`. `Blocked` means the form cannot be completed (missing required answer, login, upload restriction, or a daily halt); a policy decision (third party excluded, account creation, Easy Apply disabled) is `Skipped` and never `Blocked`; a submit that produced no confirmation page is `Failed` with `submission unconfirmed` in Notes. Notes name the exact blocker or missing config key. When `applications.externalApply` is `false` the row is `Inspected` and the daily report carries the field table.
 
-Update this run's report too (the file this run created, `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md`): set `External applications submitted` in the run summary (per-source column plus total), add `[filled MM-DD HH:MM]`, `[applied MM-DD HH:MM]` or `[apply blocked MM-DD HH:MM]` to the job's Notes as defined in `daily-report-format.md`, and keep the inspected field table in `<run>/<Company>-<JobTitle>/fields.json` **only for jobs that were not successfully submitted** (never in the report itself): `blocked`, `filled` (waiting for the user's Submit), `failed` and inspected-only rows keep their block; a job submitted successfully gets no block (its `Apply form` cell reads `Submitted`) and is recorded only in `reports/applications/`. A newly submitted row leaves its source section and moves to the global `Submitted` section (see `daily-report-format.md` 4.3), so renumber the source section's `#` and part totals, drop the row's apply-form block and renumber the remaining blocks. Every submitted row — external or Easy Apply — moves the same way. A row that was skipped because another platform already had the application is never touched.
+Update this run's report too (the file this run created, `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md`): set `External applications submitted` in the run summary (per-source column plus total), keep the report's `JD language` values accurate if one was detected late, add `[filled MM-DD HH:MM]`, `[applied MM-DD HH:MM]` or `[apply blocked MM-DD HH:MM]` to the job's Notes as defined in `daily-report-format.md`, and keep the inspected field table in `<run>/<Company>-<JobTitle>/fields.json` **only for jobs that were not successfully submitted** (never in the report itself): `blocked`, `filled` (waiting for the user's Submit), `failed` and inspected-only rows keep their block; a job submitted successfully gets no block (its `Apply form` cell reads `Submitted`) and is recorded only in `reports/applications/`. A newly submitted row leaves its source section and moves to the global `Submitted` section (see `daily-report-format.md` 4.3), so renumber the source section's `#`, drop the row's apply-form block and renumber the remaining blocks. Every submitted row — external or Easy Apply — moves the same way. A row that was skipped because another platform already had the application is never touched.
 
 `reports/applications/` is local only. Never publish it to `common.reportRepo`; it contains personal data.
 
@@ -219,7 +218,7 @@ Every result other than `submitted` — `blocked`, `filled`, `failed`, or `skipp
 
 ## 6a. Blocked-field queue (`help.json`)
 
-`.opencode/skills/job-apply/help.json` is the machine-readable blocked-field queue and the user's to-do list. It is local working state: never publish it, and never copy applicant values from `job-hunter.config.json` into it.
+`help.json` (repository root) is the machine-readable blocked-field queue and the user's to-do list. It is local working state: it is Git-ignored, never published, and never receives applicant values copied from `job-hunter.config.json`. The committed template is `help.example.json`; the schema is `help.schema.json`.
 
 Structure (enforced by `help.schema.json`):
 
@@ -237,8 +236,7 @@ Structure (enforced by `help.schema.json`):
       "kind": "field",
       "reason": "the concrete blocker",
       "status": "open",
-      "answer": null,
-      "pass": "both-lan"
+      "answer": null
     }
   ]
 }
@@ -247,20 +245,29 @@ Structure (enforced by `help.schema.json`):
 - `kind` is one of `field` (unconfigured or rejected value), `login`, `captcha`, `upload`, `infrastructure` (browser/relay failure), `unavailable` (expired, 404, blank page).
 - `status` is one of `open`, `answered`, `fixed`.
 - `answer` is `null` while `open`; a non-empty string once `answered` or `fixed`.
-- `pass` is optional: `both-lan` for a blocker from the Part 2 pass, absent (or `main`) for Part 1. It lets the user see which queue the question belongs to.
 
 Rules:
 
 - Before filling a form, read `help.json`. `status: "answered"` → use `answer` for that company + role + field. `open` → still blocks and is reported again. `fixed` → the value is already in `job-hunter.config.json`.
-- Every blocked submission appends one object: date, company, role, the exact field label (`null` when the blocker is not one field), `kind`, the concrete reason, `status: "open"`, `answer: null`, and `pass: "both-lan"` in the Part 2 pass.
+- Every blocked submission appends one object: date, company, role, the exact field label (`null` when the blocker is not one field), `kind`, the concrete reason, `status: "open"`, `answer: null`.
 - One object per company + role + field. When the same blocker reappears, update its `date`; never add a duplicate open object.
 - An entry with `company: "Any"` and `role: null` is a global rule (e.g. nationality), not a blocker: apply it to every form.
 - When the user answers, set `status: "answered"` and write the answer.
 - Once the value is in `job-hunter.config.json` (or the flow is fixed), set `status: "fixed"`.
 - `id` is `b-NNN`; the next id is the current maximum + 1. Never reuse or renumber an id.
 - Update `updatedAt` whenever the file changes.
-- Validate before saving: `jq empty .opencode/skills/job-apply/help.json`. Never leave a trailing comma, comment or duplicate key; the file must stay valid JSON.
+- Validate before saving: `jq empty help.json`. Never leave a trailing comma, comment or duplicate key; the file must stay valid JSON.
+
+## 6b. Blocked section in the daily report
+
+Every run that appends to `help.json` must also write the report's dedicated **Blocked / needs your answer** section (see `job-discovery/references/daily-report-format.md` §9). It is independent of the job tables and lists, for this run's date, one row per `help.json` entry — the exact question the user has to answer and what is blocked until then. Rebuild it from `help.json` after the last application of the run, never from memory:
+
+1. Read `help.json` and take every entry whose `date` equals the run date, plus every still-`open` entry from an earlier date that this run retried and failed again.
+2. Write one row per entry: `id`, company, role, blocked field (or the blocker kind when `field` is null), kind, the concrete reason, and the action needed (`answer the question in help.json` / `policy: apply manually` / `retry next run`).
+3. Link `help.json` by path and state the open count. Never paste applicant values into the report.
+4. The section exists only when there is at least one row; never write an empty section. A `fixed` entry from today is listed with status `fixed` so the user can see it was resolved without action.
+5. Keep the section in sync after any later blocker is appended in the same run.
 
 ## 7. Report back
 
-State: attempted, filled, submitted, blocked, failed, skipped; the per-job status list with links; the exact config keys needed to unblock anything; and which tabs are waiting for the user's Submit. Never claim a submit that was not confirmed on the page. Never close a filled tab.
+State: attempted, filled, submitted, blocked, failed, skipped; the per-job status list with links; today's `help.json` blockers with their ids and the exact question/config key needed to unblock each; and which tabs are waiting for the user's Submit. Never claim a submit that was not confirmed on the page. Never close a filled tab.

@@ -10,7 +10,7 @@
 #       reports/2026-11-24/2026-11-24-1500
 #
 # A run folder is published as a filtered tree: only report artifacts
-# (report.md, job-audit.md, german-jd-audit.md, both-lan.md, per-vacancy
+# (report.md, job-audit.md, per-vacancy
 # fields.json / cover-letter.json / *.pdf) are copied. Hidden scratch files
 # (.step2.py, .q1.tsv, .DS_Store, ...) never reach the report repo. A legacy
 # destination ending in report.md publishes the folder that contains it, so old
@@ -113,6 +113,9 @@ prune_report_repo() {
   find reports -type d -name '*.md' -prune -exec rm -rf {} + 2>/dev/null || true
   while IFS= read -r f; do
     rel="${f#reports/}"
+    case "${rel:t}" in
+      .*) rm -f "$f"; continue ;;
+    esac
     case "$rel" in
       *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json) ;;
       *) rm -f "$f" ;;
@@ -128,6 +131,9 @@ copy_report_tree() {
   local src="$1" target="$2" f rel copied=0 skipped=0
   while IFS= read -r f; do
     rel="${f#$src/}"
+    case "${rel:t}" in
+      .*) skipped=$((skipped + 1)); continue ;;
+    esac
     case "$rel" in
       *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json) ;;
       *) skipped=$((skipped + 1)); continue ;;

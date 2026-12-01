@@ -5,7 +5,7 @@ description: Search LinkedIn posts by hiring keywords for the titles, locations 
 
 # LinkedIn Feed Jobs
 
-Read-only. Find hiring posts through keyword search, plus an optional Recent-feed pass when `platforms.LinkedIn.feedJobs.includeRecentFeed` is `true`, match them against the config, add matches to that feed pass's report. This skill runs **only inside the feed pass** (`feed-review-run.sh`, next to `linkedin-feed-review`); a normal job-search run must never load it or open the LinkedIn feed. Never apply, message, like, comment, react, repost, follow or connect. Never change `job-discovery` output.
+Read-only. Run only when `platforms.LinkedIn.feedJobs.enabled` is `true`; it is `false` in the shipped config, so the skill normally loads nothing and writes nothing. Find hiring posts through keyword search, plus an optional Recent-feed pass when `includeRecentFeed` is `true`, match them against the config, add matches to that feed pass's report. This skill runs **only inside the feed pass** (`feed-review-run.sh`, next to `linkedin-feed-review`); a normal job-search run must never load it or open the LinkedIn feed. Never apply, message, like, comment, react, repost, follow or connect. Never change `job-discovery` output.
 
 ## 1. Read config
 
@@ -21,7 +21,7 @@ Read `job-hunter.config.json`:
   - `locationTerms` (default empty) — extra search terms; when empty, use `common.locations`, then `common.countries`.
   - `includeRecentFeed` (default `true`).
 - `common.thirdPartyPostings` — third-party posting handling: `exclude` rejects them, `separate` and `include` keep them and note the client when stated.
-- `common.technicalKeywords`, `common.workModes`, `common.employmentTypes`, `common.seniority`, `common.jdLanguages` — soft signals, recorded in Notes; they never drop a post.
+- `common.technicalKeywords`, `common.workModes`, `common.employmentTypes`, `common.seniority` — soft signals, recorded in Notes; they never drop a post. The post's language is never a drop reason.
 - `common.preferredReportLanguage`, `common.reportRepo`.
 
 Stop and ask when `common.jobTitles.include` or `common.countries` is empty. When `platforms.LinkedIn.feedJobs.enabled` is `false`, report that the feed job search is disabled and stop.

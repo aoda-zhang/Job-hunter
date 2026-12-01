@@ -34,16 +34,24 @@
         "Frontend Developer",
         "Senior Frontend Developer",
         "React Developer",
-        "Senior React Developer"
+        "Senior React Developer",
+        "Frontend-Entwickler",
+        "Frontend Entwickler",
+        "Fullstack-Entwickler",
+        "Fullstack Entwickler",
+        "Softwareentwickler",
+        "Developer",
+        "Engineer",
+        "Frontend",
+        "Fullstack",
+        "Web",
+        "Software Developer",
+        "Full Stack Engineer",
+        "AI Engineer",
+        "React Native"
       ],
       "shallowExclude": [],
       "earlyStrictMatch": false
-    },
-    "jdLanguages": {
-      "include": [
-        "English"
-      ],
-      "maxRequiredLevel": {}
     },
     "technicalKeywords": {
       "include": [
@@ -57,7 +65,8 @@
         "Express",
         "Redux"
       ],
-      "matchMode": "any"
+      "matchMode": "any",
+      "minMatches": 2
     },
     "sortBy": "companySize",
     "sortDirection": "desc",
@@ -79,12 +88,6 @@
         "directory": "~/Desktop"
       }
     }
-  },
-  "germanJdPass": {
-    "enabled": false,
-    "reportFile": "both-lan.md",
-    "excludeGermanOnly": true,
-    "minStackMatches": 2
   },
   "applicant": {
     "firstName": "",
@@ -138,6 +141,7 @@
         "maxPagesPerQuery": 10
       },
       "feedReview": {
+        "enabled": false,
         "lookbackHours": 24,
         "maxPosts": 3,
         "searchTopics": [
@@ -168,7 +172,7 @@
         "replyLanguage": "auto"
       },
       "feedJobs": {
-        "enabled": true,
+        "enabled": false,
         "lookbackHours": 24,
         "searchKeywords": [
           "hiring",

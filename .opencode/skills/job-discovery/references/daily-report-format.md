@@ -28,7 +28,7 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 - The file is a flat object: one key per field the application requires, value = the answer to fill. Key = the form label in `snake_case`, value = the configured answer, or `""` when the answer is unknown, unconfigured or unanswered (never `null`, never invented).
 - `note` is the only non-field key: `apply DONE` when this run submitted the application automatically, otherwise `blocked: <concrete blocker>` or `not applied: <reason>`.
 - No job metadata inside the file (`jobId`, `company`, `ats`, `applyUrl`, …): the folder name identifies the vacancy, the report row carries the link and status.
-- Easy Apply: with `applications.easyApply.enabled: true`, record only the label in Part 1 and let `job-apply` fill one modal at a time; otherwise open the apply modal read-only once, record the fields it shows, close it — **discovery never fills or submits it**.
+- Easy Apply: with `applications.easyApply.enabled: true`, record only the label during discovery and let `job-apply` fill one modal at a time; otherwise open the apply modal read-only once, record the fields it shows, close it — **discovery never fills or submits it**.
 - Folder name = company + published job title, spaces → hyphens, umlauts transliterated (`ä`→`ae`, `ö`→`oe`, `ü`→`ue`, `ß`→`ss`) and gender markers dropped: `AboutYou-Senior-TypeScript-Developer`, `Wolt-Senior-Software-Engineer`. Never use ids or dates in the name.
 - The folder exists for every matched row that has an apply control: when Easy Apply automation is off, Easy Apply rows get a read-only field map; external rows get theirs plus the fill/blocker note. Third-party rows are included only when `common.thirdPartyPostings` is not `exclude`.
 - `report.md` never contains field tables; its `Apply form` cell carries only the short status.
@@ -45,7 +45,7 @@ Write human-readable text in `common.preferredReportLanguage`; fall back to Engl
 
 Translate: title, headings, table headers, labels, relative times, annotation markers.
 
-Do not translate: company names, job titles, technical terms, URLs, `YYYY-MM-DD` / `MM-DD`, field names, `You'd be a top applicant`.
+Do not translate: company names, job titles, technical terms, URLs, `YYYY-MM-DD` / `MM-DD`, field names, `You'd be a top applicant`, and the stable `JD language` values `English` / `German` / `Other` / `Unknown`.
 
 Use tables. Do not paste full JDs. Do not add scores, rankings, recommendations or candidate-fit judgments.
 
@@ -57,13 +57,14 @@ Use tables. Do not paste full JDs. Do not add scores, rankings, recommendations 
 
 Translate `Daily Job Findings`; keep ` — YYYY-MM-DD HH:MM` (the run's start time, minute precision).
 
-0. Run header (mandatory): run id, start time, end time, sources processed in this run, scope, apply-dedupe result
-1. Run summary
-2. Matched jobs — one section per source, in `sources` order (LinkedIn first, then Indeed)
-4. `Agency / third-party postings` — only with confirmed third-party postings that passed every other check
-5. Feed-sourced jobs — only with matching feed hiring posts
-6. `Submitted` — only when at least one application was submitted
-7. Exception note — only on failure
+- Run header (mandatory): run id, start time, end time, sources processed in this run, scope, apply-dedupe result
+- Run summary
+- Matched jobs — one section per source, in `sources` order (LinkedIn first, then Indeed)
+- `Agency / third-party postings` — only with confirmed third-party postings that passed every other check
+- Feed-sourced jobs — only with matching feed hiring posts
+- `Submitted` — only when at least one application was submitted
+- `Blocked / needs your answer` — an independent section listing today's `help.json` questions, written even when no job table exists
+- Exception note — only on failure
 
 `report.md` lists **only vacancies worth applying to** (matched and submitted). Review and excluded jobs are not tables in the report: every merged card, its final status and the exact reason live in `job-audit.md`.
 
@@ -82,6 +83,7 @@ Write it as a plain list directly under the title, before the summary:
 - Sources this run: LinkedIn (Indeed not run in this pass)
 - Scope: all of Germany (no city limit)
 - Search titles (in order): <common.searchTitles, separated by ·>
+- JD language: English N · German M · Other/Unknown K
 - Platform filters (verified): Past 24 hours · Full-time
 - Apply dedupe: previous job-search run's `job-audit.md` merged list and today's `reports/applications/` checked before the run; N already-applied hits; none re-applied
 - Saved: N matched jobs saved on the platform (LinkedIn N · Indeed N); M not saved
@@ -89,14 +91,15 @@ Write it as a plain list directly under the title, before the summary:
 ```
 
 - `Saved` is written only when `common.saveMatchedJobs` is `true`; name each not-saved reason in the audit, not in the header.
-- `Deferred German JDs: N` is written only when `germanJdPass.enabled` is `true` and N > 0: `N` postings whose title passed and whose JD is German, listed in `german-jd-audit.md` and worked by Part 2 after this report is published. They are never part of `Matched`, `Excluded` or `Needs manual review`. When `german-jd-audit.md` exists, link it next to the `job-audit` link.
+- `JD language` counts the matched rows by the language recorded in the `JD language` column. It is report information only; it never filters or orders applications.
+- `Open questions` is written only when today's `help.json` has at least one entry: `N blocked jobs need an answer — see Blocked / needs your answer and help.json`. It is a count of today's entries, not a job-table row.
 
 - `Platform filters (verified)` describes only the organic lists actually read. When any collected card came from a block the pills do not control (promoted / `Verified job` slot, `Viewed` strip, semantic landing page), state that in `limitations`; never imply the whole dataset was date-filtered.
 - `Start` = the moment the run started searching; `End` = the moment report, index and audit were finished. Both in local time with minutes; keep the timezone label on the start line only.
 - Take both values from the same clock source; never write a planned or estimated end time.
 - `Apply dedupe` must state the real result of the pre-run check. When it skipped jobs, name the count and keep the skipped rows out of every table.
 
-When `common.report.splitBySource` is `false`, section 3 is a single matched section with the same parts; everything else is unchanged.
+When `common.report.splitBySource` is `false`, section 3 is a single matched section with one merged table and the same columns; everything else is unchanged.
 
 Apply the evidence rules (section 10) and cross-day rules (section 11) to the report.
 
@@ -126,7 +129,7 @@ Mandatory in every run, but written to `<run>/job-audit.md`, never into `report.
 | 3 | adesso SE | Trainee SAP Software Developer (all genders) | [Open](https://www.linkedin.com/jobs/view/4467504321/) | JavaScript Developer | removed by shallow filter |
 ```
 
-- `Status / reason` is the final state after step 3, written in the report language, e.g. `标题不符合`, `第二层过滤：sap`, `早期严格匹配：标题不含配置职位`, `JD 为德语`, `延后：德语 JD（见 german-jd-audit.md）`, `JD 要求德语 B2 > 配置 A2`, `技术栈不符`, `匹配（Easy Apply）`, `匹配（外部投递）`, `需复核：工作模式未标注`, `上次已记录（跳过）`. Every row of the merged list gets exactly one final status.
+- `Status / reason` is the final state after step 3, written in the report language, e.g. `标题不符合`, `第二层过滤：sap`, `早期严格匹配：标题不含配置职位`, `技术栈不符（命中 1 < 2）`, `主技术栈 Java`, `匹配（Easy Apply）`, `匹配（外部投递）`, `需复核：工作模式未标注`, `上次已记录（跳过）`. Every row of the merged list gets exactly one final status.
 - `Search titles`: every search title that returned this vacancy, separated by ` · `.
 - `Link`: canonical URL, always `[Open](url)`.
 - `removed by shallow filter` requires an obviously wrong title (other function, or a `jobTitles.excludeWords` word). `Software Engineer`, `Developer`, `Engineer` and anything ambiguous **must** be `sent to JD review`.
@@ -159,9 +162,9 @@ Keep it short: one row group per metric, one column per source plus a total. Eve
 | Previously reported (skipped) | N | N | N |
 | Applied on another platform (skipped) | N | N | N |
 | Matched | N | N | N |
-| Of which Easy Apply / No Easy Apply | N / N | N / N | N / N |
 | Saved on the platform (matched rows) | N | N | N |
 | Needs manual review | N | N | N |
+| Blocked (open questions in `help.json`) | N | N | N |
 | Feed-sourced jobs | N | — | N |
 ```
 
@@ -170,14 +173,13 @@ Keep it short: one row group per metric, one column per source plus a total. Eve
 - Write `cannot determine` when unsupported; never estimate.
 - The audit JSONL keeps the full counts (excluded, third-party postings, inspected forms); the summary table shows only the rows above.
 - `Matched` includes confirmed third-party postings listed in `Agency / third-party postings`.
-- `Of which Easy Apply / No Easy Apply` adds up to `Matched`; it is a workflow split, not extra matches.
 - `Saved on the platform` counts matched rows saved or already saved this run; write `—` when `common.saveMatchedJobs` is not `true`.
-- `Previously reported (skipped)`, `Applied on another platform (skipped)` and `Feed-sourced jobs` are outside the JD sum.
+- `Previously reported (skipped)`, `Applied on another platform (skipped)`, `Blocked (open questions)` and `Feed-sourced jobs` are outside the JD sum. A blocked row still counts as matched; the blocked metric counts today's `help.json` entries, including entries whose job was already matched in an earlier run.
 - When `job-apply` filled or submitted forms, add an `External applications filled / submitted / blocked` row. It is outside the JD sum.
 
 ## 4. Matched jobs
 
-Do not group rows by city. Put the page location in the `City` column. Confirmed third-party postings go to section 4, not this table.
+Do not group rows by city. Put the page location in the `City` column. Confirmed third-party postings go to section 5, not this table.
 
 ### 4.1 Source sections
 
@@ -190,51 +192,33 @@ When `common.report.splitBySource` is `true` (default):
 
 - One section per source that has at least one matched row, in `sources` order (LinkedIn first, then Indeed).
 - Translate the heading in `common.preferredReportLanguage`; keep the platform name as configured.
-- `#` restarts at 1 in every source section; the per-source row total drives that section's part denominators.
+- `#` restarts at 1 in every source section; the per-source row total drives that section's table.
 - Do not write an empty source section.
 - With `splitBySource: false`, write a single `## Matched jobs` section and number continuously.
 
-### 4.2 Workflow split inside a source
+### 4.2 One merged table
 
-Split the section's matched jobs into exactly two parts, in this order. The split is a workflow split, not a filter: it never creates, removes or reclassifies a match. Submitted rows are not part of this split; they live in the global `Submitted` section (4.3).
+Write every matched job of the source section in **one table**. Never split it into `Easy Apply` / `No Easy Apply` subheadings or parts: the `Easy Apply` column already states the channel. Presentation never creates, removes or reclassifies a match. Submitted rows leave this table for the global `Submitted` section (4.3).
 
-```markdown
-### Easy Apply (5/12)
-```
-
-- All matched jobs with `Easy Apply = Yes` that are not submitted, including top-applicant rows.
-- Keep the heading text `Easy Apply` in every language, or its localized equivalent of the column header.
-- The agent opens each one-click form once. When `applications.easyApply.enabled` is `true`, `job-apply` fills and submits it one at a time and the row moves to `Submitted`; otherwise the form is recorded read-only and the user applies manually.
-- Number = rows in this part / total non-submitted rows in this section.
-
-```markdown
-### No Easy Apply (7/12)
-```
-
-- Every other matched job that is not submitted: `Easy Apply = No`, plus `Unknown`.
-- These are the external applications. The form is inspected, recorded in `fields.json`, and filed by `job-apply` (fill/submit per `applications.externalApply`); when it cannot be filed, the blocker goes to `help.json`.
-- An `Unknown` row is allowed here only with `external redirect not verified` in Notes.
-- Keep the heading text `No Easy Apply` in every language.
-- Number = rows in this part / total non-submitted rows in this section.
+- `Easy Apply = Yes` rows are one-click applications. When `applications.easyApply.enabled` is `true`, `job-apply` fills and submits them one at a time; otherwise the form is recorded read-only and the user applies manually.
+- `Easy Apply = No` / `Unknown` rows are external applications. The form is inspected, recorded in `fields.json`, and filed by `job-apply` (fill/submit per `applications.externalApply`); when it cannot be filed, the blocker goes to `help.json`.
+- An `Unknown` row is allowed only with `external redirect not verified` in Notes.
 
 Ordering:
 
-- Easy Apply part first, then No Easy Apply part, inside every source section.
-- Within each part, put top-applicant rows first.
-- Within the No Easy Apply part, prefix top-applicant rows' Notes with `Top applicant`.
-- Within each part, follow `common.sortBy` (currently `companySize`) and `common.sortDirection` (`asc` default).
+- Put top-applicant rows first.
+- Prefix top-applicant rows' Notes with `Top applicant` when the platform marks them.
+- Then follow `common.sortBy` (currently `companySize`) and `common.sortDirection` (`asc` default).
 - Compare the lower bound: `11-50` → 11, `10001+` → 10001, `9,000` → 9000.
 - Ties keep discovery order. Unknown `common.sortBy` keeps discovery order.
-- Renumber `#` across both parts inside the source section; update internal references.
-- Each part is a separate table with the same header row; `#` stays continuous across parts of the same source.
-- Omit a part only when it has zero rows.
+- `#` restarts at 1 per source section and runs continuously through the one table; there are no part totals or part denominators.
 - Do not sort across sources: `sources` order always wins.
 
 Columns:
 
 ```markdown
-| # | Company | Notes | Apply form | Saved | Link | Size | Business | Title | City | Mode | Posted | Matched keywords | Easy Apply | Cover letter | Source |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| # | Company | Notes | Apply form | Saved | Link | Business | Title | City | JD language | Posted | Matched keywords | Easy Apply | Source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 ```
 
 | Column | Rule |
@@ -245,18 +229,16 @@ Columns:
 | Apply form | `Inspected` (fields in the vacancy folder's `fields.json`), `Blocked` (the form really cannot be completed: missing required answer, login, CAPTCHA, upload restriction), `Skipped: <reason>` (a policy decision: third party excluded, account creation required, one-click apply), `Unconfirmed` (a submit was clicked but no confirmation page appeared), `Submitted`, or `Not external` |
 | Saved | `Saved` (verified this run), `Already saved` (untouched), `Not saved: <reason>` (no save control, sign-in wall, control did not respond), or `—` when `common.saveMatchedJobs` is not `true` or the row is not a match |
 | Link | `[Open](canonical URL)` actually visited in this run |
-| Size | Range shown on the page, e.g. `51-200`, `9,000`, `10001+`; `Not specified` when absent |
 | Business (localized heading in other report languages) | One short phrase, only when the JD explicitly states the company's product, market or industry, e.g. `B2B logistics SaaS`; `Not stated` when absent; never infer from the company name, domain or another page; ≤ about 40 characters |
 | Title | As published, including `(m/f/d)` and `(all genders)`; replace `|` with `·` |
 | City | Page location as published; `Not specified` when absent; keep multiple cities in the page's order separated by ` · `; never infer or normalize to a configured city |
-| Mode | `On-site` / `Hybrid` / `Remote`; `Not specified` + review when absent; add ⚠️ when it conflicts with the JD |
+| JD language | Dominant language of the description: `English`, `German`, `Other` or `Unknown`. Report information only; never a filter, exclusion, deferral or application-order rule |
 | Posted | Relative time; mark reposts `(reposted)` |
 | Matched keywords | Only configured terms actually in the JD, comma-separated |
-| Easy Apply | `Yes` for a one-click platform apply, `No` for an external form, `Unknown` otherwise; ordering only, never a filter |
-| Cover letter | `Yes` / `No` / `Unknown` from the page or form; the letter itself is drafted for every matched row when `common.isNeededCover` is `true`, Easy Apply included |
+| Easy Apply | `Yes` for a one-click platform apply, `No` for an external form, `Unknown` otherwise; channel metadata, never a filter and never a table split |
 | Source | Platform name from `sources`; add the domain when ambiguous. Always the last column: the section heading already names the platform |
 
-Put location conflicts in Notes. Employment type and JD language are filters, not columns; put relevant evidence in Notes. For a German JD with English as the working language, state that evidence; never infer it.
+Put location conflicts in Notes. Employment type is a filter, not a column; put relevant evidence in Notes. The JD language is report information in the `JD language` column: never a filter, never an exclusion, never a deferral. Never infer it from the company or location — read it from the description.
 
 ### 4.3 `Submitted`
 
@@ -265,14 +247,14 @@ A single top-level section, always immediately before the excluded table (sectio
 ```markdown
 ## Submitted
 
-| # | Company | Notes | Apply form | Saved | Link | Size | Business | Title | City | Mode | Posted | Matched keywords | Easy Apply | Cover letter | Source |
+| # | Company | Notes | Apply form | Saved | Link | Business | Title | City | JD language | Posted | Matched keywords | Easy Apply | Source |
 ```
 
 - Heading: `Submitted` (translated in the report language).
 - Only matched rows whose application was submitted (`applyStatus: "submitted"` / `appliedOn` set, `Apply form` = `Submitted`); excluded, review and feed rows never appear here.
 - Same columns as Matched jobs. Number `#` from 1 across the whole section.
 - Order by `sources` order first (LinkedIn, then Indeed), then `common.sortBy`/`common.sortDirection`; ties keep the order they had in the matched table.
-- When an application is submitted, move the row out of its source section into this section and renumber the source section's `#` and part totals.
+- When an application is submitted, move the row out of its source section into this section and renumber the source section's `#`.
 - These rows still count as matched in the run summary and in cross-day dedupe.
 
 ## 5. Agency / third-party postings
@@ -280,14 +262,14 @@ A single top-level section, always immediately before the excluded table (sectio
 Only with at least one confirmed third-party posting that passed every active check. Never write an empty section.
 
 - Heading: `Agency / third-party postings` (translated in the report language).
-- Same columns, evidence rules, keyword matching, part split (Easy Apply, then No Easy Apply) and ordering as Matched jobs. A submitted row leaves this section for the global `Submitted` section. Number `#` from 1 inside this section; both heading denominators use this section's non-submitted total.
-- Rows from different sources keep `sources` order; the part split still comes first.
+- Same columns, evidence rules, keyword matching and ordering as Matched jobs; one merged table, no Easy Apply / No Easy Apply subheadings. A submitted row leaves this section for the global `Submitted` section. Number `#` from 1 inside this section.
+- Rows from different sources keep `sources` order.
 - `common.thirdPartyPostings` decides placement: `separate` = this section, `include` = normal matched rows, `exclude` = excluded table.
 - Confirm the poster is a staffing firm, headhunter, agency or platform posting for a client. "Clearly" means the JD states the relation; unclear goes to review.
 - `Company`: the posting company (the agency or platform). Notes start with `Third party: <client>` or `Third party: client not stated`, then one verifiable fact.
 - `Business`: the client employer's product, market or industry when the JD states it; `Not stated` otherwise.
-- Gate: a third-party posting must match every active filter exactly like a direct posting. A confirmed mismatch in title, JD language, language requirement level, keywords, work mode, employment type or seniority goes to Excluded with that reason, never here. An `unknown` on any active filter goes to Needs manual review, never here.
-- Never infer full-time, English JD, on-site/hybrid or a seniority level from the poster type; read it from the posting.
+- Gate: a third-party posting must match every active filter exactly like a direct posting. A confirmed mismatch in title, keywords, work mode, employment type or seniority goes to Excluded with that reason, never here. An `unknown` on any active filter goes to Needs manual review, never here.
+- Never infer full-time, on-site/hybrid or a seniority level from the poster type; read it from the posting. JD language is never a gate.
 - These rows count as matched in the summary, cross-day repeats and possible-duplicate checks.
 
 ## 6. Feed-sourced jobs
@@ -296,11 +278,11 @@ Only with at least one matching feed hiring post. Never write an empty section. 
 
 - Only confirmed matches; non-matching hiring posts appear nowhere.
 - Following status is irrelevant.
-- Role and location are mandatory; conflicting stack, mode, employment type, seniority or language goes in Notes, never a drop.
+- Role and location are mandatory; conflicting stack, mode, employment type or seniority goes in Notes, never a drop. The post's language is never a drop reason.
 - Never infer company, role or location.
 
 ```markdown
-| # | Company | Notes | Link | Title | Location | Mode | Posted | Matched keywords | Source |
+| # | Company | Notes | Link | Title | Location | Posted | Matched keywords | Source |
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Example GmbH | From feed; hiring manager post | [Open](URL) | Senior Frontend Engineer | Berlin | Hybrid | 2h ago | React, TypeScript | LinkedIn Feed |
 ```
@@ -314,20 +296,20 @@ Only with at least one matching feed hiring post. Never write an empty section. 
 
 ## 7. Needs manual review
 
-Only with entries. Use the matched table. In Notes, name the unknown check (title / language / keywords / work mode / employment type) and the concrete reason (JD did not load, too short, truncated, mixed language, field not exposed). Group rows by source in `sources` order, then order them as in Matched jobs (Easy Apply first, then No Easy Apply) without adding the part headings; start top-applicant rows' Notes with `Top applicant`. An unknown check never becomes a match or an exclusion. Review rows are never saved: the `Saved` cell is `—`.
+Only with entries. Use the matched table. In Notes, name the unknown check (title / keywords / work mode / employment type) and the concrete reason (JD did not load, too short, truncated, field not exposed). Group rows by source in `sources` order, then order them as in Matched jobs; start top-applicant rows' Notes with `Top applicant`. An unknown check never becomes a match or an exclusion. Review rows are never saved: the `Saved` cell is `—`.
 
 ## 8. Excluded jobs
 
 Always the last job table.
 
 ```markdown
-| # | Company | Exclusion reason | Link | Title | City | Mode | Posted | Easy Apply | Cover letter | Source |
+| # | Company | Exclusion reason | Link | Title | City | Posted | Easy Apply | Source |
 |---|---|---|---|---|---|---|---|---|---|---|
 ```
 
 - `City`: page location; translate `Not specified` into the report language.
 - `Posted`: relative time, translated into the report language; `(reposted)` translated too; `Not specified` translated when absent.
-- `Exclusion reason`: name the dimension (JD language / language requirement / title / keywords / work mode / employment type / seniority / poster type) plus one short evidence fragment. **Write the whole reason in `common.preferredReportLanguage`** — dimension name and evidence prefix included; the quoted JD evidence may stay in its original language.
+- `Exclusion reason`: name the dimension (title / keywords / work mode / employment type / seniority / poster type) plus one short evidence fragment. **Write the whole reason in `common.preferredReportLanguage`** — dimension name and evidence prefix included; the quoted JD evidence may stay in its original language. JD language is never an exclusion reason.
 - `poster type` is a valid reason only when `common.thirdPartyPostings` is `exclude`; in `separate` or `include` mode a third-party posting is judged on the other dimensions.
 - Group similar reasons. Do not paste long JD passages.
 - Duplicate relationships may be noted; never double-count.
@@ -336,11 +318,35 @@ Always the last job table.
 - `Link` is mandatory: `[Open](URL)` for the page opened in this run.
 - Never use excluded URLs as a cross-day dedup key.
 
-## 9. Exception note
+## 9. Blocked / needs your answer
+
+An independent section for the user, not a job table. Write it in every run whose date appears in at least one `help.json` entry — even when the run matched nothing and has no other table. It answers one question: **what blocked today, and what exactly must I answer?**
+
+```markdown
+## Blocked / needs your answer
+
+Today's questions are in [`help.json`](../../../../help.json). N open.
+
+| ID | Company | Role | Blocked on | Kind | What happened | What is needed |
+|---|---|---|---|---|---|---|
+| b-055 | Example GmbH | Senior Frontend Engineer | Salary expectation | field | Required field; `applications.screening.salaryExpectation` is empty | Answer the salary in `help.json` (then the next run retries) |
+| b-056 | Another AG | Fullstack Developer | Apply form | captcha | reCAPTCHA image challenge on submit | Policy: apply manually |
+```
+
+- Source: read `help.json` at the repository root and take every entry whose `date` equals this run's date; also include an earlier `open` entry that this run retried and failed again (keep its original `date`, say `retried` in Notes). Never invent a blocker and never list an entry twice.
+- `Blocked on`: the exact `field` when present, else the localized `kind` (`login`, `captcha`, `upload`, `infrastructure`, `unavailable`) — e.g. `Login / account creation`.
+- `What happened`: the `reason`, shortened to one verifiable sentence.
+- `What is needed`: the concrete action — `Answer the question in help.json`, `Policy: apply manually`, `Retry next run`, or `Closed: job unavailable`. A `fixed` entry from today is listed with `What is needed` = `Resolved` so the user sees the answer was already absorbed into the config.
+- Keep the same ids as `help.json` (`b-NNN`); never renumber or reuse them.
+- Never copy applicant values, emails, phone numbers, addresses or uploaded file contents into this section.
+- When there is no entry for today, omit the section entirely — never write "None".
+- `job-discovery` reads the root `help.json` before writing the report and fills this section with today's entries; `job-apply` rebuilds it after its last submission/blocker so the section always matches the file.
+
+## 10. Exception note
 
 Only on a failed, interrupted or largely unusable run; always at the end. Cover what happened, how many rows it affected, and where it stopped. Maximum 3 lines. Never list routine parameters.
 
-## 10. Evidence and consistency
+## 11. Evidence and consistency
 
 - Use only facts visible on the page or verified in the browser.
 - Mark `matched` only when every active dimension is confirmed. `matched` includes confirmed third-party rows listed in `Agency / third-party postings`.
@@ -356,7 +362,7 @@ Only on a failed, interrupted or largely unusable run; always at the end. Cover 
 - A `Saved` state is reported only after it was verified in the browser; never assume a save succeeded.
 - Never output candidate-fit, salary or visa judgments.
 
-## 11. Previous-run dedupe
+## 12. Previous-run dedupe
 
 A report is a single run's snapshot. The skip source is the **single most recent earlier run** (same day or previous day, whichever is newer): every job ID / canonical URL in that run's `job-audit.md` **merged list** is skipped before opening — regardless of the status it ended with last time (matched, review, excluded, shallow-filtered or skipped) — and appears nowhere in this run's report. Only when that audit file is missing or has no merged list does the skip source fall back to the previous `report.md` tables; record that fallback in `limitations`.
 
@@ -376,7 +382,7 @@ With `common.dedupe.previousRunOnly` (`true` by default) no older run is read �
 - The same URL appears once per run file; a repeated vacancy may appear again in a later run only as `[reported MM-DD HH:MM]` after an explicit override.
 - Use `MM-DD HH:MM` in markers so a repeat points at the exact run.
 
-## 12. Update an existing report
+## 13. Update an existing report
 
 Only the current run's own file may be updated, and only by this run's later step (`job-apply`). Feed hiring posts belong to the separate feed pass. Never reopen or edit another run's report, and never merge two runs into one file.
 

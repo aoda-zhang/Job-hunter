@@ -5,6 +5,11 @@ description: Search LinkedIn posts by topic (frontend and Node.js fullstack in G
 
 # LinkedIn comment search
 
+**Disabled by default.** Run only when `platforms.LinkedIn.feedReview.enabled` is
+`true` and the feed pass was explicitly started. When it is `false` (the shipped
+config), load nothing, search nothing and write nothing — the daily job-search
+run never opens the feed.
+
 Read-only. Search LinkedIn posts by topic, select the posts worth commenting on,
 draft possible comment answers, write the report. Never post, comment, react,
 follow, connect or message.
@@ -17,9 +22,9 @@ through the topic searches in section 4.
 
 Read `job-hunter.config.json`:
 
-- `platforms.LinkedIn.feedReview` — `searchTopics`, `lookbackHours`, `maxPosts`
-  (target and cap, `3` in the shipped config), `maxQueries`,
-  `maxPagesPerQuery`, `excludeTopics`, `replyLanguage`.
+- `platforms.LinkedIn.feedReview` — `enabled` (must be `true`), `searchTopics`,
+  `lookbackHours`, `maxPosts` (target and cap, `3` in the shipped config),
+  `maxQueries`, `maxPagesPerQuery`, `excludeTopics`, `replyLanguage`.
 - `common.countries`, `common.locations` — Germany-relevance gate. Empty
   `common.locations` = whole country.
 - `common.technicalKeywords.include`, `.matchMode` — confirms a post is about the

@@ -28,7 +28,7 @@ flowchart TD
     D --> E[Jede Stellenseite öffnen]
     E --> F{Stelle noch aktiv}
     F -->|geschlossen| X[übersprungen und gezählt]
-    F -->|aktiv| G[Titel, Anbieter, JD-Sprache,<br/>Keywords, Modell, Art, Level prüfen]
+    F -->|aktiv| G[Titel, Anbieter, Primärstack,<br/>Keywords, Modell, Art, Level prüfen]
     G --> H[Treffer / Prüffall / kein Treffer]
     H --> I[reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md]
 ```
@@ -48,14 +48,17 @@ Die Prüfungen laufen in fester Reihenfolge und enden beim ersten bestätigten W
 
 ```bash
 cp job-hunter.config.example.json job-hunter.config.json
+cp help.example.json help.json
 ```
+
+Kopiere außerdem `help.example.json` als `help.json` ins Repo-Root (per Git ignoriert): Das ist deine Warteschlange blockierter Fragen; jeder Bericht wiederholt die heutigen Einträge im Abschnitt **Blockiert / braucht deine Antwort**.
 
 Bearbeite dann `job-hunter.config.json` (per Git ignoriert, deine Einstellungen bleiben lokal):
 
 1. **`common.searchTitles`** – die kurzen Jobtitel, die pro Lauf einzeln gesucht werden, ein Query pro Eintrag, z. B. `JavaScript Developer`, `Full-Stack Developer`.
 2. **`common.countries` / `common.locations`** – wo gesucht wird. Leere `locations` bedeutet das ganze Land.
 3. **`common.jobTitles.include`** – die akzeptierten Stellentitel, verwendet für Abgleich und Indeed-Standardsuche.
-4. **`common.jdLanguages.include`** und **`common.technicalKeywords`** – die Sprache und der Stack, mit denen du arbeiten kannst.
+4. **`common.technicalKeywords`** – der Stack, mit dem du arbeiten kannst, inklusive wie viele konfigurierte Begriffe eine JD mindestens zeigen muss (`minMatches`, Standard `2`). Die JD-Sprache ist kein Kriterium: deutsche, englische und gemischte Anzeigen werden gleich behandelt.
 5. Optional: `common.workModes`, `common.employmentTypes`, `common.seniority`, `common.thirdPartyPostings` (Standard `separate`).
 
 Dann:
@@ -81,23 +84,23 @@ Du sprichst immer nur mit dem Job-Hunter-Agenten. Er lädt `job-discovery` selbs
 | `common.lookbackHours` | ja | Veröffentlichungsfenster in Stunden. Steuert den Datumsfilter der Plattform und wird je Anzeige erneut geprüft. |
 | `common.searchTitles` | ja | Geordnete Liste kurzer Jobtitel, ein Query pro Eintrag, unverändert gesendet. |
 | `common.jobTitles.include` | ja | Akzeptierte Titelvarianten, für Abgleich und den flachen Titelfilter (nicht als Suchbegriff). |
-| `common.jdLanguages.*` | ja/nein | `include` (akzeptierte Sprachen), `maxRequiredLevel` (z. B. `{"German": "A2", "English": "C1"}`). Ein höheres Pflichtlevel wird als `language requirement` ausgeschlossen. Eine deutsche JD ist in Teil 1 nie ein Treffer. |
-| `germanJdPass` | nein | Teil 2, der optionale Deutsch-JD-Lauf: `enabled` (Standard `false`), `reportFile`, `excludeGermanOnly` (Standard `true`: nur eine ausdrückliche Nur-Deutsch-Anforderung wird übersprungen; eine JD ohne Sprachangabe zählt), `minStackMatches` (Standard `2` Treffer aus `common.technicalKeywords`; React ist nicht Pflicht). Er arbeitet die ganze Liste pro Lauf ab, eine Stelle nach der anderen, ohne Obergrenze. Bei `enabled: true` werden deutsche JDs mit passendem Titel nach `<run>/german-jd-audit.md` verschoben statt verworfen, und nach dem Veröffentlichen von Teil 1 bewirbt sich der Agent auf die starken Treffer und schreibt `<run>/both-lan.md`. Aus = deutsche JDs bleiben ausgeschlossen. |
-| `common.technicalKeywords.*` | ja | `include` = Technologien in der JD; `matchMode` = `any` (ein Begriff genügt) / `all`. |
+| `common.jobTitles.include` (deutsche Varianten) | nein | Deutsche Titelvarianten (`Frontend-Entwickler`, `Fullstack Entwickler`, `Softwareentwickler`, …) aufnehmen, damit deutschsprachige Anzeigen den Titelfilter passieren; die Übersetzung `Entwickler` → `Developer` gilt weiterhin. Die JD-Sprache selbst ist nie ein Filter. |
+| `common.technicalKeywords.minMatches` | nein | Standard `2`. Mindestzahl verschiedener `technicalKeywords.include`-Begriffe in der JD. Die Primärstack-Prüfung bleibt: Eine Java/Python-Stelle mit React-Erwähnung ist kein Treffer. |
+| `common.technicalKeywords.*` | ja | `include` = Technologien in der JD; `matchMode` = `any` (konfigurierte Begriffe zählen, aber mindestens `minMatches` verschiedene) / `all`. |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | nein | Optionale Filter. Alle Werte auflisten oder leer lassen = kein Filter. |
 | `common.thirdPartyPostings` | nein | `separate` (Standard) = eigene Tabelle `Agentur / Drittanbieter-Stellen`; `include` = mit normalen Treffern; `exclude` = ausgeschlossen. |
 | `common.skipPreviousReport` | nein | Standard `true`. Überspringt jede Stelle aus der Merged-List der letzten **Job-Suche** (`job-audit.md`), unabhängig vom Endstatus (matched, review, ausgeschlossen, flach gefiltert, übersprungen). Ein reiner Feed-Lauf schreibt keine `job-audit.md` und ist nie der letzte Lauf. Nur ohne diese Audit-Datei wird auf die Tabellen dieses Laufs zurückgegriffen; der Fallback wird vermerkt. |
 | `common.dedupe.crossSource` / `.skipApplied` | nein | Standard `true`. Dieselbe Stelle (Firma + Titel + Stadt) auf zwei Plattformen wird erkannt; nach einer Bewerbung wird sie anderswo nicht erneut geöffnet oder abgeschickt. |
-| `common.report.splitBySource` | nein | Standard `true`. Tagesbericht je Plattform in `sources`-Reihenfolge, je Abschnitt Easy Apply / No Easy Apply. |
+| `common.report.splitBySource` | nein | Standard `true`. Tagesbericht je Plattform in `sources`-Reihenfolge, je Abschnitt eine zusammengeführte Tabelle. |
 | `common.report.desktopCopy` | nein | Standard aus. Bei `enabled: true` kopiert die geplante Jobsuche ab `afterHour` (Standard `18`) die Berichtsdateien des Laufs nach `<directory>/JobHunter-<YYYY-MM-DD-HHMM>` (Standard `~/Desktop`). Versteckte Arbeitsdateien, `reports/runs/` und `reports/applications/` werden nie kopiert. |
 | `common.reportRepo` / `common.preferredReportLanguage` / `common.sortBy` / `common.sortDirection` / `common.isNeededCover` | nein | Wie zuvor: Push-Ziel, Berichtssprache, Sortierung, Anschreiben-Erstellung. |
 | `common.reportExpiryHours` | nein | Standard `0` (aus). Mit `common.reportRepo`: Der gepushte Bericht wird dort entfernt, sobald der veröffentlichende Commit älter als diese Stundenzahl ist. der Ablauf wird pro Veröffentlichung als einmaliger launchd-Job geplant (`reportExpiryCheckMinutes` wird ignoriert), `common.reportExpiryMode` ist `purge-history` (Standard: Branch auf einen leeren Root-Commit zurücksetzen) oder `delete-repo`. Der lokale Bericht bleibt erhalten. |
 | `common.saveMatchedJobs` | nein | Standard `false`. Bei `true` bekommt jede Stelle, die als `matched` endet (normale und bestätigte Agentur-/Drittanbieter-Stellen, auch später abgeschickte), direkt nach der Klassifizierung einen verifizierten Speichern-Klick auf der Quellplattform – unabhängig davon, ob du dich bewirbst. Review-, ausgeschlossene, abgelaufene und übersprungene Stellen werden nie gespeichert, bestehende Speicherungen nie aufgehoben. |
 | `applicant` | nein | Identität für externe Bewerbungsformulare. Fehlt eine Pflichtangabe, stoppt der Bewerbungslauf. |
-| `applications` | nein | Bewerbungsrichtlinie: `enabled`; `externalApply` = `true` (ausfüllen und absenden) / `false` (nur prüfen); legacy `fill` stoppt vor Submit; `easyApply.enabled` (Standard `false`) erlaubt dem Agenten, LinkedIn Easy Apply / Indeed Quick Apply einzeln auszufüllen und abzusenden, `easyApply.maxPerRun` begrenzt die Anzahl; `scope`; `excludeThirdParty`; `maxPerRun`; `coverLetterMode`; `screening`. |
-| `platforms.LinkedIn` | nein | `enabled`, `premium`, `search.queryMode`, `feedReview`, `feedJobs`. |
+| `applications` | nein | Bewerbungsrichtlinie: Alle Treffer werden in einem Durchgang in Berichtsreihenfolge beworben; `enabled`; `externalApply` = `true` (ausfüllen und absenden) / `false` (nur prüfen); legacy `fill` stoppt vor Submit; `easyApply.enabled` (Standard `false`) erlaubt dem Agenten, LinkedIn Easy Apply / Indeed Quick Apply einzeln auszufüllen und abzusenden, `easyApply.maxPerRun` begrenzt die Anzahl; `scope`; `excludeThirdParty`; `maxPerRun`; `coverLetterMode`; `screening`. |
+| `platforms.LinkedIn` | nein | `enabled`, `premium`, `search.queryMode`, `feedReview` (mit `enabled`, Standard `false` – der Feed-/Kommentar-Lauf ist aus), `feedJobs`. |
 | `platforms.Indeed` | nein | `enabled`, `domain`, `search.queryMode` (`titles` Standard oder `custom` mit `queries`), `maxPagesPerQuery`, `lookbackHours`, `filters` (`date` / `employmentType` / `language` / `remote` / `quickApply`). |
-| `schedules.linkedinJobSearch` / `schedules.linkedinFeedReview` | nein | launchd-Zeitpläne: `times` (`HH:MM`), `weekdays`, `timezone`. Leeres `times` deaktiviert den Job. |
+| `schedules.linkedinJobSearch` / `schedules.linkedinFeedReview` | nein | launchd-Zeitpläne: `times` (`HH:MM`), `weekdays`, `timezone`. Leeres `times` deaktiviert den Job. Der Feed-Job entsteht nur, wenn `feedReview.enabled` oder `feedJobs.enabled` `true` ist. |
 
 Hinweise:
 
@@ -115,22 +118,22 @@ Die Prüfungen laufen in dieser Reihenfolge und enden beim ersten bestätigten W
 1. Gültigkeit – 404, Weiterleitung weg von der Stelle, „keine Bewerbungen mehr möglich“.
 2. Stellentitel – gleiche Rollenfamilie wie `common.jobTitles.include`.
 3. Anbietertyp – direkt, Drittkunde oder unklar erfassen; bestätigte Drittkunden-Stellen laufen durch die übrigen Prüfungen und erscheinen in der eigenen Tabelle (bei `exclude` ausgeschlossen).
-4. JD-Sprache – die tatsächlich verwendete Sprache der Beschreibung.
-4b. Sprachlevel – wenn `common.jdLanguages.maxRequiredLevel` gesetzt ist, ist eine ausdrücklich höhere Anforderung ein Widerspruch (`language requirement`).
-5. Technische Keywords – gemäß `matchMode`.
-6. Arbeitsmodell – nur wenn `common.workModes` eine echte Teilmenge ist.
-7. Anstellungsart – nur wenn `common.employmentTypes` eine echte Teilmenge ist.
-8. Seniorität – nur wenn `common.seniority.include` eine echte Teilmenge ist.
+4. Technische Keywords – gemäß `matchMode`; mindestens `technicalKeywords.minMatches` (Standard `2`) verschiedene konfigurierte Begriffe.
+5. Arbeitsmodell – nur wenn `common.workModes` eine echte Teilmenge ist.
+6. Anstellungsart – nur wenn `common.employmentTypes` eine echte Teilmenge ist.
+7. Seniorität – nur wenn `common.seniority.include` eine echte Teilmenge ist.
+
+Die JD-Sprache wird nur in der Spalte `JD language` erfasst, als Information. Sie ist kein Prüfkriterium, schließt nichts aus und ändert die Bewerbungsreihenfolge nicht.
 
 | Ergebnis | Bedeutung | Erscheint |
 |---|---|---|
 | `matched` | alle aktiven Kriterien sind auf der Seite belegt | Haupttabelle; bestätigte Drittkunden-Stellen in `Agentur / Drittanbieter-Stellen` |
-| `review` | die Seite belegt weder Treffer noch Widerspruch (kurz, fehlend, abgeschnitten, gemischtsprachig) | Prüftabelle |
+| `review` | die Seite belegt weder Treffer noch Widerspruch (kurz, fehlend, abgeschnitten, unlesbar) | Prüftabelle |
 | `not_matched` | mindestens ein aktives Kriterium ist klar nicht erfüllt | Ausschlusstabelle mit Begründung |
 
 Vor dem Öffnen einer Seite gibt es einen kurzen Kartenfilter: Titel, die eindeutig eine andere Funktion nennen (Vertrieb, Marketing, Finanzen, HR, Design, SAP-Administration …) oder klar außerhalb von Land/Stadt liegen, werden übersprungen und nur gezählt. Mehrdeutige, abgeschnittene oder rollenübergreifende Titel werden weiterhin geöffnet.
 
-Es gibt keine Punkte, kein Ranking nach Kandidaten-Fit und keine Filterung nach Gehalt, Berufsjahren, Visum oder Branche. Die Treffertabelle ist in Arbeitsablauf-Teile geteilt: **Easy Apply** (Ein-Klick-Bewerbung: vom Agenten, wenn `applications.easyApply.enabled` `true` ist, sonst von dir) und **No Easy Apply** (externe Formulare, die der Agent ausfüllt; bei `externalApply: true` sendet er sie auch ab), abgesendete Bewerbungen stehen in einem eigenen **Submitted**-Abschnitt, damit abgesendete Zeilen nie zwischen geprüften stehen. Mit `platforms.LinkedIn.premium` werden LinkedIn-Treffer mit **`You'd be a top applicant`** innerhalb ihres Teils zuerst sortiert; eine fehlgeschlagene Prüfung schließt die Stelle weiterhin aus. Die Teilung ändert nie, ob eine Stelle passt. Jede Stellentabelle beginnt mit Firma, Notizen, Formularstatus und Link; die Plattformspalte steht am Ende. Jede externe Stelle, die nicht automatisch abgesendet werden konnte, endet in den Notizen mit `Not auto-submitted: <Grund>`.
+Es gibt keine Punkte, kein Ranking nach Kandidaten-Fit und keine Filterung nach Gehalt, Berufsjahren, Visum oder Branche. Jede Plattform hat eine einzige zusammengeführte Treffertabelle — keine Easy-Apply-/No-Easy-Apply-Untertitel, weil die Spalte `Easy Apply` den Kanal bereits nennt (Ein-Klick-Bewerbung: vom Agenten, wenn `applications.easyApply.enabled` `true` ist, sonst von dir; externe Formulare füllt der Agent aus und sendet sie bei `externalApply: true` ab). Abgesendete Bewerbungen stehen in einem eigenen **Submitted**-Abschnitt, damit abgesendete Zeilen nie zwischen geprüften stehen. Mit `platforms.LinkedIn.premium` werden LinkedIn-Treffer mit **`You'd be a top applicant`** innerhalb ihres Teils zuerst sortiert; eine fehlgeschlagene Prüfung schließt die Stelle weiterhin aus. Die Teilung ändert nie, ob eine Stelle passt. Jede Stellentabelle beginnt mit Firma, Notizen, Formularstatus und Link; die Plattformspalte steht am Ende. Jede externe Stelle, die nicht automatisch abgesendet werden konnte, endet in den Notizen mit `Not auto-submitted: <Grund>`.
 
 ## 7. Berichte
 
@@ -139,18 +142,19 @@ Es gibt keine Punkte, kein Ranking nach Kandidaten-Fit und keine Filterung nach 
 | Tägliche Stellensuche | `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` |
 | Interviewvorbereitung | `reports/interviews/<company-slug>/` |
 
-Der Tagesbericht ist nach Plattformen in `sources`-Reihenfolge gegliedert (zuerst LinkedIn, dann Indeed). Innerhalb jeder Plattform sind die Treffer in **Easy Apply** und **No Easy Apply** geteilt (innerhalb jedes Teils Premium-Hinweise zuerst, danach nach Unternehmensgröße sortiert); bereits abgesendete Zeilen verlassen ihren Teil und stehen im eigenen **Submitted**-Abschnitt direkt vor der Ausschlusstabelle. Es folgen eine eigene Tabelle `Agentur / Drittanbieter-Stellen` für bestätigte Drittkunden-Stellen, die dieselben Prüfungen bestehen, bei Bedarf eine Prüftabelle und zuletzt die ausgeschlossenen Stellen mit der genauen Begründung. Im Teil No Easy Apply füllt der Agent das Formular aus und sendet es bei `externalApply: true` ab; bei `fill` lässt er den Tab für deinen Submit offen. Die Zusammenfassung hat eine Spalte je Plattform plus Gesamt. Jede Tabelle hat eine Spalte `Source`. Die Struktur legt `.opencode/skills/job-discovery/references/daily-report-format.md` fest; die Sprache steuert `common.preferredReportLanguage` (Standard `English`). Übersetzt wird nur der lesbare Text.
+Der Tagesbericht ist nach Plattformen in `sources`-Reihenfolge gegliedert (zuerst LinkedIn, dann Indeed). Innerhalb jeder Plattform stehen alle Treffer in einer zusammengeführten Tabelle (Premium-Hinweise zuerst, danach nach Unternehmensgröße sortiert); bereits abgesendete Zeilen verlassen die Tabelle und stehen im eigenen **Submitted**-Abschnitt direkt vor der Ausschlusstabelle. Es folgen eine eigene Tabelle `Agentur / Drittanbieter-Stellen` für bestätigte Drittkunden-Stellen, die dieselben Prüfungen bestehen, bei Bedarf eine Prüftabelle und zuletzt die ausgeschlossenen Stellen mit der genauen Begründung. Externe Formulare füllt der Agent aus und sendet sie bei `externalApply: true` ab; bei `fill` lässt er den Tab für deinen Submit offen. Die Zusammenfassung hat eine Spalte je Plattform plus Gesamt. Jede Tabelle hat eine Spalte `Source`. Die Struktur legt `.opencode/skills/job-discovery/references/daily-report-format.md` fest; die Sprache steuert `common.preferredReportLanguage` (Standard `English`). Übersetzt wird nur der lesbare Text.
 
-**Zwei unabhängige Teile.** Teil 1 ist der oben beschriebene normale Lauf; eine deutsche JD ist dort nie ein Treffer. Bei `germanJdPass.enabled: true` wird eine deutsche JD mit passendem Titel nicht verworfen, sondern nach `<run>/german-jd-audit.md` verschoben. Nach dem Veröffentlichen von Teil 1 behält Teil 2 nur die starken Treffer (React/TypeScript Frontend bzw. Senior Frontend, React/Node.js Fullstack), bewirbt sich pro Lauf auf höchstens `germanJdPass.maxPerRun` davon und arbeitet über `reports/runs/both-lan-queue.md` über mehrere Tage weiter. Ergebnisse stehen nur in `<run>/both-lan.md` und im Bewerbungslog; Blocker landen mit `"pass": "both-lan"` in `help.json`. Teil 2 ändert nie Bericht, Audit oder Zahlen von Teil 1.
+**Ein Durchgang, keine Zurückstellung.** Jede passende Stelle wird im selben Lauf beworben; die JD-Sprache schließt nichts aus, verschiebt nichts und ändert die Reihenfolge nicht. Die Spalte `JD language` dient nur der Information. Der Bericht enthält zusätzlich den Abschnitt **Blockiert / braucht deine Antwort** mit den heutigen `help.json`-Fragen.
 
 `job-hunter.config.json` und `reports/daily/` sind per Git ignoriert. Ist `common.reportRepo` gesetzt, wird nach jedem Lauf nur der Tagesbericht committet und in dein gewähltes Repository gepusht. Mit `common.reportExpiryHours` wird diese Kopie nach Ablauf der Stunden wieder gelöscht; der lokale Bericht bleibt erhalten.
 
-**Lokales Gedächtnis.** Zwei weitere Dateien bleiben auf deinem Rechner und werden nie gepusht:
+**Lokales Gedächtnis.** Diese Dateien bleiben auf deinem Rechner und werden nie gepusht:
 
 | Datei | Zweck |
 |---|---|
-| `reports/job-index.json` | Jede je geprüfte Stelle, ihr letzter Status und dein Bewerbungsdatum |
+| `reports/applications/YYYY-MM-DD.md` | Bewerbungslog des Tages |
 | `reports/runs/YYYY-MM-DD.jsonl` | Eine Auditzeile pro Lauf: Ergebniszahl, geöffnete Seiten, Stoppgrund, alle Zähler |
+| `help.json` | Blockierte Fragen und deine Antworten im Repo-Root; per Git ignoriert, Vorlage `help.example.json`, Schema `help.schema.json` |
 
 Der Index macht tägliche Läufe sicher: Stellen, auf die du dich beworben hast, werden vor dem Öffnen übersprungen; Wiederholungen aus früheren Tagen erhalten `[reported MM-DD]`; dieselbe Rolle unter einer anderen Job-ID wird mit `⚠️ possible duplicate` markiert. Das Audit-Log macht Abdeckung messbar: Wenn eine Plattform 300 Ergebnisse zeigt und nur 120 geprüft wurden, steht dort, wo der Rest geblieben ist und warum das Blättern endete.
 
@@ -197,7 +201,7 @@ reports/interviews/                               Ergebnisse aus Phase 2
 | Kein Bericht entsteht | Konfiguration fehlt, `common.searchTitles` ist leer oder es gibt kein Browser-Tool. Der Agent soll sagen, welcher Fall vorliegt. |
 | „Browser-Tool nicht verfügbar“ | Aktiviere eine Browser-Integration in OpenCode. Dieses Repository liefert und konfiguriert keine. |
 | Lauf stoppt bei Login oder CAPTCHA | Melde dich selbst in diesem Browser bei der Plattform an und starte erneut. Der Agent darf die Sperre nicht umgehen. |
-| Deutsche Stellen werden ausgeschlossen | Das ist Teil 1 per Design. Setze `germanJdPass.enabled: true`, damit sie nach `german-jd-audit.md` wandern und Teil 2 die starken Treffer bearbeitet (Bericht: `both-lan.md`), oder ergänze `German` in `jdLanguages.include`. |
+| Deutsche Stellen werden ausgeschlossen | Nein. Die JD-Sprache ist kein Kriterium; eine technisch passende deutsche Stelle wird normal beworben. Wird ein deutscher Titel verpasst, ergänze seine Variante in `common.jobTitles.include` oder `common.searchTitles`; Stack und `minMatches` gelten weiter. |
 | Zu wenige Ergebnisse | `common.jobTitles` erweitern, `matchMode: "any"` nutzen, Keywords reduzieren oder `common.lookbackHours` erhöhen. |
 | Zu viele Ergebnisse | `jobTitles`/Keywords enger fassen, `common.workModes` oder `common.employmentTypes` einschränken oder `common.locations` ergänzen. |
 | Einmalige andere Suche gewünscht | Sag es im Chat. Der Agent wendet es nur auf diesen Lauf an und schreibt die Konfiguration nicht um. |

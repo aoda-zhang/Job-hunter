@@ -19,6 +19,17 @@ mkdir -p "$HOME/Library/Logs" "$REPO/reports/linkedin-feed"
 
 cd "$REPO" || { print -r -- "$(date) repo unavailable: $REPO" >> "$LOG"; exit 1; }
 
+# The feed pass is opt-in. Exit quietly when both feed features are off.
+CONFIG="$REPO/job-hunter.config.json"
+if [ -r "$CONFIG" ] && command -v jq >/dev/null 2>&1; then
+  feed_review="$(jq -r '.platforms.LinkedIn.feedReview.enabled // false' "$CONFIG")"
+  feed_jobs="$(jq -r '.platforms.LinkedIn.feedJobs.enabled // false' "$CONFIG")"
+  if [ "$feed_review" != "true" ] && [ "$feed_jobs" != "true" ]; then
+    print -r -- "=== $(date) feed pass skipped: feedReview.enabled and feedJobs.enabled are both false ===" >> "$LOG"
+    exit 0
+  fi
+fi
+
 # Shared single-instance lock: never drive the same browser from two runs.
 LOCK="$REPO/reports/runs/.daily-run.lock"
 if [ -f "$LOCK" ]; then
@@ -46,7 +57,7 @@ opencode run \
   --auto \
   --archived \
   --title "LinkedIn Feed Pass $(date +%F)" \
-  "Run today's LinkedIn feed pass: load linkedin-feed-review and linkedin-feed-jobs and follow them exactly. This is the only run that searches feed hiring posts; a normal job-search run never touches the feed. linkedin-feed-review searches LinkedIn posts by the configured frontend and Node.js-fullstack topics in Germany — never the user's home feed — and selects up to platforms.LinkedIn.feedReview.maxPosts (3) posts worth commenting on, with possible comment answers. linkedin-feed-jobs runs its keyword searches from platforms.LinkedIn.feedJobs first, then the configured Recent feed supplement. Apply each skill's config gates; fewer than three comments or zero selected is valid. Write the feed report and, when job rows match, add them to today's daily report. Publish written reports to common.reportRepo. Never post, comment, react, follow, connect or message. If LinkedIn shows a trust signal — verify you are human, CAPTCHA, unusual activity, automated access, are you a robot, an AI-agent warning, or a forced re-login/2FA — stop the entire run immediately, submit nothing further, report the exact dialog text and hand control back. Report both report paths, counts, publish status and limitations." \
+  "Run today's LinkedIn feed pass. Read job-hunter.config.json first: load linkedin-feed-review only when platforms.LinkedIn.feedReview.enabled is true, and load linkedin-feed-jobs only when platforms.LinkedIn.feedJobs.enabled is true; if neither is true, write nothing and stop. This is the only run that searches feed hiring posts; a normal job-search run never touches the feed. linkedin-feed-review searches LinkedIn posts by the configured frontend and Node.js-fullstack topics in Germany — never the user's home feed — and selects up to platforms.LinkedIn.feedReview.maxPosts (3) posts worth commenting on, with possible comment answers. linkedin-feed-jobs runs its keyword searches from platforms.LinkedIn.feedJobs first, then the configured Recent feed supplement. Apply each skill's config gates; fewer than three comments or zero selected is valid. Write the feed report and, when job rows match, add them to today's daily report. Publish written reports to common.reportRepo. Never post, comment, react, follow, connect or message. If LinkedIn shows a trust signal — verify you are human, CAPTCHA, unusual activity, automated access, are you a robot, an AI-agent warning, or a forced re-login/2FA — stop the entire run immediately, submit nothing further, report the exact dialog text and hand control back. Report both report paths, counts, publish status and limitations." \
   >> "$LOG" 2>&1
 exit_code=$?
 print -r -- "=== $(date) feed review exit $exit_code ===" >> "$LOG"

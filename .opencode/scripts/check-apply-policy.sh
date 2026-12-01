@@ -7,12 +7,11 @@
 #   applications.enabled
 #   applications.externalApply
 #   applications.easyApply.enabled
-#   germanJdPass.enabled
 #
 # The script fails (exit 1) when a document under .opencode/agents or
 # .opencode/skills still states the opposite — for example "one-click apply is
 # always left to the user" while applications.easyApply.enabled is true.
-# Run it before the first application form of a run (Part 1 or Part 2).
+# Run it before the first application form of a run.
 set -u
 setopt NULL_GLOB
 
@@ -33,13 +32,10 @@ with open(sys.argv[1], encoding="utf-8") as fh:
 
 applications = config.get("applications") or {}
 easy_apply = applications.get("easyApply") or {}
-german_pass = config.get("germanJdPass") or {}
-
 for key, value in (
     ("APP_ENABLED", applications.get("enabled")),
     ("EXTERNAL_APPLY", applications.get("externalApply")),
     ("EASY_APPLY", easy_apply.get("enabled")),
-    ("GERMAN_PASS", german_pass.get("enabled")),
 ):
     print(f"{key}={'true' if value is True else 'false'}")
 PY
@@ -48,7 +44,7 @@ PY
 eval "$CONFIG_VALUES"
 
 print -- "apply-policy check"
-print -- "  applications.enabled=$APP_ENABLED externalApply=$EXTERNAL_APPLY easyApply.enabled=$EASY_APPLY germanJdPass.enabled=$GERMAN_PASS"
+print -- "  applications.enabled=$APP_ENABLED externalApply=$EXTERNAL_APPLY easyApply.enabled=$EASY_APPLY"
 
 DOCS=(
   "$REPO"/.opencode/agents/*.md
