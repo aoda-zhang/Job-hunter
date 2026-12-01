@@ -58,7 +58,7 @@ Bearbeite dann `job-hunter.config.json` (per Git ignoriert, deine Einstellungen 
 1. **`common.searchTitles`** – die kurzen Jobtitel, die pro Lauf einzeln gesucht werden, ein Query pro Eintrag, z. B. `JavaScript Developer`, `Full-Stack Developer`.
 2. **`common.countries` / `common.locations`** – wo gesucht wird. Leere `locations` bedeutet das ganze Land.
 3. **`common.jobTitles.include`** – die akzeptierten Stellentitel, verwendet für Abgleich und Indeed-Standardsuche.
-4. **`common.technicalKeywords`** – der Stack, mit dem du arbeiten kannst, inklusive wie viele konfigurierte Begriffe eine JD mindestens zeigen muss (`minMatches`, Standard `2`). Die JD-Sprache ist kein Kriterium: deutsche, englische und gemischte Anzeigen werden gleich behandelt.
+4. **`common.technicalKeywords`** – der Stack, mit dem du arbeiten kannst, inklusive wie viele konfigurierte Begriffe eine JD mindestens zeigen muss (`minMatches`, Standard `1`). Die JD-Sprache ist kein Kriterium: deutsche, englische und gemischte Anzeigen werden gleich behandelt.
 5. Optional: `common.workModes`, `common.employmentTypes`, `common.seniority`, `common.thirdPartyPostings` (Standard `separate`).
 
 Dann:
@@ -85,7 +85,7 @@ Du sprichst immer nur mit dem Job-Hunter-Agenten. Er lädt `job-discovery` selbs
 | `common.searchTitles` | ja | Geordnete Liste kurzer Jobtitel, ein Query pro Eintrag, unverändert gesendet. |
 | `common.jobTitles.include` | ja | Akzeptierte Titelvarianten, für Abgleich und den flachen Titelfilter (nicht als Suchbegriff). |
 | `common.jobTitles.include` (deutsche Varianten) | nein | Deutsche Titelvarianten (`Frontend-Entwickler`, `Fullstack Entwickler`, `Softwareentwickler`, …) aufnehmen, damit deutschsprachige Anzeigen den Titelfilter passieren; die Übersetzung `Entwickler` → `Developer` gilt weiterhin. Die JD-Sprache selbst ist nie ein Filter. |
-| `common.technicalKeywords.minMatches` | nein | Standard `2`. Mindestzahl verschiedener `technicalKeywords.include`-Begriffe in der JD. Die Primärstack-Prüfung bleibt: Eine Java/Python-Stelle mit React-Erwähnung ist kein Treffer. |
+| `common.technicalKeywords.minMatches` | nein | Standard `1`. Mindestzahl verschiedener `technicalKeywords.include`-Begriffe in der JD. Die Primärstack-Prüfung bleibt: Eine Java/Python-Stelle mit React-Erwähnung ist kein Treffer. |
 | `common.technicalKeywords.*` | ja | `include` = Technologien in der JD; `matchMode` = `any` (konfigurierte Begriffe zählen, aber mindestens `minMatches` verschiedene) / `all`. |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | nein | Optionale Filter. Alle Werte auflisten oder leer lassen = kein Filter. |
 | `common.thirdPartyPostings` | nein | `separate` (Standard) = eigene Tabelle `Agentur / Drittanbieter-Stellen`; `include` = mit normalen Treffern; `exclude` = ausgeschlossen. |
@@ -118,7 +118,7 @@ Die Prüfungen laufen in dieser Reihenfolge und enden beim ersten bestätigten W
 1. Gültigkeit – 404, Weiterleitung weg von der Stelle, „keine Bewerbungen mehr möglich“.
 2. Stellentitel – gleiche Rollenfamilie wie `common.jobTitles.include`.
 3. Anbietertyp – direkt, Drittkunde oder unklar erfassen; bestätigte Drittkunden-Stellen laufen durch die übrigen Prüfungen und erscheinen in der eigenen Tabelle (bei `exclude` ausgeschlossen).
-4. Technische Keywords – gemäß `matchMode`; mindestens `technicalKeywords.minMatches` (Standard `2`) verschiedene konfigurierte Begriffe.
+4. Technische Keywords – gemäß `matchMode`; mindestens `technicalKeywords.minMatches` (Standard `1`) verschiedene konfigurierte Begriffe.
 5. Arbeitsmodell – nur wenn `common.workModes` eine echte Teilmenge ist.
 6. Anstellungsart – nur wenn `common.employmentTypes` eine echte Teilmenge ist.
 7. Seniorität – nur wenn `common.seniority.include` eine echte Teilmenge ist.

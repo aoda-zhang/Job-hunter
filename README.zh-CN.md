@@ -57,7 +57,7 @@ cp help.example.json help.json
 1. **`common.searchTitles`**：每次运行逐一搜索的短职位名，一个标题一条查询，例如 `JavaScript Developer`、`Full-Stack Developer`。
 2. **`common.countries` / `common.locations`**：搜索范围。`locations` 为空表示搜索整个国家。
 3. **`common.jobTitles.include`**：你接受的职位名称，用于匹配，也是 Indeed 默认查询的来源。
-4. **`common.technicalKeywords`**：你能接受的技术栈，以及 JD 至少要命中几个配置词（`minMatches`，默认 `2`）。JD 语言不再是任何筛选维度：德语、英语、中英混排的岗位一视同仁。
+4. **`common.technicalKeywords`**：你能接受的技术栈，以及 JD 至少要命中几个配置词（`minMatches`，默认 `1`）。JD 语言不再是任何筛选维度：德语、英语、中英混排的岗位一视同仁。
 5. 可选：`common.workModes`、`common.employmentTypes`、`common.seniority`、`common.thirdPartyPostings`（默认 `separate`）。
 6. 保持 `sources` 的顺序：`["LinkedIn","Indeed"]` 表示先跑 LinkedIn。
 
@@ -89,7 +89,7 @@ cp help.example.json help.json
 | `common.jobTitles.shallowExclude` | 否 | 字符串数组；职位名包含其中任一项（不区分大小写）时，在第二层浅过滤直接剔除，不打开 JD。 |
 | `common.jobTitles.earlyStrictMatch` | 否 | 为 `true` 时，第二层过滤直接套用严格标题门槛：规范化/翻译后不含 `include` 短语或含 `excludeWords` 的标题不打开 JD。 |
 | `common.jobTitles.include`（德语变体） | 否 | 加入 `Frontend-Entwickler`、`Fullstack Entwickler`、`Softwareentwickler` 等德语标题，德语岗位才能通过标题门槛；标题翻译规则仍会把 `Entwickler` 映射为 `Developer`。JD 语言本身永不作为筛选条件。 |
-| `common.technicalKeywords.minMatches` | 否 | 默认 `2`。JD 至少要命中几个不同的 `technicalKeywords.include` 词。主技术栈门槛仍然生效：Java/Python 后端岗位顺带提一句 React 不算命中。 |
+| `common.technicalKeywords.minMatches` | 否 | 默认 `1`。JD 至少要命中几个不同的 `technicalKeywords.include` 词。主技术栈门槛仍然生效：Java/Python 后端岗位顺带提一句 React 不算命中。 |
 | `common.technicalKeywords.include` | 是 | 要在 JD 中查找的技术关键词。 |
 | `common.technicalKeywords.matchMode` | 是 | `any`：配置词都可计入，但至少要有 `minMatches` 个不同词命中；`all`：必须全部命中。 |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | 否 | 可选匹配维度。全列或为空 = 不筛选。 |
@@ -143,7 +143,7 @@ LinkedIn feed/评论任务**默认关闭**：`platforms.LinkedIn.feedReview.enab
 1. 职位有效性——404、跳转离开职位页、「不再接受申请」。
 2. 职位名称——与 `common.jobTitles.include` 属于同一岗位族。
 3. 发布方类型——记录为直招、代招或不明；确认代招的岗位照常通过其余检查，并放进独立「代招岗位」表（配置为 `exclude` 时排除）。
-4. 技术关键词——按 `matchMode` 判断；至少要命中 `technicalKeywords.minMatches`（默认 `2`）个不同配置词。
+4. 技术关键词——按 `matchMode` 判断；至少要命中 `technicalKeywords.minMatches`（默认 `1`）个不同配置词。
 5. 工作模式——仅当 `workModes` 是真正的子集时启用。
 6. 雇佣类型——仅当 `employmentTypes` 是真正的子集时启用。
 7. 职级——仅当 `seniority.include` 是真正的子集时启用。

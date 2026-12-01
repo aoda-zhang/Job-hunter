@@ -57,7 +57,7 @@ Edit `job-hunter.config.json` — it is Git-ignored, so your preferences stay lo
 1. **`common.searchTitles`** — the short job titles searched every run, one query each, e.g. `Frontend Engineer`, `React Developer`, `Full-Stack Developer`.
 2. **`common.countries` / `common.locations`** — where to search. Empty `locations` means the whole country.
 3. **`common.jobTitles.include`** — the titles you accept; used for matching and the shallow title filter, never as search queries.
-4. **`common.technicalKeywords`** — the stack you can work with, including how many configured terms a JD must show (`minMatches`, default `2`). JD language is never a criterion: German, English and mixed postings are treated the same.
+4. **`common.technicalKeywords`** — the stack you can work with, including how many configured terms a JD must show (`minMatches`, default `1`). JD language is never a criterion: German, English and mixed postings are treated the same.
 5. Optionally set `common.workModes`, `common.employmentTypes`, `common.seniority` and `common.thirdPartyPostings` (`separate` by default).
 6. Keep `sources` in the order you want them searched. `schedules` decides *when* each platform runs (`linkedinJobSearch`, `indeedJobSearch`); `sources` only orders the platforms that are due.
 
@@ -89,7 +89,7 @@ The file has three layers: `sources` (run order), `common` (shared preferences),
 | `common.jobTitles.shallowExclude` | no | String array; a title containing any entry (case-insensitive) is removed by the step-2 shallow filter without opening the JD. |
 | `common.jobTitles.earlyStrictMatch` | no | When `true`, step 2 applies the strict title gate: a normalized/translated title without an `include` phrase (or with an `excludeWords` word) is dropped without opening the JD. |
 | `common.jobTitles.include` (German variants) | no | Add German title variants (`Frontend-Entwickler`, `Fullstack Entwickler`, `Softwareentwickler`, …) so German-language postings pass the title gate; the title translation rule still maps `Entwickler` → `Developer`. JD language itself is never a filter. |
-| `common.technicalKeywords.minMatches` | no | Default `2`. Minimum number of distinct `technicalKeywords.include` terms the JD must show. The primary-stack gate still applies: a Java/Python role with a React mention is not a match. |
+| `common.technicalKeywords.minMatches` | no | Default `1`. Minimum number of distinct `technicalKeywords.include` terms the JD must show. The primary-stack gate still applies: a Java/Python role with a React mention is not a match. |
 | `common.technicalKeywords.include` | yes | Technologies to look for in the JD. |
 | `common.technicalKeywords.matchMode` | yes | `any` = any configured keyword may count, but at least `minMatches` distinct terms are required; `all` = every keyword must appear. |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | no | Optional matching filters. Listing all values or leaving the list empty = filter off. |
@@ -144,7 +144,7 @@ Checks run in this order and stop at the first confirmed mismatch:
 1. Posting validity — 404, redirect away from the job, "no longer accepting applications".
 2. Job title — same role family as `jobTitles.include`.
 3. Poster type — record direct, third-party or unclear; a confirmed third-party posting passes and is listed in the separate section (or is excluded when configured).
-4. Technical keywords — following `matchMode`; at least `technicalKeywords.minMatches` (default `2`) distinct configured terms must appear.
+4. Technical keywords — following `matchMode`; at least `technicalKeywords.minMatches` (default `1`) distinct configured terms must appear.
 5. Work mode — only when `workModes` is a real subset.
 6. Employment type — only when `employmentTypes` is a real subset.
 7. Seniority — only when `seniority.include` is a real subset.

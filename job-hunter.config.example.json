@@ -64,10 +64,12 @@
         "NestJS",
         "Express",
         "Redux",
-        "Angular"
+        "Angular",
+        "Vue.js",
+        "Vue"
       ],
       "matchMode": "any",
-      "minMatches": 2
+      "minMatches": 1
     },
     "sortBy": "companySize",
     "sortDirection": "desc",
