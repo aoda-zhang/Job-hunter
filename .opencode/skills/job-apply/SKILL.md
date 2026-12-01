@@ -24,7 +24,10 @@ Run only when `applications.enabled` is `true`. Two independent switches decide 
 
 **Daily application halt.** Before the first application and again before every submission, read `reports/runs/apply-halt-YYYY-MM-DD.json`. If it exists, submit nothing today, record `blocked: daily application halt active (<reason>)` and tell the user. Only the user may delete it; any platform anomaly writes it (§3).
 
-**External blockers (always).** For a matched external vacancy, attempt it. When it cannot be completed — login or account creation, a required unconfigured field, a rejected value, CAPTCHA, upload restriction, expired posting — set `note: "blocked: <reason>"` in that job's `fields.json` and append one object to `help.json` with `status: "open"` (format in section 6a). One object per company + role + field; never duplicate an open entry.
+**External blockers (always).** For a matched external vacancy, attempt it. When it cannot be completed, set `note: "blocked: <reason>"` in that job's `fields.json` and record the blocked row in `reports/applications/YYYY-MM-DD.md` and the report. Then classify it:
+
+- **Question blocker** — a required field/question with no configured or answered value, or a value the user must decide/replace. Append one object to `help.json` with `kind: "field"`, `status: "open"` (format in section 6a). One object per company + role + field; never duplicate an open entry.
+- **Objective blocker — never in help.json** — login, account creation, registration, SSO/email verification, CAPTCHA/bot check, geo-block, expired/404 posting, blank page, missing document/upload restriction, browser/relay failure, ATS duplicate, disabled Submit. Record it only in the applications log, the report row's Apply form/Notes, and the `fields.json` note. Do not create a `help.json` entry; there is nothing for the user to answer.
 
 When `job-discovery` already inspected the form inline, reuse its recorded fields instead of reopening the page.
 
@@ -57,14 +60,14 @@ Any other missing field is not fatal for the whole run: fill what is known, leav
 
 ## 3. Hard rules
 
-- **Phone country is always China (中国) / +86.** Every phone country selector or dial-code dropdown must be set to China before typing the number, even when the form prefills Germany or the job is in Germany. Never accept another country. If the selector cannot be changed to China, stop that application, record `blocked: phone country selector locked to <country> (must be China +86)`, append a `help.json` entry, and never submit.
+- **Phone country is always China (中国) / +86.** Every phone country selector or dial-code dropdown must be set to China before typing the number, even when the form prefills Germany or the job is in Germany. Never accept another country. If the selector cannot be changed to China, stop that application, record `blocked: phone country selector locked to <country> (must be China +86)` in `fields.json` and the applications log, and never submit. This is an objective blocker: never add it to `help.json`.
 - **English only on the form.** Everything typed into an application — free-text answers, motivation, additional information, cover letter, uploaded documents — is in **English**, whatever `common.preferredReportLanguage` says. The report language is for the user's report; it never changes what an employer receives.
-- Never create an account, set a password, verify an email, complete SSO, or accept an account-creation step. A form that requires registration is abandoned (`help.json` entry, `fixed`): the user's policy is to skip it.
+- Never create an account, set a password, verify an email, complete SSO, or accept an account-creation step. A form that requires registration is abandoned: record `blocked: registration required` in `fields.json` and the applications log. This is an objective blocker, never a `help.json` entry; the user's policy is to skip it.
 - When the phone country code is locked to a value other than the configured one, try the configured code first; if it cannot be set, abandon the application and record the blocker.
 - Never solve or bypass a CAPTCHA, bot check, phone verification or rate limit. Stop that job only and record `blocked`; a third-party page signal never stops the run.
 - **Trust signals: primary platform vs third party.** A `verify you are human`, CAPTCHA, `unusual activity` / `unusual traffic`, `automated access`, `are you a robot`, AI-agent warning, or forced re-login/2FA on a **primary platform page** (`linkedin.com`, `indeed.com`, `smartapply.indeed.com`) ends the entire run immediately: stop filling, submit nothing further, record the platform and the exact dialog text, and tell the user to take over. Never retry after it. The day-stop and tab-closing rule below applies in full.
 - **Any primary-platform anomaly stops the whole day.** The signals above, plus a rate-limit wall, `too many requests`, `you have reached a limit`, `your account has been restricted/blocked`, `something went wrong` security checkpoint, an unusually slow or blank result page, or a second forced login: stop immediately without clicking anything else. Close **every** tab this run opened (`browse.tabs` with the run's group, or one close per tab), write `reports/runs/apply-halt-YYYY-MM-DD.json` with `haltedAt`, `platform`, `reason`, the exact on-screen text, the URL and `"scope": "all applications"`, then end the run and tell the user to take over. Never retry, never switch to the other platform, and never resume applications later that day; only the user deletes the halt file.
-- **Third-party page signal.** The same signal on the employer/ATS page (any host other than the primary platforms) is a per-job blocker: close only that third-party tab, record `blocked: <exact signal>` in the vacancy's `fields.json` and one `help.json` entry, and continue with the next vacancy. Never retry that page, never click Submit, and never stop the run for it. If the ATS replaced the platform tab, return to the platform before continuing.
+- **Third-party page signal.** The same signal on the employer/ATS page (any host other than the primary platforms) is a per-job objective blocker: close only that third-party tab, record `blocked: <exact signal>` in the vacancy's `fields.json` and the applications log, and continue with the next vacancy. Never add it to `help.json`. Never retry that page, never click Submit, and never stop the run for it. If the ATS replaced the platform tab, return to the platform before continuing.
 - Never submit when `applications.externalApply` is `fill` (legacy confirm mode). Stop before the final Submit/Send button.
 - Keep every filled application tab open when `applications.externalApply` is `fill`. Do not close it, do not navigate it away, and do not reuse it for another job: the user submits in that tab.
 - Never submit one job twice. Deduplicate by canonical job URL and by `applyUrl`.
@@ -84,7 +87,7 @@ Any other missing field is not fatal for the whole run: fill what is known, leav
 **One application at a time.** Finish a job completely (open → inspect → fill → submit/stop → record → close the tab) before opening the next one. Never open several application forms in parallel, never loop over multiple jobs inside one script, and never leave more than one form tab open (except a `fill`-mode tab the user must submit).
 2. Read the apply control first. If it is labeled `Easy Apply`, `Quick application` or `Schnellbewerbung` (or a localized equivalent of a one-click platform apply): with `applications.easyApply.enabled: true` go to §4a; otherwise record `skipped: easy apply (manual mode)`, leave the job to the user and move on. For any other control, click `Apply` once, follow a same-tab redirect or new tab, and record the final `applyUrl` and the ATS host. If the destination is still `linkedin.com` or `indeed.com` / `smartapply.indeed.com`, treat it as a one-click apply and follow the same branch. If the destination cannot be confirmed as a third-party page, record `skipped: external redirect not confirmed` and move on.
 3. Identify the ATS from the host and page, e.g. `greenhouse.io`, `lever.co`, `myworkdayjobs.com`, `personio.de`, `smartrecruiters.com`, `successfactors.com`, `recruitee.com`, `join.com`, `softgarden.io`, `homerun.co`, `bamboohr.com`, `ashbyhq.com`, `icims.com`, `taleo.net`, or the employer's own careers portal.
-4. Detect blockers before filling: login wall, "create an account", password field, email verification, SSO, CAPTCHA, unsupported location, file-upload restriction. Stop that job (close the third-party tab for a CAPTCHA/bot check), record `blocked` with the concrete reason, append the entry to `help.json` (company, role, field, kind, reason, `status: "open"`), and continue with the next vacancy. A required field with no configured or answered value is a blocker too — never guess it.
+4. Detect blockers before filling: login wall, "create an account", password field, email verification, SSO, CAPTCHA, unsupported location, file-upload restriction. Stop that job (close the third-party tab for a CAPTCHA/bot check) and record `blocked` with the concrete reason in `fields.json` and the applications log. Only a required field/question with no configured or answered value is a **question blocker** and gets a `help.json` entry (`kind: "field"`, `status: "open"`); objective blockers (login, registration, CAPTCHA, geo-block, expired, upload/document missing, infrastructure) never enter `help.json`. Never guess the field.
 5. Fill every visible field from the mapping in section 5. Never guess. Every matched job has a cover letter (discovery renders one for all of them); when it is missing, render it from `cover-letter-template.md` before filling, never skip it. Leave unknown optional fields empty. For unknown required fields, stop and record the field name.
 6. Upload `applicant.cvPath` as the resume/CV. Keep the original filename.
 7. Cover letter: follow `applications.coverLetterMode`.
@@ -95,7 +98,7 @@ Any other missing field is not fatal for the whole run: fill what is known, leav
 8. Run **§4c mandatory post-fill verification** on the completed form. Do not treat this as a memory check: read every value back from the live page, especially the phone country selector. Fix only with configured values, then re-verify. No Submit until every item passes.
 9. When `applications.externalApply` is `fill`: do not click Submit. Capture a screenshot, list any remaining required field, leave the tab open on the completed form, and record `applyStatus: "filled"` with `filledAt`. Never close the tab or reload away from the form.
 10. When `applications.externalApply` is `true` (or the legacy `submit`) and the form is complete: click Submit once. Verify a confirmation page or confirmation text/email. Record `applyStatus: "submitted"`, `appliedOn`, `applicationRef`. Close the tab only after the confirmation is captured. If a validation error appears and cannot be resolved from the config, record `blocked` and stop.
-11. On any unexpected error, record `failed` with the exact error text, append it to `help.json`, and continue with the next job.
+11. On any unexpected error, record `failed` with the exact error text in the applications log and the job's `fields.json`; do not add it to `help.json` unless the error is a specific unanswered field question.
 
 If the user is present, a login/CAPTCHA/2FA blocker may be handed to them with the `handoff` tool. On an unattended/scheduled run, never wait for a person: record `blocked` and continue. A third-party page signal never stops the run; only a primary-platform signal does.
 
@@ -124,7 +127,7 @@ Run only with `applications.enabled: true`, `applications.easyApply.enabled: tru
 
 Run this after every form is filled and before any Submit, for both external and Easy Apply flows. It is mandatory, not a memory check: read the values back from the live page and compare them with the config/CV.
 
-**Phone country is always China — non-negotiable.** Every phone field with a country selector or dial-code dropdown must be set to **China (中国) / +86** before typing the number. Never accept a prefilled Germany (+49), US (+1) or any other country, even if the form, the job location or the ATS suggests it. The phone number is `191 0263 2826`; keep the country selector on China and do not duplicate the `+86` prefix. If the selector cannot be changed to China, close the form, record `blocked: phone country selector locked to <country> (must be China +86)`, append a `help.json` entry, and do not submit.
+**Phone country is always China — non-negotiable.** Every phone field with a country selector or dial-code dropdown must be set to **China (中国) / +86** before typing the number. Never accept a prefilled Germany (+49), US (+1) or any other country, even if the form, the job location or the ATS suggests it. The phone number is `191 0263 2826`; keep the country selector on China and do not duplicate the `+86` prefix. If the selector cannot be changed to China, close the form, record `blocked: phone country selector locked to <country> (must be China +86)` in `fields.json` and the applications log, and do not submit. Never add it to `help.json`.
 
 Checklist, in this order:
 
@@ -269,7 +272,7 @@ Structure (enforced by `help.schema.json`):
       "date": "YYYY-MM-DD",
       "company": "Company as published",
       "role": "Job title as published, or null",
-      "field": "exact field label, or null",
+      "field": "exact field/question label",
       "kind": "field",
       "reason": "the concrete blocker",
       "status": "open",
@@ -279,14 +282,14 @@ Structure (enforced by `help.schema.json`):
 }
 ```
 
-- `kind` is one of `field` (unconfigured or rejected value), `login`, `captcha`, `upload`, `infrastructure` (browser/relay failure), `unavailable` (expired, 404, blank page).
+- `kind` is always `field`. `help.json` stores only questions the user must answer; objective blockers (login, captcha, upload/document missing, infrastructure, unavailable, geo-block) are recorded in `reports/applications/YYYY-MM-DD.md` and the job's `fields.json`, never here.
 - `status` is one of `open`, `answered`, `fixed`.
 - `answer` is `null` while `open`; a non-empty string once `answered` or `fixed`.
 
 Rules:
 
 - Before filling a form, read `help.json`. `status: "answered"` → use `answer` for that company + role + field. `open` → still blocks and is reported again. `fixed` → the value is already in `job-hunter.config.json`.
-- Every blocked submission appends one object: date, company, role, the exact field label (`null` when the blocker is not one field), `kind`, the concrete reason, `status: "open"`, `answer: null`.
+- Every unanswered field/question appends one object: date, company, role, the exact field label (required), `kind: "field"`, the concrete reason, `status: "open"`, `answer: null`.
 - One object per company + role + field. When the same blocker reappears, update its `date`; never add a duplicate open object.
 - An entry with `company: "Any"` and `role: null` is a global rule (e.g. nationality), not a blocker: apply it to every form.
 - When the user answers, set `status: "answered"` and write the answer.
@@ -297,14 +300,14 @@ Rules:
 
 ## 6b. Blocked section in the daily report
 
-Every run that appends to `help.json` must also write the report's dedicated **Blocked / needs your answer** section (see `job-discovery/references/daily-report-format.md` §9). It is independent of the job tables and lists, for this run's date, one row per `help.json` entry — the exact question the user has to answer and what is blocked until then. Rebuild it from `help.json` after the last application of the run, never from memory:
+Every run that appends a question to `help.json` must also write the report's dedicated **Blocked / needs your answer** section (see `job-discovery/references/daily-report-format.md` §9). It lists question blockers only; objective blockers stay in their job row/Notes and the applications log.
 
-1. Read `help.json` and take every entry whose `date` equals the run date, plus every still-`open` entry from an earlier date that this run retried and failed again.
-2. Write one row per entry: `id`, company, role, blocked field (or the blocker kind when `field` is null), kind, the concrete reason, and the action needed (`answer the question in help.json` / `policy: apply manually` / `retry next run`).
-3. Link `help.json` by path and state the open count. Never paste applicant values into the report.
-4. The section exists only when there is at least one row; never write an empty section. A `fixed` entry from today is listed with status `fixed` so the user can see it was resolved without action.
-5. Keep the section in sync after any later blocker is appended in the same run.
+1. Read `help.json` and take every `kind: "field"` entry whose `date` equals the run date, plus every still-`open` field question from an earlier date that this run retried and failed again.
+2. Write one row per entry: `id`, company, role, the exact blocked field/question, the concrete reason, and the action needed (`answer the question in help.json` / `retry next run`). Never include login, CAPTCHA, unavailable, infrastructure or upload blockers here.
+3. Link `help.json` by path and state the open question count. Never paste applicant values into the report.
+4. The section exists only when there is at least one question row; never write an empty section. A `fixed` field entry from today may be listed as `Resolved`.
+5. Keep the section in sync after any later field question is appended in the same run.
 
 ## 7. Report back
 
-State: attempted, filled, submitted, blocked, failed, skipped; the per-job status list with links; today's `help.json` blockers with their ids and the exact question/config key needed to unblock each; and which tabs are waiting for the user's Submit. Never claim a submit that was not confirmed on the page. Never close a filled tab.
+State: attempted, filled, submitted, blocked, failed, skipped; the per-job status list with links; today's `help.json` questions with their ids and the exact question/config key needed to unblock each; and which tabs are waiting for the user's Submit. Never claim a submit that was not confirmed on the page. Never close a filled tab.

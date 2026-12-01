@@ -209,7 +209,7 @@ When `common.report.splitBySource` is `true` (default):
 Write every matched job of the source section in **one table**. Never split it into `Easy Apply` / `No Easy Apply` subheadings or parts: the `Easy Apply` column already states the channel. Presentation never creates, removes or reclassifies a match. Submitted rows leave this table for the global `Submitted` section (4.3).
 
 - `Easy Apply = Yes` rows are one-click applications. When `applications.easyApply.enabled` is `true`, `job-apply` fills and submits them one at a time; otherwise the form is recorded read-only and the user applies manually.
-- `Easy Apply = No` / `Unknown` rows are external applications. The form is inspected, recorded in `fields.json`, and filed by `job-apply` (fill/submit per `applications.externalApply`); when it cannot be filed, the blocker goes to `help.json`.
+- `Easy Apply = No` / `Unknown` rows are external applications. The form is inspected, recorded in `fields.json`, and filed by `job-apply` (fill/submit per `applications.externalApply`); when it cannot be filed, an unanswered field/question goes to `help.json`; objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) stay in the job's Apply form/Notes and the applications log.
 - An `Unknown` row is allowed only with `external redirect not verified` in Notes.
 
 Ordering:
@@ -328,27 +328,27 @@ Always the last job table.
 
 ## 9. Blocked / needs your answer
 
-An independent section for the user, not a job table. Write it in every run whose date appears in at least one `help.json` entry — even when the run matched nothing and has no other table. It answers one question: **what blocked today, and what exactly must I answer?**
+An independent section for the user, not a job table. It lists **question blockers only** — the fields/answers the user must provide. Objective blockers (login, registration, CAPTCHA, geo-block, expired, unavailable, infrastructure, missing document/upload) never appear here; they stay in the job row's Apply form/Notes and the applications log. Write the section in every run whose date appears in at least one open `help.json` field question.
 
 ```markdown
 ## Blocked / needs your answer
 
 Today's questions are in [`help.json`](../../../../help.json). N open.
 
-| ID | Company | Role | Blocked on | Kind | What happened | What is needed |
-|---|---|---|---|---|---|---|
-| b-055 | Example GmbH | Senior Frontend Engineer | Salary expectation | field | Required field; `applications.screening.salaryExpectation` is empty | Answer the salary in `help.json` (then the next run retries) |
-| b-056 | Another AG | Fullstack Developer | Apply form | captcha | reCAPTCHA image challenge on submit | Policy: apply manually |
+| ID | Company | Role | Blocked on | What happened | What is needed |
+|---|---|---|---|---|---|
+| b-055 | Example GmbH | Senior Frontend Engineer | Salary expectation | Required field; `applications.screening.salaryExpectation` is empty | Answer the salary in `help.json` (then the next run retries) |
+| b-056 | Another AG | Fullstack Developer | Desired weekly hours | Required numeric field; `applications.screening.weeklyHours` is empty | Answer the weekly hours in `help.json` |
 ```
 
-- Source: read `help.json` at the repository root and take every entry whose `date` equals this run's date; also include an earlier `open` entry that this run retried and failed again (keep its original `date`, say `retried` in Notes). Never invent a blocker and never list an entry twice.
-- `Blocked on`: the exact `field` when present, else the localized `kind` (`login`, `captcha`, `upload`, `infrastructure`, `unavailable`) — e.g. `Login / account creation`.
+- Source: read `help.json` at the repository root and take every `kind: "field"` entry whose `date` equals this run's date; also include an earlier `open` field question that this run retried and failed again (keep its original `date`, say `retried` in Notes). Never invent a blocker and never list an entry twice.
+- `Blocked on`: the exact field/question label. Every `help.json` entry has a non-empty `field`; there is no `kind` column because the section is question-only.
 - `What happened`: the `reason`, shortened to one verifiable sentence.
-- `What is needed`: the concrete action — `Answer the question in help.json`, `Policy: apply manually`, `Retry next run`, or `Closed: job unavailable`. A `fixed` entry from today is listed with `What is needed` = `Resolved` so the user sees the answer was already absorbed into the config.
+- `What is needed`: the concrete action — `Answer the question in help.json` or `Retry next run`. A `fixed` field entry from today may be listed as `Resolved`.
 - Keep the same ids as `help.json` (`b-NNN`); never renumber or reuse them.
 - Never copy applicant values, emails, phone numbers, addresses or uploaded file contents into this section.
-- When there is no entry for today, omit the section entirely — never write "None".
-- `job-discovery` reads the root `help.json` before writing the report and fills this section with today's entries; `job-apply` rebuilds it after its last submission/blocker so the section always matches the file.
+- When there is no open field question for today, omit the section entirely — never write "None".
+- `job-discovery` reads the root `help.json` before writing the report and fills this section with today's field questions; `job-apply` rebuilds it after its last field blocker so the section always matches the file.
 
 ## 10. Exception note
 

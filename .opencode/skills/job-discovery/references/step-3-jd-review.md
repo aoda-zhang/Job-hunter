@@ -54,7 +54,7 @@ Active only when `common.saveMatchedJobs` is `true`. Skipped entirely when it is
 Record `easyApply` (`yes` / `no` / `unknown`), `applyType` (`easy_apply` / `external` / `unknown`) and `coverLetter` (`yes` / `no` / `unknown`) for every inspected vacancy. They never affect classification.
 
 - `easy_apply` — when `applications.easyApply.enabled` is `true`, only record `easyApply: Yes` and `applyType: easy_apply`; the modal belongs to `job-apply`. Otherwise open the one-click form once, read-only, record every visible field (label, type, required, options, mapped value) into `<run>/<Company>-<JobTitle>/fields.json`, close it. **Discovery never types, uploads or submits in either mode.**
-- `external` — click Apply once, confirm the destination leaves the platform, and inspect the employer form read-only: ATS, host, final `applyUrl`, blockers and every field into `fields.json`. `job-apply` files it after the report; a blocker is written by `job-apply` as `blocked: <reason>` in `fields.json` plus one entry in `help.json` (`status: "open"`).
+- `external` — click Apply once, confirm the destination leaves the platform, and inspect the employer form read-only: ATS, host, final `applyUrl`, blockers and every field into `fields.json`. `job-apply` files it after the report; an unanswered field/question is written by `job-apply` as `blocked: <reason>` in `fields.json` plus one `help.json` entry (`kind: "field"`, `status: "open"`), while objective blockers go only to `fields.json` and the applications log.
 - `unknown` — do not click; record it and leave the row for the user.
 
 The daily report carries only the short `Apply form` status, never a field table.

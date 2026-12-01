@@ -1,10 +1,14 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Job Apply blocked-field queue",
-  "description": "Local working state for job-apply, stored as <repo>/help.json. One object per blocked submission. Never published and never copied from job-hunter.config.json applicant values.",
+  "title": "Job Apply question-blocker queue",
+  "description": "Local working state for job-apply questions only, stored as <repo>/help.json. One object per unanswered field/question. Objective blockers (login, CAPTCHA, infrastructure, unavailable, upload, geo-block) are never stored here.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "updatedAt", "blockers"],
+  "required": [
+    "schemaVersion",
+    "updatedAt",
+    "blockers"
+  ],
   "properties": {
     "schemaVersion": {
       "const": 1
@@ -18,7 +22,17 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["id", "date", "company", "role", "field", "kind", "reason", "status", "answer"],
+        "required": [
+          "id",
+          "date",
+          "company",
+          "role",
+          "field",
+          "kind",
+          "reason",
+          "status",
+          "answer"
+        ],
         "properties": {
           "id": {
             "type": "string",
@@ -33,42 +47,72 @@
             "minLength": 1
           },
           "role": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "field": {
-            "type": ["string", "null"],
-            "description": "Exact field label, or null when the blocker is not a single field."
+            "type": "string",
+            "minLength": 1,
+            "description": "Exact field/question label. Required for every help.json entry."
           },
           "kind": {
-            "enum": ["field", "login", "captcha", "upload", "infrastructure", "unavailable"]
+            "const": "field",
+            "description": "Always field. Objective blockers are recorded in reports/applications and fields.json instead."
           },
           "reason": {
             "type": "string",
             "minLength": 1
           },
           "status": {
-            "enum": ["open", "answered", "fixed"]
+            "enum": [
+              "open",
+              "answered",
+              "fixed"
+            ]
           },
           "answer": {
-            "type": ["string", "null"]
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "allOf": [
           {
             "if": {
-              "properties": { "status": { "const": "open" } }
+              "properties": {
+                "status": {
+                  "const": "open"
+                }
+              }
             },
             "then": {
-              "properties": { "answer": { "type": "null" } }
+              "properties": {
+                "answer": {
+                  "type": "null"
+                }
+              }
             }
           },
           {
             "if": {
-              "properties": { "status": { "enum": ["answered", "fixed"] } }
+              "properties": {
+                "status": {
+                  "enum": [
+                    "answered",
+                    "fixed"
+                  ]
+                }
+              }
             },
             "then": {
               "properties": {
-                "answer": { "type": "string", "minLength": 1 }
+                "answer": {
+                  "type": "string",
+                  "minLength": 1
+                }
               }
             }
           }

@@ -18,11 +18,11 @@
       "date": "2026-01-01",
       "company": "Another AG",
       "role": "Fullstack Developer",
-      "field": null,
-      "kind": "captcha",
-      "reason": "reCAPTCHA on submit; the agent must not solve it.",
+      "field": "Desired weekly hours",
+      "kind": "field",
+      "reason": "Required numeric field; applications.screening.weeklyHours is empty.",
       "status": "fixed",
-      "answer": "Policy: CAPTCHA on submit -> skip; I apply manually."
+      "answer": "40"
     }
   ]
 }
