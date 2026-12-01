@@ -136,7 +136,14 @@
       "howDidYouHear": "LinkedIn",
       "weeklyHours": "",
       "criminalRecordDeclaration": "",
-      "additionalEmployment": ""
+      "additionalEmployment": "",
+      "postalAddress": {
+        "street": "",
+        "postalCode": "",
+        "city": "",
+        "country": ""
+      },
+      "germanLevelPolicy": "abandon"
     }
   },
   "platforms": {

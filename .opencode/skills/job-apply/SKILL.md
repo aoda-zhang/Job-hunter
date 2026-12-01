@@ -61,6 +61,7 @@ Any other missing field is not fatal for the whole run: fill what is known, leav
 ## 3. Hard rules
 
 - **Phone country is always China (中国) / +86.** Every phone country selector or dial-code dropdown must be set to China before typing the number, even when the form prefills Germany or the job is in Germany. Never accept another country. If the selector cannot be changed to China, stop that application, record `blocked: phone country selector locked to <country> (must be China +86)` in `fields.json` and the applications log, and never submit. This is an objective blocker: never add it to `help.json`.
+- **German level is A2; never upgrade it.** If a form offers no A1/A2 option, abandon that application under `applications.screening.germanLevelPolicy` (`abandon`): close the form, record the objective blocker in `fields.json` and the applications log, and do not submit. Never select B1 or higher.
 - **English only on the form.** Everything typed into an application — free-text answers, motivation, additional information, cover letter, uploaded documents — is in **English**, whatever `common.preferredReportLanguage` says. The report language is for the user's report; it never changes what an employer receives.
 - Never create an account, set a password, verify an email, complete SSO, or accept an account-creation step. A form that requires registration is abandoned: record `blocked: registration required` in `fields.json` and the applications log. This is an objective blocker, never a `help.json` entry; the user's policy is to skip it.
 - When the phone country code is locked to a value other than the configured one, try the configured code first; if it cannot be set, abandon the application and record the blocker.
@@ -189,9 +190,9 @@ Use `"fail: <what>"` for a failed item. A failed item that cannot be fixed means
 | Expected salary | `applications.screening.salaryExpectation` | never invent; empty + required → blocked |
 | Years of experience | `applications.screening.yearsOfExperience` | exact |
 | React years | `applications.screening.reactYears` | exact |
-| German level | `applications.screening.germanLevel` | exact |
+| German level | `applications.screening.germanLevel` | exact (`A2`); if the form offers no A1/A2 option, apply `applications.screening.germanLevelPolicy` = `abandon`: close the form, record the objective blocker, and do not submit. Never choose B1+ or upgrade the level |
 | English level | `applications.screening.englishLevel` | exact |
-| Language-level option text (select/radio) | `applications.screening.germanLevel` / `.englishLevel` | map the CEFR level to the form's own wording: A2 → `Grundkenntnisse`, B1 → `Gute Kenntnisse`, B2 → `Fließend`/`Gute Kenntnisse` as offered, C1 → `Fließend`, C2/native → `Verhandlungssicher`/`Muttersprache`; never upgrade the configured level |
+| Language-level option text (select/radio) | `applications.screening.germanLevel` / `.englishLevel` | map the CEFR level to the form's own wording: A2 → `Grundkenntnisse`, B1 → `Gute Kenntnisse`, B2 → `Fließend`/`Gute Kenntnisse` as offered, C1 → `Fließend`, C2/native → `Verhandlungssicher`/`Muttersprache`; never upgrade the configured level. If the only options start at B1 or higher, abandon the application under `germanLevelPolicy` |
 | "Do you currently live in Germany?" / residence yes-no | `applicant.countryOfResidence` | `Yes` only when it is `Germany`; otherwise `No`; never infer from the LinkedIn profile location |
 | "Number of completed projects with <technology>" / "How many projects…" | — | not in the config: a required answer is `blocked: unanswerable project count (<technology>)`; never substitute `techYears` |
 | "Production experience with LLMs / RAG / agents?" | — | not in the config: a required answer is `blocked: unanswerable LLM experience`; never invent a project |
@@ -201,7 +202,7 @@ Use `"fail: <what>"` for a failed item. A failed item that cannot be fixed means
 | "Have you heard of <company> before?" | `applications.screening.heardOfCompanyBefore` | exact (`Yes (via LinkedIn)`); never claim prior knowledge of the product |
 | Remote-work experience | `applications.screening.remoteExperience` | `none` → `This would be my first remote role`; never claim remote years |
 | Cloud / AWS / Kubernetes / production-workload experience | `applications.screening.cloudYears` + `techYears` | exact configured years; missing + required → blocked |
-| Street / postcode / mailing address | `applications.screening.postalAddress` | `null` + required → `blocked: no German address`; skip the posting |
+| Street / house number / postcode / city / mailing address | `applications.screening.postalAddress.{street,postalCode,city,country}` | fill the matching part; if the object is null or the required part is empty → `blocked: no configured address`; never invent a house number. Use the configured German address only for forms that require one, while `applicant.currentCity` stays Chengdu |
 | "Where would you like to work in general?" / work-mode preference | `common.workModes` | check every mode listed there (`Remote`, `Hybrid`, `On-site`); never narrow it to one mode |
 | Government official / public sector | `applicant.governmentEmployee` | `null` → blocked |
 | How did you hear about us | `applications.screening.howDidYouHear` | exact |
