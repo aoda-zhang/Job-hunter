@@ -160,7 +160,7 @@ JD 语言只记录在日报的 `JD language` 列，仅作信息展示。它不�
 
 Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职位、一次只用一个标签页。打开 → 读 JD → 判断 → 投递或检查 → 记录 → 关掉标签页，再处理下一个。禁止批量打开职位卡片或职位链接，禁止在一次工具调用里循环多个职位 ID，禁止并行执行浏览器动作。慢一点是正确行为。
 
-没有打分，不按「候选人匹配度」排名，也不按薪资、工作年限、签证或行业额外过滤。每行有一个 `JD language` 列（`English` / `German` / `Other` / `Unknown`），仅作信息展示。每个平台的命中岗位只有**一张合并表**：`Easy Apply` 列已直接标明是一键投递（`applications.easyApply.enabled` 为 true 时由 agent 逐个提交，否则留给你）还是第三方页面（由 agent 填写；`externalApply: true` 时也会自动提交），不再拆 Easy Apply / No Easy Apply 两个部分。已提交的岗位单独放到「已提交」一节，不会和「已检查」混在一起。开启 `platforms.LinkedIn.premium` 后，带 **`You'd be a top applicant`** 提示的命中岗位优先排序；检查不符仍然排除。每张岗位表保留 `JD language` 列，已移除公司人数、工作模式和求职信三列；招聘平台列放在最后。没能自动提交的外部岗位，备注末尾必须写明 `无法自动提交：<原因>`。
+没有打分，不按「候选人匹配度」排名，也不按薪资、工作年限、签证或行业额外过滤。每行有一个 `JD language` 列（`English` / `German` / `Other` / `Unknown`），仅作信息展示。每个平台的命中岗位只有**一张合并表**；渠道由 `Apply form`/备注和 ATS 链接标明（一键投递在 `applications.easyApply.enabled` 为 true 时由 agent 逐个提交，否则留给你；第三方页面由 agent 填写，`externalApply: true` 时也会自动提交），不再拆 Easy Apply / No Easy Apply 两个部分。已提交的岗位单独放到「已提交」一节，不会和「已检查」混在一起。开启 `platforms.LinkedIn.premium` 后，带 **`You'd be a top applicant`** 提示的命中岗位优先排序；检查不符仍然排除。每张岗位表保留 `JD language` 列，已移除公司人数、工作模式、求职信、`Saved`、`Posted` 和 `Easy Apply` 列；招聘平台列放在最后。没能自动提交的外部岗位，备注末尾必须写明 `无法自动提交：<原因>`。
 
 ## 7. 报告
 
@@ -170,7 +170,7 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 | LinkedIn feed 回复机会（默认关闭） | `reports/linkedin-feed/YYYY-MM-DD.md` |
 | 面试准备 | `reports/interviews/<company-slug>/` |
 
-日报按 `sources` 顺序按平台分节（先 LinkedIn、后 Indeed）。每个平台的命中岗位只有**一张合并表**，不再有 Easy Apply / No Easy Apply 小标题，因为 `Easy Apply` 列已经写明渠道；Premium 提示行优先，再按配置排序。已提交的行移到排除岗位前的 **已提交** 一节；运行汇总表每个平台一列，最后加总计列。之后是确认代招岗位通过同样检查后单独列出的「代招岗位」表、需要时的待复核表，以及最后写明具体原因的排除岗位。外部表单由 agent 打开并填写，`externalApply: true` 时直接提交，`fill` 时保留标签页由你点 Submit。每张表都有 `Source` 列，跨平台时也能看清。日报格式由 `.opencode/skills/job-discovery/references/daily-report-format.md` 统一规定，语言由 `common.preferredReportLanguage` 指定（默认 `English`）。格式文档只固定结构，翻译的只是可读文字。
+日报按 `sources` 顺序按平台分节（先 LinkedIn、后 Indeed）。每个平台的命中岗位只有**一张合并表**，不再有 Easy Apply / No Easy Apply 小标题；Premium 提示行优先，再按配置排序。已提交的行移到排除岗位前的 **已提交** 一节；运行汇总表先列每个搜索词的去重后新增数量，再列匹配/已提交/受阻/跳过。之后是确认代招岗位通过同样检查后单独列出的「代招岗位」表、需要时的待复核表，以及最后写明具体原因的排除岗位。外部表单由 agent 打开并填写，`externalApply: true` 时直接提交，`fill` 时保留标签页由你点 Submit。每张表都有 `Source` 列，跨平台时也能看清。日报格式由 `.opencode/skills/job-discovery/references/daily-report-format.md` 统一规定，语言由 `common.preferredReportLanguage` 指定（默认 `English`）。格式文档只固定结构，翻译的只是可读文字。
 
 **一次性投递，不延后。** 所有命中岗位都在同一轮投递；JD 语言永远不会排除、延后或改变投递顺序，只在日报的 `JD language` 列里展示。日报里另有独立的 **被阻塞 / 需要你回答** 一节，列出当天写入 `help.json` 的问题和你需要回答的内容。
 

@@ -197,10 +197,10 @@ When `common.report.splitBySource` is `true` (default):
 
 ### 4.2 One merged table
 
-Write every matched job of the source section in **one table**. Never split it into `Easy Apply` / `No Easy Apply` subheadings or parts: the `Easy Apply` column already states the channel. Presentation never creates, removes or reclassifies a match. Submitted rows leave this table for the global `Submitted` section (4.3).
+Write every matched job of the source section in **one table**. Never split it into `Easy Apply` / `No Easy Apply` subheadings or parts. The `Apply form`, `Notes` and ATS link identify the channel; presentation never creates, removes or reclassifies a match. Submitted rows leave this table for the global `Submitted` section (4.3).
 
-- `Easy Apply = Yes` rows are one-click applications. When `applications.easyApply.enabled` is `true`, `job-apply` fills and submits them one at a time; otherwise the form is recorded read-only and the user applies manually.
-- `Easy Apply = No` / `Unknown` rows are external applications. The form is inspected, recorded in `fields.json`, and filed by `job-apply` (fill/submit per `applications.externalApply`); when it cannot be filed, an unanswered field/question goes to `help.json`; objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) stay in the job's Apply form/Notes and the applications log.
+- One-click rows are filled and submitted by `job-apply` one at a time when `applications.easyApply.enabled` is `true`; otherwise the form is recorded read-only and the user applies manually.
+- External rows are inspected, recorded in `fields.json`, and filed by `job-apply` (fill/submit per `applications.externalApply`); when they cannot be filed, an unanswered field/question goes to `help.json`; objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) stay in the job's Apply form/Notes and the applications log.
 - An `Unknown` row is allowed only with `external redirect not verified` in Notes.
 
 Ordering:
@@ -216,25 +216,22 @@ Ordering:
 Columns:
 
 ```markdown
-| # | Company | Notes | Apply form | Saved | Link | Business | Title | City | JD language | Posted | Matched keywords | Easy Apply | Source |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| # | Company | Notes | Apply form | Link | Business | Title | City | JD language | Matched keywords | Source |
+|---|---|---|---|---|---|---|---|---|---|---|
 ```
 
 | Column | Rule |
 |---|---|
 | # | Sequential in final display order |
 | Company | Company on the page; if poster ≠ employer, put the poster here and the employer in Notes |
-| Notes | Verifiable facts only: stack, level, contract, poster/employer mismatch, conflicts; ≤ about 90 characters; no fit language. Every row that was not submitted — an external row (`Easy Apply` = `No` / `Unknown`) or a one-click row the agent handled — ends with `Not auto-submitted: <reason>` (translated in the report language), naming the concrete cause: login or account creation, a required field the config cannot answer, rejected value, CAPTCHA, expired posting, browser/relay failure, or a policy skip |
+| Notes | Verifiable facts only: stack, level, contract, poster/employer mismatch, conflicts; ≤ about 90 characters; no fit language. Every row that was not submitted — an external row or a one-click row the agent handled — ends with `Not auto-submitted: <reason>` (translated in the report language), naming the concrete cause: login or account creation, a required field the config cannot answer, rejected value, CAPTCHA, expired posting, browser/relay failure, or a policy skip |
 | Apply form | `Inspected` (fields in the vacancy folder's `fields.json`), `Blocked` (the form really cannot be completed: missing required answer, login, CAPTCHA, upload restriction), `Skipped: <reason>` (a policy decision: third party excluded, account creation required, one-click apply), `Unconfirmed` (a submit was clicked but no confirmation page appeared), `Submitted`, or `Not external` |
-| Saved | `Saved` (verified this run), `Already saved` (untouched), `Not saved: <reason>` (no save control, sign-in wall, control did not respond), or `—` when `common.saveMatchedJobs` is not `true` or the row is not a match |
 | Link | `[Open](canonical URL)` actually visited in this run |
 | Business (localized heading in other report languages) | One short phrase, only when the JD explicitly states the company's product, market or industry, e.g. `B2B logistics SaaS`; `Not stated` when absent; never infer from the company name, domain or another page; ≤ about 40 characters |
 | Title | As published, including `(m/f/d)` and `(all genders)`; replace `|` with `·` |
 | City | Page location as published; `Not specified` when absent; keep multiple cities in the page's order separated by ` · `; never infer or normalize to a configured city |
 | JD language | Dominant language of the description: `English`, `German`, `Other` or `Unknown`. Report information only; never a filter, exclusion, deferral or application-order rule |
-| Posted | Relative time; mark reposts `(reposted)` |
 | Matched keywords | Only configured terms actually in the JD, comma-separated |
-| Easy Apply | `Yes` for a one-click platform apply, `No` for an external form, `Unknown` otherwise; channel metadata, never a filter and never a table split |
 | Source | Platform name from `sources`; add the domain when ambiguous. Always the last column: the section heading already names the platform |
 
 Put location conflicts in Notes. Employment type is a filter, not a column; put relevant evidence in Notes. The JD language is report information in the `JD language` column: never a filter, never an exclusion, never a deferral. Never infer it from the company or location — read it from the description.
@@ -246,8 +243,8 @@ A single top-level section, always immediately before the excluded table (sectio
 ```markdown
 ## Submitted
 
-| # | Company | Notes | Apply form | Saved | Link | Business | Title | City | JD language | Posted | Matched keywords | Easy Apply | Source |
-```
+| # | Company | Notes | Apply form | Link | Business | Title | City | JD language | Matched keywords | Source |
+|---|---|---|---|---|---|---|---|---|---|---|
 
 - Heading: `Submitted` (translated in the report language).
 - Only matched rows whose application was submitted (`applyStatus: "submitted"` / `appliedOn` set, `Apply form` = `Submitted`); excluded, review and feed rows never appear here.
@@ -281,8 +278,8 @@ Only with at least one matching feed hiring post. Never write an empty section. 
 - Never infer company, role or location.
 
 ```markdown
-| # | Company | Notes | Link | Title | Location | Posted | Matched keywords | Source |
-|---|---|---|---|---|---|---|---|---|---|
+| # | Company | Notes | Link | Title | Location | Matched keywords | Source |
+|---|---|---|---|---|---|---|---|
 | 1 | Example GmbH | From feed; hiring manager post | [Open](URL) | Senior Frontend Engineer | Berlin | Hybrid | 2h ago | React, TypeScript | LinkedIn Feed |
 ```
 
@@ -295,19 +292,18 @@ Only with at least one matching feed hiring post. Never write an empty section. 
 
 ## 7. Needs manual review
 
-Only with entries. Use the matched table. In Notes, name the unknown check (title / keywords / work mode / employment type) and the concrete reason (JD did not load, too short, truncated, field not exposed). Group rows by source in `sources` order, then order them as in Matched jobs; start top-applicant rows' Notes with `Top applicant`. An unknown check never becomes a match or an exclusion. Review rows are never saved: the `Saved` cell is `—`.
+Only with entries. Use the matched table. In Notes, name the unknown check (title / keywords / work mode / employment type) and the concrete reason (JD did not load, too short, truncated, field not exposed). Group rows by source in `sources` order, then order them as in Matched jobs; start top-applicant rows' Notes with `Top applicant`. An unknown check never becomes a match or an exclusion. Review rows are never saved.
 
 ## 8. Excluded jobs
 
 Always the last job table.
 
 ```markdown
-| # | Company | Exclusion reason | Link | Title | City | Posted | Easy Apply | Source |
-|---|---|---|---|---|---|---|---|---|---|---|
+| # | Company | Exclusion reason | Link | Title | City | Source |
+|---|---|---|---|---|---|---|
 ```
 
 - `City`: page location; translate `Not specified` into the report language.
-- `Posted`: relative time, translated into the report language; `(reposted)` translated too; `Not specified` translated when absent.
 - `Exclusion reason`: name the dimension (title / keywords / work mode / employment type / seniority / poster type) plus one short evidence fragment. **Write the whole reason in `common.preferredReportLanguage`** — dimension name and evidence prefix included; the quoted JD evidence may stay in its original language. JD language is never an exclusion reason.
 - `poster type` is a valid reason only when `common.thirdPartyPostings` is `exclude`; in `separate` or `include` mode a third-party posting is judged on the other dimensions.
 - Group similar reasons. Do not paste long JD passages.
@@ -357,8 +353,7 @@ Only on a failed, interrupted or largely unusable run; always at the end. Cover 
 - Feed jobs match on role + location only; other dimensions never exclude.
 - A non-matching feed hiring post appears nowhere, including the excluded table.
 - A feed job appears only in the feed section; do not duplicate a matched or review row.
-- The top-applicant marker and Easy Apply are ordering metadata only; neither ever creates or removes a job.
-- A `Saved` state is reported only after it was verified in the browser; never assume a save succeeded.
+- The top-applicant marker is ordering metadata only; it never creates or removes a job.
 - Never output candidate-fit, salary or visa judgments.
 
 ## 12. Previous-run dedupe
