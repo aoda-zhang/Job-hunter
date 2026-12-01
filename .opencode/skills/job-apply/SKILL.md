@@ -187,6 +187,7 @@ Use `"fail: <what>"` for a failed item. A failed item that cannot be fixed means
 | Desired weekly hours / "hours per week" | `applications.screening.weeklyHours` | exact; empty + required → blocked |
 | Criminal record declaration | `applications.screening.criminalRecordDeclaration` | exact `Yes`/`No`; never default when the key is missing |
 | Additional / secondary employment | `applications.screening.additionalEmployment` | exact `Yes`/`No`; never default when the key is missing |
+| Work-style preference (1–6 scale) | `applications.screening.workStylePreference` | exact number; empty + required → blocked |
 | Expected salary | `applications.screening.salaryExpectation` | never invent; empty + required → blocked |
 | Years of experience | `applications.screening.yearsOfExperience` | exact |
 | React years | `applications.screening.reactYears` | exact |
