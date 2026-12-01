@@ -145,25 +145,36 @@ Translate headings and status values into `common.preferredReportLanguage`; keep
 
 ## 3. Run summary
 
-Per run, never a day total. Keep it to **six rows maximum** in one `数量` column; do not add per-source columns, funnel counts, saved counts, review counts or file paths. Put those in `job-audit.md` and the run audit JSONL.
+Two short tables only. No funnel counts, saved counts, review counts, paths or per-source columns; those stay in `job-audit.md` and the run audit JSONL.
+
+### 3.1 每个搜索词（去重后）
+
+One row per `common.searchTitles` entry actually submitted in this run, in config order. `去重后新增` is exactly the per-title **New after dedupe** value from `<run>/job-audit.md`; it means cards not already seen by an earlier title or the previous-run set.
+
+```markdown
+| 搜索词 | 去重后新增 |
+|---|---|
+| JavaScript Developer | N |
+| Full-Stack Developer | N |
+| Frontend Developer | N |
+```
+
+After the table, write one line: `唯一职位合计：N。` Use the merged unique count from `job-audit.md`. If the config changed after the run, keep the titles this run actually submitted, not the current config.
+
+### 3.2 结果
 
 ```markdown
 | 指标 | 数量 |
 |---|---|
-| 配置 job titles（include） | N |
-| 本轮搜索词 | N |
 | 匹配 | N |
 | 已提交 | N |
 | 受阻 | N |
 | 跳过 | N |
 ```
 
-- `配置 job titles（include）` = the number of entries in `common.jobTitles.include` — the accepted title variants, **not** the number of search queries.
-- `本轮搜索词` = how many `common.searchTitles` entries this run actually submitted. Keep the run's value even if the config changes later.
-- `匹配` includes confirmed third-party rows. `已提交` = confirmed submissions. `受阻` = rows whose Apply form is blocked for an objective or unanswered reason. `跳过` = rows skipped by policy or dedupe.
-- Add a `失败` row only when at least one application failed. Do not add rows that are zero.
-- Translate the labels into `common.preferredReportLanguage`; keep the values numeric.
-- Everything else — result cards, unique jobs, shallow filter, JD review counts, previously reported, cross-platform skips, saved, manual review, feed jobs — stays in `job-audit.md` and `reports/runs/YYYY-MM-DD.jsonl`.
+- `匹配` includes confirmed third-party rows. `已提交` = confirmed submissions. `受阻` = rows whose Apply form is blocked. `跳过` = rows skipped by policy or dedupe.
+- Add a `失败` row only when at least one application failed. Do not add zero rows.
+- Translate labels into `common.preferredReportLanguage`; keep numbers numeric.
 
 ## 4. Matched jobs
 
