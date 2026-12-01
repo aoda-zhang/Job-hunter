@@ -1,12 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "updatedAt": "2026-01-01",
   "blockers": [
     {
       "id": "b-001",
-      "date": "2026-01-01",
-      "company": "Example GmbH",
-      "role": "Senior Frontend Engineer",
       "field": "Expected salary",
       "kind": "field",
       "reason": "The form requires a salary expectation but applications.screening.salaryExpectation is empty.",
@@ -15,9 +12,6 @@
     },
     {
       "id": "b-002",
-      "date": "2026-01-01",
-      "company": "Another AG",
-      "role": "Fullstack Developer",
       "field": "Desired weekly hours",
       "kind": "field",
       "reason": "Required numeric field; applications.screening.weeklyHours is empty.",

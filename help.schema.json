@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Job Apply question-blocker queue",
-  "description": "Local working state for job-apply questions only, stored as <repo>/help.json. One object per unanswered field/question. Objective blockers (login, CAPTCHA, infrastructure, unavailable, upload, geo-block) are never stored here.",
+  "description": "Local question queue for job-apply, stored as <repo>/help.json. One object per distinct question/field, not tied to a company or date. Objective blockers (login, CAPTCHA, infrastructure, unavailable, upload, geo-block) are never stored here.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +11,7 @@
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "updatedAt": {
       "type": "string",
@@ -24,9 +24,6 @@
         "additionalProperties": false,
         "required": [
           "id",
-          "date",
-          "company",
-          "role",
           "field",
           "kind",
           "reason",
@@ -37,20 +34,6 @@
           "id": {
             "type": "string",
             "pattern": "^b-[0-9]{3,}$"
-          },
-          "date": {
-            "type": "string",
-            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
-          },
-          "company": {
-            "type": "string",
-            "minLength": 1
-          },
-          "role": {
-            "type": [
-              "string",
-              "null"
-            ]
           },
           "field": {
             "type": "string",

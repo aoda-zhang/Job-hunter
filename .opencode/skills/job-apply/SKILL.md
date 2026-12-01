@@ -26,7 +26,7 @@ Run only when `applications.enabled` is `true`. Two independent switches decide 
 
 **External blockers (always).** For a matched external vacancy, attempt it. When it cannot be completed, set `note: "blocked: <reason>"` in that job's `fields.json` and record the blocked row in `reports/applications/YYYY-MM-DD.md` and the report. Then classify it:
 
-- **Question blocker** — a required field/question with no configured or answered value, or a value the user must decide/replace. Append one object to `help.json` with `kind: "field"`, `status: "open"` (format in section 6a). One object per company + role + field; never duplicate an open entry.
+- **Question blocker** — a required field/question with no configured or answered value, or a value the user must decide/replace. Append one object to `help.json` with `kind: "field"`, `status: "open"` (format in section 6a). One object per unique question; reuse it across companies and never duplicate an open entry.
 - **Objective blocker — never in help.json** — login, account creation, registration, SSO/email verification, CAPTCHA/bot check, geo-block, expired/404 posting, blank page, missing document/upload restriction, browser/relay failure, ATS duplicate, disabled Submit. Record it only in the applications log, the report row's Apply form/Notes, and the `fields.json` note. Do not create a `help.json` entry; there is nothing for the user to answer.
 
 When `job-discovery` already inspected the form inline, reuse its recorded fields instead of reopening the page.
@@ -258,23 +258,20 @@ Every result other than `submitted` — `blocked`, `filled`, `failed`, or `skipp
 
 ## 6a. Blocked-field queue (`help.json`)
 
-`help.json` (repository root) is the machine-readable blocked-field queue and the user's to-do list. It is local working state: it is Git-ignored, never published, and never receives applicant values copied from `job-hunter.config.json`. The committed template is `help.example.json`; the schema is `help.schema.json`.
+`help.json` (repository root) is the machine-readable **question queue** and the user's to-do list. One entry = one distinct question/field, not tied to a company or date. It is local working state: Git-ignored, never published, and never receives applicant values copied from `job-hunter.config.json`. The committed template is `help.example.json`; the schema is `help.schema.json`.
 
 Structure (enforced by `help.schema.json`):
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "updatedAt": "YYYY-MM-DD",
   "blockers": [
     {
       "id": "b-001",
-      "date": "YYYY-MM-DD",
-      "company": "Company as published",
-      "role": "Job title as published, or null",
-      "field": "exact field/question label",
+      "field": "exact question/field label",
       "kind": "field",
-      "reason": "the concrete blocker",
+      "reason": "why this question blocks applications",
       "status": "open",
       "answer": null
     }
@@ -288,10 +285,9 @@ Structure (enforced by `help.schema.json`):
 
 Rules:
 
-- Before filling a form, read `help.json`. `status: "answered"` → use `answer` for that company + role + field. `open` → still blocks and is reported again. `fixed` → the value is already in `job-hunter.config.json`.
-- Every unanswered field/question appends one object: date, company, role, the exact field label (required), `kind: "field"`, the concrete reason, `status: "open"`, `answer: null`.
-- One object per company + role + field. When the same blocker reappears, update its `date`; never add a duplicate open object.
-- An entry with `company: "Any"` and `role: null` is a global rule (e.g. nationality), not a blocker: apply it to every form.
+- Before filling a form, read `help.json`. `status: "answered"` → use `answer` for that question wherever it appears. `open` → still blocks and is reported again. `fixed` → the value is already in `job-hunter.config.json`.
+- Every distinct unanswered question appends one object: the exact field/question label (required), `kind: "field"`, the concrete reason, `status: "open"`, `answer: null`. No date, company or role.
+- One object per unique question. When the same question reappears for another company, reuse the existing entry; never add a duplicate open object.
 - When the user answers, set `status: "answered"` and write the answer.
 - Once the value is in `job-hunter.config.json` (or the flow is fixed), set `status: "fixed"`.
 - `id` is `b-NNN`; the next id is the current maximum + 1. Never reuse or renumber an id.
@@ -302,10 +298,10 @@ Rules:
 
 Every run that appends a question to `help.json` must also write the report's dedicated **Blocked / needs your answer** section (see `job-discovery/references/daily-report-format.md` §9). It lists question blockers only; objective blockers stay in their job row/Notes and the applications log.
 
-1. Read `help.json` and take every `kind: "field"` entry whose `date` equals the run date, plus every still-`open` field question from an earlier date that this run retried and failed again.
-2. Write one row per entry: `id`, company, role, the exact blocked field/question, the concrete reason, and the action needed (`answer the question in help.json` / `retry next run`). Never include login, CAPTCHA, unavailable, infrastructure or upload blockers here.
+1. Read `help.json` and take every `open` `kind: "field"` question. There is no date or company filter: the queue is global.
+2. Write one row per entry: `id`, the exact question, why it blocks, and the action needed (`answer the question in help.json` / `retry next run`). Never include login, CAPTCHA, unavailable, infrastructure or upload blockers here.
 3. Link `help.json` by path and state the open question count. Never paste applicant values into the report.
-4. The section exists only when there is at least one question row; never write an empty section. A `fixed` field entry from today may be listed as `Resolved`.
+4. The section exists only when there is at least one open question; never write an empty section. A `fixed` entry may be listed as `Resolved`.
 5. Keep the section in sync after any later field question is appended in the same run.
 
 ## 7. Report back

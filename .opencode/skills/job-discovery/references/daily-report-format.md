@@ -100,7 +100,7 @@ Write it as a plain list directly under the title, before the summary:
 
 - `Saved` is written only when `common.saveMatchedJobs` is `true`; name each not-saved reason in the audit, not in the header.
 - `JD language` counts the matched rows by the language recorded in the `JD language` column. It is report information only; it never filters or orders applications.
-- `Open questions` is written only when today's `help.json` has at least one entry: `N blocked jobs need an answer — see Blocked / needs your answer and help.json`. It is a count of today's entries, not a job-table row.
+- `Open questions` is written only when today's `help.json` has at least one entry: `N blocked jobs need an answer — see Blocked / needs your answer and help.json`. It is a count of open question entries, not a job-table row.
 
 - `Platform filters (verified)` describes only the organic lists actually read. When any collected card came from a block the pills do not control (promoted / `Verified job` slot, `Viewed` strip, semantic landing page), state that in `limitations`; never imply the whole dataset was date-filtered.
 - `Start` = the moment the run started searching; `End` = the moment report, index and audit were finished. Both in local time with minutes; keep the timezone label on the start line only.
@@ -328,27 +328,27 @@ Always the last job table.
 
 ## 9. Blocked / needs your answer
 
-An independent section for the user, not a job table. It lists **question blockers only** — the fields/answers the user must provide. Objective blockers (login, registration, CAPTCHA, geo-block, expired, unavailable, infrastructure, missing document/upload) never appear here; they stay in the job row's Apply form/Notes and the applications log. Write the section in every run whose date appears in at least one open `help.json` field question.
+An independent section for the user, not a job table. It lists **question blockers only** — the fields/answers the user must provide. Objective blockers (login, registration, CAPTCHA, geo-block, expired, unavailable, infrastructure, missing document/upload) never appear here; they stay in the job row's Apply form/Notes and the applications log. Write the section in every run with at least one open `help.json` question.
 
 ```markdown
 ## Blocked / needs your answer
 
-Today's questions are in [`help.json`](../../../../help.json). N open.
+Open questions are in [`help.json`](../../../../help.json). N open.
 
-| ID | Company | Role | Blocked on | What happened | What is needed |
-|---|---|---|---|---|---|
-| b-055 | Example GmbH | Senior Frontend Engineer | Salary expectation | Required field; `applications.screening.salaryExpectation` is empty | Answer the salary in `help.json` (then the next run retries) |
-| b-056 | Another AG | Fullstack Developer | Desired weekly hours | Required numeric field; `applications.screening.weeklyHours` is empty | Answer the weekly hours in `help.json` |
+| ID | Question | Why it blocks | What is needed |
+|---|---|---|---|
+| b-055 | Postal address: street, house number, postcode, city | `applications.screening.postalAddress` is empty | Answer the address in `help.json` (then the next run retries) |
+| b-056 | Desired weekly hours | `applications.screening.weeklyHours` is empty | Answer the weekly hours in `help.json` |
 ```
 
-- Source: read `help.json` at the repository root and take every `kind: "field"` entry whose `date` equals this run's date; also include an earlier `open` field question that this run retried and failed again (keep its original `date`, say `retried` in Notes). Never invent a blocker and never list an entry twice.
-- `Blocked on`: the exact field/question label. Every `help.json` entry has a non-empty `field`; there is no `kind` column because the section is question-only.
-- `What happened`: the `reason`, shortened to one verifiable sentence.
-- `What is needed`: the concrete action — `Answer the question in help.json` or `Retry next run`. A `fixed` field entry from today may be listed as `Resolved`.
+- Source: read `help.json` at the repository root and take every `open` `kind: "field"` entry. The queue is global: there is no date, company or role filter. Never invent a question and never list an entry twice.
+- `Question`: the exact `field` label. Every `help.json` entry has a non-empty `field`; there is no `kind` column because the section is question-only.
+- `Why it blocks`: the `reason`, shortened to one verifiable sentence.
+- `What is needed`: the concrete action — `Answer the question in help.json` or `Retry next run`. A `fixed` entry may be listed as `Resolved`.
 - Keep the same ids as `help.json` (`b-NNN`); never renumber or reuse them.
 - Never copy applicant values, emails, phone numbers, addresses or uploaded file contents into this section.
-- When there is no open field question for today, omit the section entirely — never write "None".
-- `job-discovery` reads the root `help.json` before writing the report and fills this section with today's field questions; `job-apply` rebuilds it after its last field blocker so the section always matches the file.
+- When there is no open field question, omit the section entirely — never write "None".
+- `job-discovery` reads the root `help.json` before writing the report and fills this section with open questions; `job-apply` rebuilds it after its last field blocker so the section always matches the file.
 
 ## 10. Exception note
 
