@@ -65,7 +65,7 @@ Use tables. Do not paste full JDs. Do not add scores, rankings, recommendations 
 
 Translate `Daily Job Findings`; keep ` — YYYY-MM-DD HH:MM` (the run's start time, minute precision).
 
-- Run header (mandatory): run id, start time, end time, sources processed in this run, scope, apply-dedupe result
+- Run header (mandatory, short): run id, time range, sources processed in this run, scope
 - Run summary
 - Matched jobs — one section per source, in `sources` order (LinkedIn first, then Indeed)
 - `Agency / third-party postings` — only with confirmed third-party postings that passed every other check
@@ -82,30 +82,21 @@ Apply-form field tables never go in the report. They are written per vacancy to 
 
 ### 2.1 Run header
 
-Write it as a plain list directly under the title, before the summary:
+Keep it to four lines. Everything else belongs in `job-audit.md` or the run audit JSONL, never in `report.md`.
 
 ```markdown
-- Run id: `2026-11-20-2101`
-- Start: 2026-11-20 21:01 (Asia/Shanghai)
-- End: 2026-11-20 21:51
-- Sources this run: LinkedIn (Indeed not run in this pass)
-- Scope: all of Germany (no city limit)
-- Search titles (in order): <common.searchTitles, separated by ·>
-- JD language: English N · German M · Other/Unknown K
-- Platform filters (verified): Past 24 hours · Full-time
-- Apply dedupe: previous job-search run's `job-audit.md` merged list and today's `reports/applications/` checked before the run; N already-applied hits; none re-applied
-- Saved: N matched jobs saved on the platform (LinkedIn N · Indeed N); M not saved
-- Report: `reports/daily/2026-11-20/2026-11-20-2101/report.md`
+# Daily Job Findings — 2026-11-20 21:01
+
+- Run: `2026-11-20-2101`
+- Time: 21:01–21:51 (Asia/Shanghai)
+- Sources: LinkedIn · Indeed
+- Scope: Germany (all cities)
 ```
 
-- `Saved` is written only when `common.saveMatchedJobs` is `true`; name each not-saved reason in the audit, not in the header.
-- `JD language` counts the matched rows by the language recorded in the `JD language` column. It is report information only; it never filters or orders applications.
-- `Open questions` is written only when today's `help.json` has at least one entry: `N blocked jobs need an answer — see Blocked / needs your answer and help.json`. It is a count of open question entries, not a job-table row.
-
-- `Platform filters (verified)` describes only the organic lists actually read. When any collected card came from a block the pills do not control (promoted / `Verified job` slot, `Viewed` strip, semantic landing page), state that in `limitations`; never imply the whole dataset was date-filtered.
-- `Start` = the moment the run started searching; `End` = the moment report, index and audit were finished. Both in local time with minutes; keep the timezone label on the start line only.
-- Take both values from the same clock source; never write a planned or estimated end time.
-- `Apply dedupe` must state the real result of the pre-run check. When it skipped jobs, name the count and keep the skipped rows out of every table.
+- `Run` is the run id. `Time` is start–end in local time with minutes; never write a planned or estimated end time.
+- `Sources` lists only the platforms processed in this run. `Scope` is the country plus the city limit when configured; otherwise `all cities`.
+- Do **not** put search titles, JD-language counts, platform-filter details, apply-dedupe results, saved counts, apply/retry-pass summaries, file paths or limitation notes in the header. They live in `job-audit.md` and `reports/runs/YYYY-MM-DD.jsonl`. The summary table and job rows carry the counts that matter.
+- The report header links to `job-audit.md` only when the format asks for it elsewhere; do not add a separate path block.
 
 When `common.report.splitBySource` is `false`, section 3 is a single matched section with one merged table and the same columns; everything else is unchanged.
 
@@ -113,7 +104,7 @@ Apply the evidence rules (section 10) and cross-day rules (section 11) to the re
 
 ### 2.2 job-audit is a separate file
 
-Mandatory in every run, but written to `<run>/job-audit.md`, never into `report.md`. The report header links to it (one line). It is the evidence that step 1 saw the whole result set; it is **not** a match list and never carries JD-derived fields.
+Mandatory in every run, but written to `<run>/job-audit.md`, never into `report.md`. It sits next to `report.md` and is not linked from the short header. It is the evidence that step 1 saw the whole result set; it is **not** a match list and never carries JD-derived fields.
 
 **Per-title table** — one row per configured search title, in config order:
 
@@ -394,6 +385,6 @@ With `common.dedupe.previousRunOnly` (`true` by default) no older run is read �
 
 Only the current run's own file may be updated, and only by this run's later step (`job-apply`). Feed hiring posts belong to the separate feed pass. Never reopen or edit another run's report, and never merge two runs into one file.
 
-Keep existing entries and evidence inside that file. Preserve `Agency / third-party postings` and `Feed-sourced jobs` sections and their rows. Add or correct only with new evidence. Never silently rewrite an old conclusion; state the reason when new config changes a decision. When the header's `End` or apply-dedupe line becomes outdated, update those two lines.
+Keep existing entries and evidence inside that file. Preserve `Agency / third-party postings` and `Feed-sourced jobs` sections and their rows. Add or correct only with new evidence. Never silently rewrite an old conclusion; state the reason when new config changes a decision. When the header's time range becomes outdated, update that line.
 
 When a config change reclassifies a job (for example a previously excluded third-party posting now passes and belongs in `Agency / third-party postings`), move the row to the correct table, keep its evidence and counts consistent, and state the reason in Notes. Never leave the same job in two tables.

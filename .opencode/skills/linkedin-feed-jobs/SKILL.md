@@ -68,7 +68,7 @@ Skip when:
 Edit the report file this run created: `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` (`HHMM` = this run's start time). Never write into another run's file and never create a day-total file.
 
 - Place a translated `## Feed-sourced jobs` section after matched jobs and the agency/third-party section, and before review and excluded.
-- If the report is missing, create it with the run header (run id, start and end time, sources, scope, apply-dedupe result) and this section; note that job-discovery has not written its sections.
+- If the report is missing, create it with the short run header (run id, time range, sources, scope) and this section; note that job-discovery has not written its sections.
 - Append new rows to this run's file; never duplicate a row, rewrite a matched/review row or overwrite a user-edited row.
 - If a run summary table exists, set its `Feed-sourced jobs` row to the row count. Do not create a run summary table.
 - List only matches. Never list non-matching hiring posts or non-hiring posts anywhere, including the excluded table.
