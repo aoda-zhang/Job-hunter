@@ -79,7 +79,7 @@ Record these while the job page is open; they never affect classification.
 
 **External form:** click Apply once, confirm the destination is not `linkedin.com`, then inspect read-only: ATS, host, final `applyUrl`, blockers and every field. `job-apply` files it after the report; an unanswered field/question becomes `blocked: <reason>` in `fields.json` plus one `help.json` entry, while objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) go only to `fields.json` and the applications log. Draft the cover letter when the form asks for one.
 
-**Cover letter:** `Yes` when required, `No` when explicitly optional or absent, `Unknown` when unstated. The form's field is authoritative; a page-only mention is a hint.
+**Cover letter:** `Yes` when required — the form's required marker **or** an explicit instruction on the page/JD (`make sure to upload your cover letter`, `please include a cover letter`, `Anschreiben beifügen`) — `No` when explicitly optional or absent, `Unknown` when unstated. An explicit upload instruction is a requirement, not a hint; record the wording so `job-apply` fills it.
 
 ## 8. Known quirks
 

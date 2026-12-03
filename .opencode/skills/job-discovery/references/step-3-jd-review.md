@@ -64,6 +64,7 @@ The daily report carries only the short `Apply form` status, never a field table
 Draft a cover letter for **every matched vacancy** — Easy Apply, external and every agency/third-party row — whenever `common.isNeededCover` is `true`, whether or not the form exposes a field. Every matched row is applied to in the same run, so every matched row gets its letter.
 
 - Generation is unconditional; only the upload follows `applications.coverLetterMode`.
+- "Required" is literal: a form's required marker **or** an explicit page/JD instruction ("make sure to upload your cover letter", "Anschreiben beifügen") both count. Copy the instruction wording into `fields.json` so `job-apply` cannot treat it as optional.
 - The letter is always written in **English**, whatever `common.preferredReportLanguage` says.
 - A `Message to the Hiring Team` textarea counts as a cover-letter field: save a shortened 3–5 sentence version as `<run>/<Company>-<JobTitle>/message.md` and put the text in the report; no PDF.
 - For a real upload use the `cover-letter` skill and template exactly — fill only placeholders, never invent, leave unfillable placeholders unchanged and tell the user.

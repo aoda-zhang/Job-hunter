@@ -102,7 +102,7 @@ Record while the job is open; these are informational and never affect match/rev
 
 **Apply type (`applyType`)** — `easy_apply` for the first case, `external` for the second, `unknown` otherwise.
 
-**Cover letter** — `Yes` only when the page or JD explicitly requires one; `No` when explicitly optional or absent; `Unknown` when unstated.
+**Cover letter** — `Yes` when the page or JD explicitly requires one, including an explicit instruction such as "make sure to upload your cover letter" or "Anschreiben beifügen"; `No` when explicitly optional or absent; `Unknown` when unstated. Record the instruction wording when it is the only evidence.
 
 **Quick application form** — when `applications.easyApply.enabled` is `true`, record only `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`; otherwise open it once, read-only, and record every visible field into `<run>/<Company>-<JobTitle>/fields.json`, then close it. Discovery never fills, uploads or submits it in either mode; in manual mode the row stays with the user.
 

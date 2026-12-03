@@ -91,11 +91,11 @@ Any other missing field is not fatal for the whole run: fill what is known, leav
 4. Detect blockers before filling: login wall, "create an account", password field, email verification, SSO, CAPTCHA, unsupported location, file-upload restriction. Stop that job (close the third-party tab for a CAPTCHA/bot check) and record `blocked` with the concrete reason in `fields.json` and the applications log. Only a required field/question with no configured or answered value is a **question blocker** and gets a `help.json` entry (`kind: "field"`, `status: "open"`); objective blockers (login, registration, CAPTCHA, geo-block, expired, upload/document missing, infrastructure) never enter `help.json`. Never guess the field.
 5. Fill every visible field from the mapping in section 5. Never guess. Every matched job has a cover letter (discovery renders one for all of them); when it is missing, render it from `cover-letter-template.md` before filling, never skip it. Leave unknown optional fields empty. For unknown required fields, stop and record the field name.
 6. Upload `applicant.cvPath` as the resume/CV. Keep the original filename.
-7. Cover letter: follow `applications.coverLetterMode`.
-   - `never` — leave empty even when optional.
-   - `required-only` — only when the form marks it required.
+7. Cover letter: follow `applications.coverLetterMode`. **Cover-letter "required" is literal, not only the asterisk:** a cover-letter field is required when the form marks it required **or** the page, form helper text or JD explicitly asks for one — e.g. `make sure to upload your cover letter`, `please attach/include a cover letter`, `cover letter required`, `Anschreiben beifügen / hochladen / erforderlich`, `Bewerbung mit Anschreiben`. Record the evidence text and `coverLetterRequired` in `fields.json`. An optional field with no such instruction stays optional.
+   - `never` — never write or upload; a required field left empty means no Submit and `blocked: cover letter required but coverLetterMode is never`.
+   - `required-only` — write and upload whenever the field is required by the definition above (asterisk or explicit instruction).
    - `always` — whenever the form offers it.
-   - For a text box, paste the filled template. For a file upload, use the job's existing `<First>_<Last>_Cover_Letter.pdf`; create the JSON and render it first when the job has none, and upload it only when the accept list includes `.pdf`; otherwise record `blocked — cover letter file must be exported to PDF` and stop.
+   - For a text box, paste the filled template (the shortened 3–5 sentence version for a hiring-team message box). For a file upload, use the job's existing `<First>_<Last>_Cover_Letter.pdf`; create the JSON and render it first when the job has none, and upload it only when the accept list includes `.pdf`; otherwise record `blocked — cover letter file must be exported to PDF` and stop.
 8. Run **§4c mandatory post-fill verification** on the completed form. Do not treat this as a memory check: read every value back from the live page, especially the phone country selector. Fix only with configured values, then re-verify. No Submit until every item passes.
 9. When `applications.externalApply` is `fill`: do not click Submit. Capture a screenshot, list any remaining required field, leave the tab open on the completed form, and record `applyStatus: "filled"` with `filledAt`. Never close the tab or reload away from the form.
 10. When `applications.externalApply` is `true` (or the legacy `submit`) and the form is complete: click Submit once. Verify a confirmation page or confirmation text/email. Record `applyStatus: "submitted"`, `appliedOn`, `applicationRef`. Close the tab only after the confirmation is captured. If a validation error appears and cannot be resolved from the config, record `blocked` and stop.
@@ -109,7 +109,7 @@ Run only with `applications.enabled: true`, `applications.easyApply.enabled: tru
 
 1. Open the canonical job URL and confirm the posting is still open and the control is still a one-click apply.
 2. Click the control once. Keep every prefilled value that matches the config; fill a missing required field from §5 (phone, city, …). Never overwrite the profile name or email with a different value.
-3. Resume: use the CV already selected; upload `applicant.cvPath` only when the step has no valid resume. Cover letter: follow `applications.coverLetterMode`; when the modal offers a message box, use the shortened text version.
+3. Resume: use the CV already selected; upload `applicant.cvPath` only when the step has no valid resume. Cover letter: apply §4 step 7 exactly, including its literal "required" definition — an explicit `make sure to upload your cover letter` / `Anschreiben beifügen` instruction counts as required under `required-only`. A `Message to the hiring team` box uses the shortened 3–5 sentence text when §4 step 7 says to write it, and stays empty otherwise.
 4. Answer every screening question from §5, the config or an `answered` `help.json` entry. Never guess and never invent a project, number, language level, degree or date. A required question with no configured answer: close the modal, record `blocked: unanswerable <exact field>`, append one `help.json` entry, and continue with the next vacancy — never submit a partial form.
 5. Leave `Follow <company>` unchecked and `Mark as top choice` unselected unless the user asked. Never use `Tailor resume with AI` or any other AI-assist control.
 6. On the review page run **§4c mandatory post-fill verification** against §5, including the phone country selector = China +86. Record the verification result in `fields.json`. Re-check the daily halt file immediately before Submit; if it appeared, abort without submitting. Only when every verification item is `pass`, submit once. Verify a confirmation state (`Application submitted`, confirmation text or reference). Record `submitted` and the application-log row.
@@ -136,7 +136,7 @@ Checklist, in this order:
 2. **Identity** — first name, last name, email exact; native-script names only where the form asks.
 3. **Dates** — date of birth, earliest start date, notice period exact.
 4. **Answers** — salary, work authorization, sponsorship, language levels, degree, office attendance, every yes/no answer against §5.
-5. **Files** — CV filename/content is the applicant's, cover letter is the right company/role or intentionally absent per `coverLetterMode`.
+5. **Files** — CV filename/content is the applicant's. When a cover letter is attached it must be the right company/role; when it is absent, `coverLetterMode` **and** the page must both allow that absence. If the form/JD explicitly asked for a cover letter (required marker or instruction text) and none is attached, this item is `fail: required cover letter missing` and there is no Submit — an "intentionally absent per coverLetterMode" note never excuses it.
 6. **Form state** — every required field filled, no validation error, no hidden duplicate phone field left with another country.
 
 Fix any mismatch with configured values only, then re-read the fixed field. Write the result to `<run>/<Company>-<JobTitle>/fields.json`:
@@ -177,7 +177,7 @@ Use `"fail: <what>"` for a failed item. A failed item that cannot be fixed means
 | LinkedIn | `applicant.linkedinUrl` | empty → leave blank |
 | Website / Portfolio | `applicant.portfolioUrl` | empty → leave blank |
 | Resume / CV upload | `applicant.cvPath` | required |
-| Cover letter | generated template | per `coverLetterMode`; a `Message to the Hiring Team` / `Message to the team` box uses the shortened text version |
+| Cover letter | generated template | per `coverLetterMode`; "required" means the field's required marker **or** an explicit page/JD instruction (`make sure to upload your cover letter`, `Anschreiben beifügen`), recorded with its evidence text; a `Message to the Hiring Team` / `Message to the team` box uses the shortened text version |
 | Privacy / data-processing / talent-pool / contact / interview-recording consent | — | always agree when filling; record `agreed` |
 | Legally authorized to work in Germany | `applications.screening.workAuthorization` | never guess |
 | Require visa sponsorship | `applications.screening.requiresSponsorship` | `null` + required → blocked |
@@ -233,6 +233,7 @@ Do not write `reports/job-index.json` (legacy). Record the same facts in `report
 - `applyStatus`: `not_started` / `filled` / `submitted` / `blocked` / `failed` / `skipped`.
 - `applyForm`: `inspected` / `blocked` / `not_external`.
 - `coverLetterDraft`: saved cover-letter path, or empty.
+- `coverLetterRequired`: `true` / `false` / `unknown`, plus the evidence text when it is `true` (asterisk label or the explicit instruction copied from the page).
 - `applyChannel`: ATS name or host, e.g. `Greenhouse`, `Workday`, `Personio`.
 - `applyUrl`: final application URL actually opened.
 - `applyAttemptedAt`: ISO date-time of the attempt.
