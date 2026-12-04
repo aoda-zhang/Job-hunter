@@ -51,7 +51,7 @@ Write human-readable text in `common.preferredReportLanguage`; fall back to Engl
 
 **This applies to the report only.** Nothing in this file changes what an employer receives: every application field, free-text answer, cover letter and uploaded document is written in **English only**, whatever the report language is.
 
-Translate: title, headings, table headers, labels, relative times, annotation markers.
+Translate: title, headings, table headers, labels, status values, relative times, and every Notes annotation marker — `Not auto-submitted:` becomes e.g. `未自动提交：` (Chinese) and `Third party:` becomes e.g. `代招：` (Chinese). The English forms in this file are semantic markers, never literals in a non-English report.
 
 Do not translate: company names, job titles, technical terms, URLs, `YYYY-MM-DD` / `MM-DD`, field names, `You'd be a top applicant`, and the stable `JD language` values `English` / `German` / `Other` / `Unknown`.
 
@@ -224,7 +224,7 @@ Columns:
 |---|---|
 | # | Sequential in final display order |
 | Company | Company on the page; if poster ≠ employer, put the poster here and the employer in Notes |
-| Notes | Verifiable facts only: stack, level, contract, poster/employer mismatch, conflicts; ≤ about 90 characters; no fit language. Every row that was not submitted — an external row or a one-click row the agent handled — ends with `Not auto-submitted: <reason>` (translated in the report language), naming the concrete cause: login or account creation, a required field the config cannot answer, rejected value, CAPTCHA, expired posting, browser/relay failure, or a policy skip |
+| Notes | Verifiable facts only: stack, level, contract, poster/employer mismatch, conflicts; ≤ about 90 characters; no fit language. **Write the whole cell in the report language.** Every row that was not submitted — an external row or a one-click row the agent handled — ends with the not-submitted marker in the report language (`Not auto-submitted: <reason>` is the marker only; Chinese: `未自动提交：<原因>`), naming the concrete cause: login or account creation, a required field the config cannot answer, rejected value, CAPTCHA, expired posting, browser/relay failure, or a policy skip |
 | Apply form | `Inspected` (fields in the vacancy folder's `fields.json`), `Blocked` (the form really cannot be completed: missing required answer, login, CAPTCHA, upload restriction), `Skipped: <reason>` (a policy decision: third party excluded, account creation required, one-click apply), `Unconfirmed` (a submit was clicked but no confirmation page appeared), `Submitted`, or `Not external` |
 | Link | `[Open](canonical URL)` actually visited in this run |
 | Business (localized heading in other report languages) | One short phrase, only when the JD explicitly states the company's product, market or industry, e.g. `B2B logistics SaaS`; `Not stated` when absent; never infer from the company name, domain or another page; ≤ about 40 characters |
@@ -262,7 +262,7 @@ Only with at least one confirmed third-party posting that passed every active ch
 - Rows from different sources keep `sources` order.
 - `common.thirdPartyPostings` decides placement: `separate` = this section, `include` = normal matched rows, `exclude` = excluded table.
 - Confirm the poster is a staffing firm, headhunter, agency or platform posting for a client. "Clearly" means the JD states the relation; unclear goes to review.
-- `Company`: the posting company (the agency or platform). Notes start with `Third party: <client>` or `Third party: client not stated`, then one verifiable fact.
+- `Company`: the posting company (the agency or platform). Notes start with `Third party: <client>` or `Third party: client not stated` (translated in the report language, e.g. Chinese `代招：<客户>` / `代招：未注明客户`), then one verifiable fact.
 - `Business`: the client employer's product, market or industry when the JD states it; `Not stated` otherwise.
 - Gate: a third-party posting must match every active filter exactly like a direct posting. A confirmed mismatch in title, keywords, work mode, employment type or seniority goes to Excluded with that reason, never here. An `unknown` on any active filter goes to Needs manual review, never here.
 - Never infer full-time, on-site/hybrid or a seniority level from the poster type; read it from the posting. JD language is never a gate.
@@ -315,7 +315,7 @@ Always the last job table.
 
 ## 9. Blocked / needs your answer
 
-An independent section for the user, not a job table. It lists **question blockers only** — the fields/answers the user must provide. Objective blockers (login, registration, CAPTCHA, geo-block, expired, unavailable, infrastructure, missing document/upload) never appear here; they stay in the job row's Apply form/Notes and the applications log. Write the section in every run with at least one open `help.json` question.
+An independent section for the user, not a job table. It lists **question blockers only** — the fields/answers the user must provide. Objective blockers (login, registration, CAPTCHA, geo-block, expired, unavailable, infrastructure, missing document/upload) never appear here; they stay in the job row's Apply form/Notes and the applications log. Write the section in every run with at least one open `help.json` question; translate its heading, the intro line and all column headers into `common.preferredReportLanguage`.
 
 ```markdown
 ## Blocked / needs your answer
