@@ -47,11 +47,12 @@ The goal is **complete understanding**, then deliberate selection — not a quot
 
 ## 4. Select for the one-page letter
 
-- The letter carries **3 requirements** in `jd_requirements`.
-- Those 3 must be the highest-priority requirements that the CV can actually
+- The letter carries **2 requirements** in `jd_requirements`.
+- Those 2 must be the highest-priority requirements that the CV can actually
   support.
-- The 3 evidence ids are fixed: **2 Manulife + 1 PawHaven**, each mapped to one
-  of those requirements.
+- The 2 evidence ids are Manulife ids, each mapped to one of those requirements.
+  P2 then ends with the fixed PawHaven sentence (with GitHub link), which is not
+  mapped to a requirement.
 - Everything else stays in the analysis, not in the letter.
 
 ## 5. Output of this step
@@ -67,8 +68,10 @@ The goal is **complete understanding**, then deliberate selection — not a quot
   it; without it the letter fails. If the posting cannot be fetched, reuse another
   city's JD only when the company and role are confirmed identical, otherwise set
   `jd_unverified` and stop.
-- `evidence_ids` — 2 Manulife + 1 PawHaven.
-- `proof_points` — 3 rewritten sentences, one per requirement, with results, **in the letter language**.
+- `evidence_ids` — exactly 2 Manulife ids.
+- `proof_points` — 2 rewritten Manulife sentences, one per requirement, with
+  results, **in the letter language**; the fixed PawHaven sentence is appended by
+  the renderer.
 - `gap` — unsupported requirements, for the review only.
 - `company_model` — the JD phrase for how the company works.
 - `value_offer` — what you bring to that model (e.g. end-to-end ownership).

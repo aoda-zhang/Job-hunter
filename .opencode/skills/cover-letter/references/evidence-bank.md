@@ -16,10 +16,12 @@ view; keep both in sync.
 
 ## Selection rules
 
-- Exactly 2 Manulife + 1 PawHaven per letter.
+- Exactly 2 Manulife ids per letter. P2 always ends with the fixed PawHaven
+  sentence (with the GitHub link); the dynamic P1–P3 PawHaven proofs are retired.
 - One primary angle from `requirement-angles.md`; a second angle only if the JD
   weights it equally.
-- Every letter uses 2 Manulife ids + 1 PawHaven id. Write the P2 `proof_points` from them; never paste the bank clause.
+- Every letter uses exactly 2 Manulife ids. Write the two P2 `proof_points` from
+  them; never paste the bank clause.
 - Never reuse an id in P2; P2 is capability-only.
 - If two ids tell the same story (M1 and M2 both full-stack), choose the one with
   the stronger result for this JD and keep the other out.

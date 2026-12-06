@@ -28,7 +28,7 @@ flowchart TD
     D --> E[Jede Stellenseite öffnen]
     E --> F{Stelle noch aktiv}
     F -->|geschlossen| X[übersprungen und gezählt]
-    F -->|aktiv| G[Titel, Anbieter, Primärstack,<br/>Keywords, Modell, Art, Level prüfen]
+    F -->|aktiv| G[Titel, Anbieter, JD-Keywords,<br/>Modell, Art, Level prüfen]
     G --> H[Treffer / Prüffall / kein Treffer]
     H --> I[reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md]
 ```
@@ -85,8 +85,10 @@ Du sprichst immer nur mit dem Job-Hunter-Agenten. Er lädt `job-discovery` selbs
 | `common.searchTitles` | ja | Geordnete Liste kurzer Jobtitel, ein Query pro Eintrag, unverändert gesendet. |
 | `common.jobTitles.include` | ja | Akzeptierte Titelvarianten, für Abgleich und den flachen Titelfilter (nicht als Suchbegriff). |
 | `common.jobTitles.include` (deutsche Varianten) | nein | Deutsche Titelvarianten (`Frontend-Entwickler`, `Fullstack Entwickler`, `Softwareentwickler`, …) aufnehmen, damit deutschsprachige Anzeigen den Titelfilter passieren; die Übersetzung `Entwickler` → `Developer` gilt weiterhin. Die JD-Sprache selbst ist nie ein Filter. |
-| `common.technicalKeywords.minMatches` | nein | Standard `1`. Mindestzahl verschiedener `technicalKeywords.include`-Begriffe in der JD. Die Primärstack-Prüfung bleibt: Eine Java/Python-Stelle mit React-Erwähnung ist kein Treffer. |
-| `common.technicalKeywords.*` | ja | `include` = Technologien in der JD; `matchMode` = `any` (konfigurierte Begriffe zählen, aber mindestens `minMatches` verschiedene) / `all`. |
+| `common.technicalKeywords.minMatches` | nein | Standard `1`. Mindestzahl verschiedener konkreter Begriffe aus den CV-Abschnitten **Frontend Development** und **Backend Development**. Jeder einzelne zählt (React, TypeScript, JavaScript, React Native, Vue, Angular, Redux, HTML, CSS, Node.js, NestJS, Express); ein Java/Spring/Python/C#/.NET-Backend-Stack überstimmt ihn nie. Generische REST-/Microservices-/Microfrontend-/Kubernetes-/DevOps-/CI/CD-Begriffe allein zählen nicht. |
+| `common.technicalKeywords.include` | ja | Konkrete Technologien aus den CV-Abschnitten Frontend Development und Backend Development. |
+| `common.technicalKeywords.supportingOnly` | nein | Begriffe, die allein nie einen Treffer auslösen (REST APIs, Microservices, Microfrontend, Responsive Web Design, Azure, Docker, Kubernetes, GitHub Actions, CI/CD, DevOps, Git, GitHub, Figma, Jira, Confluence, Agile/Scrum). Sie ergänzen nur, wenn bereits ein konkreter CV-Begriff vorkommt. |
+| `common.technicalKeywords.matchMode` | ja | `any` = jeder konfigurierte CV-Begriff zählt, aber mindestens `minMatches` verschiedene; `all` = jeder Begriff muss vorkommen. |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | nein | Optionale Filter. Alle Werte auflisten oder leer lassen = kein Filter. |
 | `common.thirdPartyPostings` | nein | `separate` (Standard) = eigene Tabelle `Agentur / Drittanbieter-Stellen`; `include` = mit normalen Treffern; `exclude` = ausgeschlossen. |
 | `common.skipPreviousReport` | nein | Standard `true`. Überspringt jede Stelle aus der Merged-List der letzten **Job-Suche** (`job-audit.md`), unabhängig vom Endstatus (matched, review, ausgeschlossen, flach gefiltert, übersprungen). Ein reiner Feed-Lauf schreibt keine `job-audit.md` und ist nie der letzte Lauf. Nur ohne diese Audit-Datei wird auf die Tabellen dieses Laufs zurückgegriffen; der Fallback wird vermerkt. |
@@ -118,7 +120,7 @@ Die Prüfungen laufen in dieser Reihenfolge und enden beim ersten bestätigten W
 1. Gültigkeit – 404, Weiterleitung weg von der Stelle, „keine Bewerbungen mehr möglich“.
 2. Stellentitel – gleiche Rollenfamilie wie `common.jobTitles.include`.
 3. Anbietertyp – direkt, Drittkunde oder unklar erfassen; bestätigte Drittkunden-Stellen laufen durch die übrigen Prüfungen und erscheinen in der eigenen Tabelle (bei `exclude` ausgeschlossen).
-4. Technische Keywords – gemäß `matchMode`; mindestens `technicalKeywords.minMatches` (Standard `1`) verschiedene konfigurierte Begriffe.
+4. Technische Keywords – gemäß `matchMode`; mindestens `technicalKeywords.minMatches` (Standard `1`) verschiedene konkrete CV-Begriffe aus Frontend Development und Backend Development. Generische `supportingOnly`-Begriffe (REST, Microservices, Kubernetes, DevOps, CI/CD …) zählen nie allein.
 5. Arbeitsmodell – nur wenn `common.workModes` eine echte Teilmenge ist.
 6. Anstellungsart – nur wenn `common.employmentTypes` eine echte Teilmenge ist.
 7. Seniorität – nur wenn `common.seniority.include` eine echte Teilmenge ist.

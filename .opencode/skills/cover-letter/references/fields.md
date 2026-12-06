@@ -80,13 +80,13 @@ and English values; the proof points then start with the verb (`I built …`).
 | `company_model` | yes | dynamic | JD phrase for how the company works; German: noun phrase + dash, no trailing comma |
 | `value_offer` | yes | dynamic | what you bring to that model |
 | `contribution` | yes | dynamic | technical value to this company, no company encyclopedia, no repeated numbers |
-| `jd_requirements` | yes | dynamic | the 3 selected requirements, not the whole JD; written in the letter language |
+| `jd_requirements` | yes | dynamic | the 2 selected requirements, not the whole JD; written in the letter language |
 | `approved` | no | local | `true` once the user has accepted the letter; batch runs must not overwrite it |
 | `duplicate_of` | no | local | folder of the kept location when the same company + role was posted in several cities; never submit |
-| `requirement_map` | yes | dynamic | one entry per requirement: `requirement`, `evidence_id`, `proof_index`, and optional `jd_quote` (verbatim from the JD; when present it is verified) |
+| `requirement_map` | yes | dynamic | one entry per requirement: `requirement`, `evidence_id`, `proof_index`, and `jd_quote` (verbatim from the JD; it is verified) |
 | `jd_file` | yes | local | path to the saved posting, default `jd.txt` next to the letter; the alignment gate fails without it |
-| `evidence_ids` | yes | dynamic | 2 Manulife + 1 PawHaven, or 1 Manulife + 2 PawHaven |
-| `proof_points` | yes | dynamic | 3 rewritten sentences for P2, in `language`; never copied from the CV |
+| `evidence_ids` | yes | dynamic | exactly 2 Manulife ids; P2 ends with the fixed PawHaven sentence (with GitHub link) |
+| `proof_points` | yes | dynamic | 2 rewritten Manulife sentences for P2, in `language`; never copied from the CV; the fixed PawHaven sentence is appended by the renderer |
 | `gap` | no | review only | unsupported JD requirement, never printed |
 
 Fixed outside the JSON: header, date, DIN 5008 margins, P4, closing, signature —

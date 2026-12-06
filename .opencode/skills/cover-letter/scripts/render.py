@@ -76,21 +76,43 @@ EVIDENCE_DE = {
 EVIDENCE = EVIDENCE_EN
 EVIDENCE_BY_LANG = {"en": EVIDENCE_EN, "de": EVIDENCE_DE}
 
+# Fixed closing of P2. The dynamic PawHaven proof is retired: every letter ends
+# P2 with this sentence in the letter language, so the paragraph stays
+# company-specific in P3 while the personal project is always framed the same way.
+PAWHAVEN_URL = "https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS"
+
+PAWHAVEN_FIXED = {
+    "en": (
+        "Outside of work, I independently designed and built PawHaven, an open-source "
+        "animal rescue platform, covering end-to-end system design and full-stack "
+        "development with AI-assisted engineering. This experience reinforced my belief "
+        "that software engineering goes beyond coding to include problem-solving, systems "
+        "thinking, and continuous improvement."
+    ),
+    "de": (
+        "Neben meiner Arbeit habe ich PawHaven als Open-Source-Plattform für Tierrettung "
+        "unabhängig konzipiert und gebaut – mit End-to-End-Systemdesign, "
+        "Full-Stack-Entwicklung und KI-gestütztem Engineering. Das bestärkte meine "
+        "Überzeugung, dass Softwareentwicklung mehr umfasst als Programmieren: "
+        "Problemlösung, Systemdenken und kontinuierliche Verbesserung."
+    ),
+}
+
 # The letter language always follows the JD language. Each template is the
 # same four-paragraph structure in that language; only the dynamic fields change.
 P1 = {
     "en": (
         "My name is {first_name}. I am a {job_title} with over {years_experience} years of "
-        "experience building scalable enterprise software projects with {core_tech}. I am applying for the "
+        "experience in scalable enterprise software with {core_tech}. I am applying for the "
         "{role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can "
-        "contribute. I have done this work for many years, most recently at {current_company}, and I am "
+        "contribute. I bring this experience from {current_company}, and I am "
         "confident that I can offer the same {value_offer} to your teams."
     ),
     "de": (
-        "Ich bin {first_name}, {job_title} mit über {years_experience} Jahren Erfahrung in der "
-        "Entwicklung skalierbarer Enterprise-Software mit {core_tech}. Ich bewerbe mich um die Stelle als "
+        "Ich bin {first_name}, {job_title} mit über {years_experience} Jahren Erfahrung in "
+        "skalierbarer Enterprise-Software mit {core_tech}. Ich bewerbe mich um die Stelle als "
         "{role} bei {company_short}; ich habe sie auf {source} gefunden. {company_model}, entspricht "
-        "genau meiner Arbeitsweise. Diese Arbeit mache ich seit vielen Jahren, zuletzt bei "
+        "genau meiner Arbeitsweise. Ich komme von "
         "{current_company}, und ich bin überzeugt, dass ich {value_offer} auch in Ihren Teams "
         "übernehmen kann."
     ),
@@ -101,19 +123,19 @@ P2_LEAD = {
 }
 P4 = {
     "en": (
-        "My German is at A2 and improving, and my working language is English. I can provide my own "
-        "visa/work permit for Germany and do not require visa sponsorship. I am ready to relocate to "
-        "{relocation_city}, and my notice period is 30 days. I would be glad to discuss how I can contribute "
-        "to your client projects in an interview. You can reach me via WhatsApp or email using the contact "
-        "details provided above. Thank you for your time and consideration."
+        "My German is at A2 and improving, and my working language is English. I hold my "
+        "own German work permit and need no sponsorship. I can relocate to "
+        "{relocation_city}, and my notice period is 30 days. I would be glad to discuss "
+        "the role in an interview. Thank you for your time."
     ),
     "de": (
-        "Mein Deutsch ist auf A2-Niveau, und ich verbessere es kontinuierlich; meine Arbeitssprache ist "
-        "Englisch. Ich kann meinen eigenen Aufenthaltstitel mit Arbeitserlaubnis für Deutschland vorlegen "
-        "und bin nicht auf ein Visa-Sponsoring angewiesen. Ich bin bereit, nach {relocation_city} "
-        "umzuziehen; meine Kündigungsfrist beträgt 30 Tage. Gerne bespreche ich in einem Gespräch, wie ich "
-        "zu Ihren Kundenprojekten beitragen kann. Sie erreichen mich per WhatsApp oder E-Mail über die "
-        "oben genannten Kontaktdaten. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung."
+        "Mein Deutsch ist auf A2-Niveau und verbessert sich kontinuierlich; meine "
+        "Arbeitssprache ist Englisch. Ich kann meinen eigenen Aufenthaltstitel mit "
+        "Arbeitserlaubnis für Deutschland vorlegen und bin nicht auf ein Visa-Sponsoring "
+        "angewiesen. Ich kann nach {relocation_city} umziehen; meine Kündigungsfrist "
+        "beträgt 30 Tage. Gerne bespreche ich die Rolle in einem Gespräch. Sie erreichen "
+        "mich per WhatsApp oder E-Mail über die oben genannten Kontaktdaten. Vielen Dank "
+        "für Ihre Zeit und die Berücksichtigung meiner Bewerbung."
     ),
 }
 SUBJECT = {
@@ -169,7 +191,7 @@ NON_TECH_TERMS = (
 )
 # Word bands are content guidelines; the real limit is the page geometry below,
 # which the renderer enforces before drawing.
-WORD_LIMITS = {"en": (250, 320), "de": (250, 320)}
+WORD_LIMITS = {"en": (200, 300), "de": (220, 350)}
 
 DEFAULTS = {}
 
@@ -434,18 +456,21 @@ class Letter:
 
         # Fixed template body; only the placeholder fields change.
         self.y = BODY_Y
-        if len(self.evidence_ids) != 3:
-            raise ValueError("evidence_ids must contain exactly 3 ids: 2 Manulife + 1 PawHaven")
-        man = [e for e in self.evidence_ids if e.startswith("M")]
-        paw = [e for e in self.evidence_ids if e.startswith("P")]
-        if sorted((len(man), len(paw))) not in ([1, 2], [2, 1]):
-            raise ValueError("evidence_ids must be 2 Manulife + 1 PawHaven, or 1 Manulife + 2 PawHaven")
+        if len(self.evidence_ids) != 2:
+            raise ValueError("evidence_ids must contain exactly 2 Manulife ids; PawHaven is fixed in the template")
+        if any(not e.startswith("M") for e in self.evidence_ids):
+            raise ValueError("evidence_ids must be 2 Manulife ids (M1–M5); PawHaven is fixed in the template")
         unknown = [e for e in self.evidence_ids if e not in EVIDENCE]
         if unknown:
             raise ValueError("unknown evidence ids: " + ", ".join(unknown))
-        if len(self.proof_points) != 3:
-            raise ValueError("proof_points must contain exactly 3 sentences")
-        p2 = P2_LEAD[self.lang] + " ".join(self.proof_points)
+        if len(self.proof_points) != 2:
+            raise ValueError("proof_points must contain exactly 2 Manulife sentences; PawHaven is fixed in the template")
+        p2 = (
+            P2_LEAD[self.lang]
+            + " ".join(self.proof_points)
+            + " "
+            + PAWHAVEN_FIXED[self.lang]
+        )
         p3 = self.f["contribution"]
         body_texts = [
             P1[self.lang].format(**self.f),
@@ -522,6 +547,7 @@ class Letter:
             for needle, uri in [
                 (self.f.get("email", ""), f"mailto:{self.f.get('email', '')}"),
                 (self.f.get("linkedin", ""), self.f.get("linkedin", "")),
+                ("PawHaven", PAWHAVEN_URL),
             ]:
                 if not needle or not uri:
                     continue

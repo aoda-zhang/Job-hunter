@@ -12,7 +12,7 @@ English letter. The CV is never translated. `common.preferredReportLanguage` is
 the report language only and never decides the letter language. A JD recorded as
 `Other` or `Unknown` falls back to English and the reason is recorded.
 
-One page, four paragraphs, 250–320 words in both languages. The page geometry is the hard limit: the renderer refuses a letter whose closing and signature would cross the DIN 5008 bottom margin.
+One page, four paragraphs. German: 250–300 words recommended, 220–350 allowed. English: 200–280 words recommended, 200–300 allowed. The page geometry is the hard limit: the renderer refuses a letter whose closing and signature would cross the DIN 5008 bottom margin.
 
 This file is the index. Read only the reference the current step needs.
 
@@ -29,7 +29,8 @@ This file is the index. Read only the reference the current step needs.
    Pick one primary angle and a fixed evidence combination. This is the file the
    user reviews before a new letter is written.
 3. **Pick the evidence** → `references/evidence-bank.md`
-   2 Manulife + 1 PawHaven. Never Newegg/Hucai.
+   2 Manulife ids. P2 always ends with the fixed PawHaven sentence (with the
+   GitHub link); the dynamic PawHaven proof is retired. Never Newegg/Hucai.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
    `company_city`, `core_tech`, `source`, `company_model`, `value_offer`,
@@ -52,7 +53,7 @@ This file is the index. Read only the reference the current step needs.
 | Header, date, signature, closing | fixed per language |
 | Company, short name, role, city | dynamic |
 | P1 — who + why company/role | dynamic (`company_model` + `value_offer`) |
-| P2 — proof | dynamic (`proof_points`, 2M+1P) |
+| P2 — proof | dynamic (`proof_points`, 2 Manulife) + fixed PawHaven sentence |
 | P3 — technical value | dynamic (`contribution`) |
 | P4 — German, visa, relocation, notice, contact | fixed per language |
 
@@ -63,11 +64,11 @@ sentence and an English letter no German one; the checker enforces this.
 ## Hard rules
 
 - **JD alignment is a checked step, not a claim.** `requirement_map` links each
-  of the 3 `jd_requirements` to one proof point and its evidence id. The gate
-  (`scripts/alignment.py`) verifies: the requirement is grounded in `jd.txt`
+  of the 2 `jd_requirements` to one Manulife proof point and its evidence id. The
+  gate (`scripts/alignment.py`) verifies: the requirement is grounded in `jd.txt`
   (≥70% of its content words) and its `jd_quote` is verbatim; the mapped
   evidence clause actually shows the requirement; the mapping is one-to-one and
-  2 Manulife + 1 PawHaven; `core_tech` appears in the JD; `company_model` is
+  uses 2 Manulife ids; `core_tech` appears in the JD; `company_model` is
   grounded in the JD; `contribution` reuses requirement vocabulary. A missing
   `jd.txt` fails the letter.
 - **The letter is machine-checked, not hand-checked.** `check_letter.py` runs
@@ -80,12 +81,12 @@ sentence and an English letter no German one; the checker enforces this.
 - **Language = JD language.** `language` is `en` or `de` and must equal
   `jd_language` (`English` → `en`, `German` → `de`). Render and check both fail on
   a mismatch. Never send an English letter to a German JD or the reverse.
-- **Evidence: 2 Manulife + 1 PawHaven**, or **1 Manulife + 2 PawHaven** when only one
-  Manulife fact fits the JD. Never 3 Manulife or 3 PawHaven, no Newegg/Hucai.
+- **Evidence: exactly 2 Manulife ids.** P2 ends with the fixed PawHaven sentence (with the GitHub link); the dynamic PawHaven proof is retired. Never 3 Manulife, no Newegg/Hucai.
 - **P2 structure.** German: proof 1 continues the lead as `verb + ich`
-  (`entwickelte ich …`); proofs 2–3 are full sentences starting with a capital.
-  English: proof 1 starts with `I`, proofs 2–3 start with a capital. The checker
-  fails a missing subject or a lowercase later proof.
+  (`entwickelte ich …`); proof 2 is a full sentence starting with a capital.
+  English: proof 1 starts with `I`, proof 2 starts with a capital. The fixed
+  PawHaven sentence follows. The checker fails a missing subject or a lowercase
+  later proof.
 - **Fullstack means React + TypeScript + Node.js.** When the JD or the role title
   says fullstack / full-stack, `core_tech` must name all three, even if the posting
   lists only some of them; the alignment gate exempts those three from JD grounding
@@ -103,6 +104,7 @@ sentence and an English letter no German one; the checker enforces this.
   is one application: keep the most popular city (Munich, else Berlin, else
   Hamburg/Frankfurt/Cologne/Stuttgart, else the first) and mark the others
   `duplicate_of`; never apply to a `duplicate_of` letter.
+- **P3 is company-specific, not a generic value statement.** `contribution` must name the company (`company_short`) and use at least two JD-specific business/domain terms (for example `Multibanking`, `Instandhaltungssoftware`, `Shopify-Themes`, `subcontractor management`). A P3 that still works after swapping the company name fails `check_letter.py`.
 - **No invented facts.** No PostgreSQL, Java, Python, ML research, formal
   mentoring or consulting claims the CV does not support.
 - **P1 opens with the first name only**: `My name is Qi.` / `Ich bin Qi, …`, and
@@ -131,7 +133,7 @@ sentence and an English letter no German one; the checker enforces this.
 | `references/structure.md` | four-paragraph formulas in both languages, word budgets, transitions |
 | `references/jd-analysis.md` | how to extract and rank JD requirements, language capture |
 | `references/requirement-angles.md` | angle → evidence combination → bullet direction (review surface) |
-| `references/evidence-bank.md` | M1–M5, P1–P3 with outcomes and cautions |
+| `references/evidence-bank.md` | M1–M5 with outcomes and cautions; P1–P3 retired in P2, fixed PawHaven sentence used |
 | `references/fields.md` | JSON fields, example, fixed/dynamic |
 | `references/review.md` | mechanical + qualitative JD alignment review |
 

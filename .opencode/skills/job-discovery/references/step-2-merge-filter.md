@@ -22,24 +22,19 @@ Also drop, before the title filter, every card whose recorded card age is outsid
 
 None of these are opened in step 3 and none appear in the matched, review or excluded tables.
 
-## 3. Primary-stack filter
+## 3. No stack pre-filter
 
-Before the title filter, apply the primary-stack gate. It is title-only and intentionally runs before the `jobTitles.include` guard.
+Do not remove a row because its title names Java, Spring, Python, C#, .NET, PHP, Go, Ruby, Kotlin or Scala. The stack is judged only from the full JD in step 3, where **any one concrete CV frontend/backend term — React, TypeScript, JavaScript, React Native, Vue, Angular, Redux, HTML, CSS, Node.js, NestJS or Express — makes the role a match**. A title-level stack guess is never a mismatch.
 
-1. Normalize and translate the published title as in §4.1.
-2. Match each `common.jobTitles.stackExclude` entry case-insensitively as a **whole word or whole phrase**. Do not use naive substring matching: `java` must not match `JavaScript`.
-3. If the title contains a `stackExclude` term and does **not** contain any `common.jobTitles.stackIncludeOverride` term, set the row to `removed by primary-stack filter` and never open the JD.
-4. If the title also contains a `stackIncludeOverride` term (for example `Full-Stack Developer (React/Python)`), keep it for JD review.
+`common.jobTitles.stackExclude` / `stackIncludeOverride` are retired and ignored. Keep every title that passes the shallow title filter (§4) for JD review. A Java backend title whose JD mentions React must reach step 3, not be dropped here.
 
 Examples:
 
-- `Senior Software Engineer (Java/SpringBoot)` → removed (Java/Spring, no React/TS/JS/frontend override).
-- `Senior Python Software Engineer` → removed (Python, no override).
-- `Full-Stack Developer (Python)` → removed (Python, no explicit frontend override).
-- `Full-Stack Developer (React/Python)` → kept (React override); step 3 still applies the primary-stack gate.
-- `JavaScript Developer` → kept (`JavaScript` is not `Java`; whole-word matching).
+- `Senior Software Engineer (Java/SpringBoot)` → kept for JD review; step 3 decides from the full JD.
+- `Full-Stack Developer (Python)` → kept; step 3 decides.
+- `JavaScript Developer` → kept.
 
-Why this exists: a generic `Software Engineer` title can hide a Java/Python role. A Java/Python primary stack is a confirmed mismatch even when React appears as a secondary keyword.
+Why this changed: a title cannot prove the JD has no React/JavaScript/TypeScript content. Reading the full JD is the only reliable gate, and one concrete CV term is enough. Generic REST/microservices/Kubernetes/DevOps/CI/CD terms do not count alone.
 
 ## 4. Shallow title filter
 

@@ -7,8 +7,8 @@ when the link is only claimed, not shown:
 
 1. every `jd_requirement` is grounded in the JD text (>= 70% of its content words
    appear there), and its `jd_quote` — when given — is verbatim in the JD;
-2. the three requirements map one-to-one to the three proof points and to
-   2 Manulife + 1 PawHaven;
+2. the two requirements map one-to-one to the two proof points and to
+   2 Manulife ids; PawHaven is a fixed P2 sentence;
 3. each proof point shares content words with the requirement it is mapped to;
 4. `core_tech` appears in the JD (no stack the posting never asked for);
 5. `company_model` is grounded in the JD (>= 70% of its content words);
@@ -128,16 +128,16 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
     jd_tokens = content_tokens(jd_text)
 
     requirements = [normalize(r) for r in (data.get("jd_requirements") or []) if normalize(r)]
-    if len(requirements) != 3:
-        return [f"jd_requirements must contain exactly 3 grounded requirements (got {len(requirements)})"]
+    if len(requirements) != 2:
+        return [f"jd_requirements must contain exactly 2 grounded requirements (got {len(requirements)})"]
 
     evidence_ids = [normalize(x) for x in (data.get("evidence_ids") or [])]
     proof_points = [normalize(x) for x in (data.get("proof_points") or [])]
 
     mapping = data.get("requirement_map") or []
-    if len(mapping) != 3:
+    if len(mapping) != 2:
         issues.append(
-            "requirement_map must map each of the 3 requirements to one proof point "
+            "requirement_map must map each of the 2 requirements to one Manulife proof point "
             f"(got {len(mapping)})"
         )
         return issues
@@ -205,8 +205,11 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
     if seen_evidence:
         man = [e for e in seen_evidence if e.startswith("M")]
         paw = [e for e in seen_evidence if e.startswith("P")]
-        if len(man) != 2 or len(paw) != 1:
-            issues.append(f"requirement_map must use 2 Manulife + 1 PawHaven (got {sorted(seen_evidence)})")
+        if len(man) != 2 or paw:
+            issues.append(
+                f"requirement_map must use exactly 2 Manulife evidence ids; PawHaven is fixed in the template "
+                f"(got {sorted(seen_evidence)})"
+            )
 
     # Stack the posting never asked for is a relevance problem.
     core = re.split(r",|\bund\b|\band\b|/", normalize(data.get("core_tech")))

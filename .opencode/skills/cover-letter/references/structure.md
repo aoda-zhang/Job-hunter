@@ -1,11 +1,12 @@
 # Cover letter structure (fixed skeleton)
 
 One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
-language: English or German, 250–320 words each. The layout, not the word
+language: English or German. German: 250–300 words recommended, 220–350
+allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word
 count, is the hard limit: closing and signature must stay inside the 2.0 cm
 bottom margin. The header, the
 final paragraph and the closing are fixed per language; the company-specific
-content and the three proof points change.
+content, the two Manulife proof points and the fixed PawHaven sentence change.
 
 ## Fixed vs dynamic
 
@@ -15,7 +16,7 @@ content and the three proof points change.
 | Company, short name, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
 | Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
 | P1 — who + why company/role | dynamic | first name, role, source, why, confident contribution |
-| P2 — proof | dynamic | 3 proof points: 2 Manulife + 1 PawHaven, with results |
+| P2 — proof | dynamic + fixed | 2 Manulife proof points with results; P2 ends with the fixed PawHaven sentence (with GitHub link) |
 | P3 — technical value | dynamic | what your engineering approach brings to the company |
 | P4 — practical details | fixed | German A2, English, work permit, relocation, notice, interview, thanks |
 
@@ -79,13 +80,17 @@ Kundenproblem von der ersten Idee bis zum stabilen Betrieb zu begleiten`.
 - `value_offer` is what you bring (e.g. “end-to-end ownership” / “End-to-End-Verantwortung”).
 - No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
   want next”.
-- P2: 2 Manulife + 1 PawHaven, each with a result; no skills list, no stack dump.
+- P2: 2 Manulife proof points, each with a result, then the fixed PawHaven
+  sentence (with GitHub link); no skills list, no stack dump.
 - PawHaven is labelled `Outside work` / `personal` / `open-source` (German:
   `Neben meiner Arbeit` / `persönlich` / `Open-Source`).
-- The proof points answer the 3 `jd_requirements`.
+- The 2 proof points answer the 2 `jd_requirements`; the fixed PawHaven sentence
+  closes P2 and is not mapped to a requirement.
 - P3 is one technical-value paragraph: your end-to-end engineering approach and
-  how it helps the company's client projects. No company encyclopedia (experts,
-  cities, founding year); no repeated numbers from P2.
+  how it helps the company's client projects. It must name the company and at
+  least two JD-specific business/domain facts; a paragraph that still works
+  after replacing the company name fails the check. No company encyclopedia
+  (experts, cities, founding year); no repeated numbers from P2.
 
 ## Transitions
 

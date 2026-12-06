@@ -241,7 +241,7 @@ Salary, availability and "tell us about yourself" free-text boxes use only the t
 Do not write `reports/job-index.json` (legacy). Record the same facts in `reports/applications/YYYY-MM-DD.md` and the job's Notes in this run's report:
 
 - `jdLanguage`: `English` / `German` / `Other` / `Unknown`, taken from the report row (or detected on the page when missing).
-- `easyApply`, `applyType`: `easy_apply` / `external` / `unknown`.
+- `easyApply`, `applyType`: `easy_apply` / `external` / `unknown`. An email address in the JD is recorded in the report Notes as an additional option; it never by itself changes the application decision.
 - `applyStatus`: `not_started` / `filled` / `submitted` / `blocked` / `failed` / `skipped`.
 - `applyForm`: `inspected` / `blocked` / `not_external`.
 - `coverLetterDraft`: saved cover-letter path, or empty.

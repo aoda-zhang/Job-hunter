@@ -128,7 +128,7 @@ Mandatory in every run, but written to `<run>/job-audit.md`, never into `report.
 | 3 | adesso SE | Trainee SAP Software Developer (all genders) | [Open](https://www.linkedin.com/jobs/view/4467504321/) | JavaScript Developer | removed by shallow filter |
 ```
 
-- `Status / reason` is the final state after step 3, written in the report language, e.g. `标题不符合`, `第二层过滤：sap`, `早期严格匹配：标题不含配置职位`, `技术栈不符（命中 1 < 2）`, `主技术栈 Java`, `匹配（Easy Apply）`, `匹配（外部投递）`, `需复核：工作模式未标注`, `上次已记录（跳过）`. Every row of the merged list gets exactly one final status.
+- `Status / reason` is the final state after step 3, written in the report language, e.g. `标题不符合`, `第二层过滤：sap`, `早期严格匹配：标题不含配置职位`, `技术栈不符（命中 0）`, `未命中 CV 技术点（仅 REST/微服务/K8s/DevOps）`, `匹配（Easy Apply）`, `匹配（外部投递）`, `需复核：工作模式未标注`, `上次已记录（跳过）`. Every row of the merged list gets exactly one final status.
 - `Search titles`: every search title that returned this vacancy, separated by ` · `.
 - `Link`: canonical URL, always `[Open](url)`.
 - `removed by shallow filter` requires an obviously wrong title (other function, or a `jobTitles.excludeWords` word). `Software Engineer`, `Developer`, `Engineer` and anything ambiguous **must** be `sent to JD review`.
@@ -224,7 +224,7 @@ Columns:
 |---|---|
 | # | Sequential in final display order |
 | Company | Company on the page; if poster ≠ employer, put the poster here and the employer in Notes |
-| Notes | Verifiable facts only: stack, level, contract, poster/employer mismatch, conflicts; ≤ about 90 characters; no fit language. **Write the whole cell in the report language.** Every row that was not submitted — an external row or a one-click row the agent handled — ends with the not-submitted marker in the report language (`Not auto-submitted: <reason>` is the marker only; Chinese: `未自动提交：<原因>`), naming the concrete cause: login or account creation, a required field the config cannot answer, rejected value, CAPTCHA, expired posting, browser/relay failure, or a policy skip |
+| Notes | Verifiable facts only: stack, level, contract, poster/employer mismatch, conflicts; ≤ about 90 characters; no fit language. **Write the whole cell in the report language.** **Email option:** when the JD explicitly says to apply by email, put `可直接邮件申请：<email>（<what to send>）` in the Notes (translated to the report language), e.g. `可直接邮件申请：hr@simpl.de（附 CV、项目说明和岗位匹配说明）`. This is informational; it does not change the apply status. Every row that was not submitted — an external row or a one-click row the agent handled — ends with the not-submitted marker in the report language (`Not auto-submitted: <reason>` is the marker only; Chinese: `未自动提交：<原因>`), naming the concrete cause: login or account creation, a required field the config cannot answer, rejected value, CAPTCHA, expired posting, browser/relay failure, or a policy skip |
 | Apply form | `Inspected` (fields in the vacancy folder's `fields.json`), `Blocked` (the form really cannot be completed: missing required answer, login, CAPTCHA, upload restriction), `Skipped: <reason>` (a policy decision: third party excluded, account creation required, one-click apply), `Unconfirmed` (a submit was clicked but no confirmation page appeared), `Submitted`, or `Not external` |
 | Link | `[Open](canonical URL)` actually visited in this run |
 | Business (localized heading in other report languages) | One short phrase, only when the JD explicitly states the company's product, market or industry, e.g. `B2B logistics SaaS`; `Not stated` when absent; never infer from the company name, domain or another page; ≤ about 40 characters |

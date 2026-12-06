@@ -17,16 +17,15 @@ Read `job-hunter.config.json` (Git-ignored). Never use the example as personal s
 - `common.searchTitles` — ordered titles, **one query per entry**. Required; stop and ask when empty.
 - `common.countries` / `common.locations` — scope. Empty `locations` = the whole country.
 - `common.lookbackHours`, `workModes`, `employmentTypes`, `seniority.include` — scope and filters.
-- `common.jobTitles.include`, `technicalKeywords.*` — **matching only, never queries**. `technicalKeywords.minMatches` (default `1`) is the minimum number of distinct configured terms the JD must show; the JD language is never a matching dimension, so a German, English or mixed posting is judged only by role and stack.
-- `common.jobTitles.stackExclude` — optional string array; a title containing any of these **whole words/phrases** (case-insensitive) is removed in step 2 before any JD is opened, **unless** the title also contains a `stackIncludeOverride` phrase. This is a primary-stack gate: it intentionally beats the `jobTitles.include` guard. Use whole-word matching so `Java` does not match `JavaScript`.
-- `common.jobTitles.stackIncludeOverride` — optional string array; if a title contains one of these frontend terms, a `stackExclude` hit does not remove it, and the row goes to JD review.
+- `common.jobTitles.include`, `technicalKeywords.*` — **matching only, never queries**. `technicalKeywords.include` is the concrete match set from the CV's **Frontend Development** and **Backend Development** sections: React, TypeScript, JavaScript, React Native, Vue.js, Angular, Redux, HTML, CSS, Node.js, NestJS and Express. Any one distinct term is enough (`minMatches`, default `1`); a Java/Spring/Python/C#/.NET backend stack never overrides it. `technicalKeywords.supportingOnly` (REST APIs, Microservices, Microfrontend, Responsive Web Design, cloud/CI/CD/tools) never triggers a match alone. The JD language is never a matching dimension, so a German, English or mixed posting is judged only by role and CV stack.
+- `common.jobTitles.stackExclude` / `stackIncludeOverride` — retired and ignored. Never drop a row because its title names Java, Spring, Python, C#, .NET, PHP, Go, Ruby, Kotlin or Scala: the full JD decides in step 3. A single concrete CV term in that JD is enough for a match, whatever the other stack; only generic Kubernetes/DevOps/CI/CD terms without a concrete CV term do not count.
 - `common.jobTitles.shallowExclude` — optional string array; a title containing any of these strings (case-insensitive) is removed in step 2 before any JD is opened, unless the normalized/translated title also contains a `jobTitles.include` phrase (that guard always wins).
 - `common.jobTitles.earlyStrictMatch` — when `true`, step 2 also applies the strict title gate: a normalized/translated title without an include phrase (or with an exclude word) is removed before any JD is opened.
 - `common.thirdPartyPostings`, `dedupe.*`, `report.*`, `sortBy`, `preferredReportLanguage`, `reportRepo`, `isNeededCover`.
 - `common.saveMatchedJobs` — boolean (default `false`). When `true`, every vacancy that ends as `matched` is saved on its source platform, whether or not it is applied to. See §4.
 - `platforms.<name>.search.queryMode` — `titles` (default) or `custom`. **There is no prompt mode.**
 
-`applicant` and `applications` are runtime blocks.
+`applicant` and `applications` are runtime blocks. `applications.screening.techYears` is for form answers only — it is never a discovery filter.
 
 ### 1.1 Which platforms run comes from `schedules`, not `sources`
 

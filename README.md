@@ -29,7 +29,7 @@ flowchart TD
     D --> E[Open each vacancy page]
     E --> F{Job still open}
     F -->|closed| X[skipped and counted]
-    F -->|open| G[Check title, employer, primary stack,<br/>keywords, mode, type, seniority]
+    F -->|open| G[Check title, employer, full JD keywords,<br/>mode, type, seniority]
     G --> H[matched / review / not_matched]
     H --> I[reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md]
 ```
@@ -104,9 +104,10 @@ The file has three layers: `sources` (run order), `common` (shared preferences),
 | `common.jobTitles.shallowExclude` | no | String array; a title containing any entry (case-insensitive) is removed by the step-2 shallow filter without opening the JD. |
 | `common.jobTitles.earlyStrictMatch` | no | When `true`, step 2 applies the strict title gate: a normalized/translated title without an `include` phrase (or with an `excludeWords` word) is dropped without opening the JD. |
 | `common.jobTitles.include` (German variants) | no | Add German title variants (`Frontend-Entwickler`, `Fullstack Entwickler`, `Softwareentwickler`, …) so German-language postings pass the title gate; the title translation rule still maps `Entwickler` → `Developer`. JD language itself is never a filter. |
-| `common.technicalKeywords.minMatches` | no | Default `1`. Minimum number of distinct `technicalKeywords.include` terms the JD must show. The primary-stack gate still applies: a Java/Python role with a React mention is not a match. |
-| `common.technicalKeywords.include` | yes | Technologies to look for in the JD. |
-| `common.technicalKeywords.matchMode` | yes | `any` = any configured keyword may count, but at least `minMatches` distinct terms are required; `all` = every keyword must appear. |
+| `common.technicalKeywords.minMatches` | no | Default `1`. Minimum number of distinct concrete terms from your CV's **Frontend Development** and **Backend Development** sections. Any one counts (React, TypeScript, JavaScript, React Native, Vue, Angular, Redux, HTML, CSS, Node.js, NestJS, Express); a Java/Spring/Python/C#/.NET backend stack never overrides it. Generic REST/microservices/microfrontend/Kubernetes/DevOps/CI/CD terms alone do not count. |
+| `common.technicalKeywords.include` | yes | Concrete terms from the CV's Frontend Development and Backend Development sections. |
+| `common.technicalKeywords.supportingOnly` | no | Terms that never trigger a match alone (REST APIs, Microservices, Microfrontend, Responsive Web Design, Azure, Docker, Kubernetes, GitHub Actions, CI/CD, DevOps, Git, GitHub, Figma, Jira, Confluence, Agile/Scrum). They only add context after a concrete CV term is present. |
+| `common.technicalKeywords.matchMode` | yes | `any` = any configured CV term may count, but at least `minMatches` distinct terms are required; `all` = every keyword must appear. |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | no | Optional matching filters. Listing all values or leaving the list empty = filter off. |
 | `common.thirdPartyPostings` | no | `separate` (default) keeps confirmed staffing-agency postings that hire for a third-party client in a dedicated `Agency / third-party postings` section; `include` lists them with normal matches; `exclude` drops them. Unclear cases go to review. |
 | `common.skipPreviousReport` | no | Default `true`. Skips every vacancy in the previous **job-search** run's `job-audit.md` merged list, whatever status it ended with (matched, review, excluded, shallow-filtered or skipped). A feed-only run writes no `job-audit.md` and is never the previous run. Falls back to that run's report tables only when the audit is missing, and records the fallback. |
@@ -159,7 +160,7 @@ Checks run in this order and stop at the first confirmed mismatch:
 1. Posting validity — 404, redirect away from the job, "no longer accepting applications".
 2. Job title — same role family as `jobTitles.include`.
 3. Poster type — record direct, third-party or unclear; a confirmed third-party posting passes and is listed in the separate section (or is excluded when configured).
-4. Technical keywords — following `matchMode`; at least `technicalKeywords.minMatches` (default `1`) distinct configured terms must appear.
+4. Technical keywords — following `matchMode`; at least `technicalKeywords.minMatches` (default `1`) distinct concrete CV terms from the Frontend Development and Backend Development sections must appear. Generic `supportingOnly` terms (REST, microservices, Kubernetes, DevOps, CI/CD, …) never count alone.
 5. Work mode — only when `workModes` is a real subset.
 6. Employment type — only when `employmentTypes` is a real subset.
 7. Seniority — only when `seniority.include` is a real subset.

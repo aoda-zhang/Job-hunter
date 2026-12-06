@@ -14,7 +14,7 @@ Two layers:
 
 The fixed sentences (P1 shell, P2 lead, P4, subject, salutation, closing, date)
 are generated in render.py, so this module only ever sees the rendered letter
-body: the three proof points, the contribution and the company fields.
+body: the two Manulife proof points, the fixed PawHaven sentence, the contribution and the company fields.
 """
 from __future__ import annotations
 

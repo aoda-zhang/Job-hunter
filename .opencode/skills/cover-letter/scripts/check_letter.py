@@ -18,7 +18,7 @@ from pathlib import Path
 
 import fitz
 
-from alignment import check_alignment
+from alignment import check_alignment, content_tokens, load_jd, term_in
 from grammar import check_grammar
 from render import (
     BANNED_PHRASES,
@@ -104,16 +104,14 @@ def main() -> int:
     check(bool(role) and "(" not in role, "role has no gender suffix", role)
 
     ids = [clean(x) for x in (data.get("evidence_ids") or []) if clean(x)]
-    man = [x for x in ids if x.startswith("M")]
-    paw = [x for x in ids if x.startswith("P")]
-    check(len(ids) == 3 and sorted((len(man), len(paw))) in ([1, 2], [2, 1]),
-          "evidence_ids is 2M+1P or 1M+2P", str(ids))
+    check(len(ids) == 2 and all(x.startswith("M") for x in ids),
+          "evidence_ids is 2 Manulife ids (PawHaven is fixed)", str(ids))
     evidence = EVIDENCE_BY_LANG[lang]
     unknown = [x for x in ids if x not in evidence]
     check(not unknown, "evidence ids are known", ", ".join(unknown))
 
     proof_points = [clean(x) for x in (data.get("proof_points") or []) if clean(x)]
-    check(len(proof_points) == 3, "proof_points has 3 sentences", str(len(proof_points)))
+    check(len(proof_points) == 2, "proof_points has 2 Manulife sentences", str(len(proof_points)))
     number_words = {
         "en": r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten)\b",
         "de": r"\d|\b(zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b",
@@ -134,18 +132,20 @@ def main() -> int:
               "P2 later proofs start a sentence", str([p[:12] for p in proof_points[1:]]))
 
     opener = "i " if lang == "en" else "ich "
-    check(not all(p.lower().startswith(opener) for p in proof_points),
-          "proof points vary their opening")
+    if len(proof_points) >= 3:
+        check(not all(p.lower().startswith(opener) for p in proof_points),
+              "proof points vary their opening")
 
     paw_idx = [i for i, x in enumerate(ids) if x.startswith("P")]
-    for i in paw_idx:
-        if i < len(proof_points):
-            text = proof_points[i].lower()
-            check("pawhaven" in text and any(w in text for w in PAW_LABELS[lang]),
-                  "PawHaven is labelled as a personal project", proof_points[i])
+    if paw_idx:
+        for i in paw_idx:
+            if i < len(proof_points):
+                text = proof_points[i].lower()
+                check("pawhaven" in text and any(w in text for w in PAW_LABELS[lang]),
+                      "PawHaven is labelled as a personal project", proof_points[i])
 
     jd_req = [clean(x) for x in (data.get("jd_requirements") or []) if clean(x)]
-    check(len(jd_req) == 3, "jd_requirements has 3 entries", str(len(jd_req)))
+    check(len(jd_req) == 2, "jd_requirements has 2 entries", str(len(jd_req)))
 
     model = clean(data.get("company_model"))
     check(len(model.split()) >= 6, "company_model has enough detail", model)
@@ -164,6 +164,8 @@ def main() -> int:
     doc = fitz.open(pdf)
     text = re.sub(r"\s+", " ", " ".join(page.get_text() for page in doc))
     low = text.lower()
+    check("pawhaven" in low and any(w in low for w in PAW_LABELS[lang]),
+          "PawHaven fixed sentence is present and labelled")
 
     check(doc.page_count == 1, "one page", f"{doc.page_count} pages")
 
@@ -250,6 +252,42 @@ def main() -> int:
     for eid, proof in zip(ids, proof_points):
         check(proof.lower() in low, f"proof {eid} rendered", proof[:60])
     check(contribution.lower() in low, "contribution rendered")
+
+    # P3 must be about this company, not a generic paragraph that survives a
+    # company-name swap. The company name is mandatory, and at least two
+    # non-generic content terms must come from this JD.
+    company = clean(data.get("company_short")) or clean(data.get("company"))
+    contribution_text = clean(data.get("contribution"))
+    check(bool(company) and company.lower() in contribution_text.lower(),
+          "P3 names the company", company or "(company missing)")
+
+    jd_text = load_jd(data, path.parent) or ""
+    jd_terms = content_tokens(jd_text)
+    generic_p3 = {
+        "react", "typescript", "javascript", "node", "nodejs", "nestjs", "express",
+        "redux", "angular", "vue", "html", "css", "frontend", "backend", "fullstack",
+        "full", "stack", "microservices", "service", "services", "api", "apis",
+        "tests", "testing", "test", "reviews", "review", "deployments", "deployment",
+        "docker", "kubernetes", "azure", "cloud", "agile", "scrum", "tools", "tool",
+        "ki", "ai", "coding", "agents", "agent", "anforderungen", "implementierung",
+        "entwicklung", "qualität", "wartbarkeit", "schnittstellen", "features",
+        "product", "produkt", "engineering", "software", "praxis", "ansatz",
+        "verantwortung", "auslieferung", "prozesse", "prozess", "systeme", "system",
+        "daten", "data", "kunden", "customer", "customers", "team", "teams",
+        "bringe", "bringen", "bringt", "setze", "setzen", "setzt", "unterstützen",
+        "unterstütze", "unterstützt", "fachliche", "fachlich", "abzugeben", "abgeben",
+        "durchgängige", "durchgängig", "saubere", "sauber", "automatisierte",
+        "automatisiert", "nachvollziehbar", "trennung", "anforderungen", "aufgaben",
+        "verantwortung", "qualität", "wartbarkeit", "auslieferung", "implementierung",
+        "entwickle", "entwickeln", "entwickelt", "arbeite", "arbeiten", "arbeitet",
+        "baue", "bauen", "baut", "nutze", "nutzen", "nutzt", "kenne", "kennen",
+    }
+    specific = [
+        t for t in content_tokens(contribution_text)
+        if len(t) >= 5 and t not in generic_p3 and any(term_in(t, jt) for jt in jd_terms)
+    ]
+    check(len(specific) >= 2, "P3 uses at least 2 JD-specific terms",
+          ", ".join(specific[:8]) or "none")
     check(clean(data.get("source")).lower() in low, "source rendered")
 
     copied = []

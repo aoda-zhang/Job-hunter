@@ -94,39 +94,36 @@
     },
     "jd_requirements": {
       "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
+      "minItems": 2,
+      "maxItems": 2,
       "items": {
         "type": "string"
       },
-      "description": "The 3 selected JD requirements the letter answers, written in `language`."
+      "description": "The 2 selected JD requirements the letter answers, written in `language`."
     },
     "evidence_ids": {
       "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
+      "minItems": 2,
+      "maxItems": 2,
       "items": {
         "enum": [
           "M1",
           "M2",
           "M3",
           "M4",
-          "M5",
-          "P1",
-          "P2",
-          "P3"
+          "M5"
         ]
       },
-      "description": "Exactly 2 Manulife ids + 1 PawHaven id, or 1 Manulife + 2 PawHaven when only one Manulife fact fits."
+      "description": "Exactly 2 Manulife ids. P2 ends with the fixed PawHaven sentence (with GitHub link); the dynamic PawHaven proof is retired."
     },
     "proof_points": {
       "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
+      "minItems": 2,
+      "maxItems": 2,
       "items": {
         "type": "string"
       },
-      "description": "Three rewritten P2 sentences in `language`, one per jd_requirement, each with a result. The first continues the fixed lead and starts with the verb. Never copied from the CV."
+      "description": "Two rewritten Manulife P2 sentences in `language`, one per jd_requirement, each with a result. The first continues the fixed lead and starts with the verb. Never copied from the CV. The fixed PawHaven sentence is appended by the renderer."
     },
     "gap": {
       "type": "string",
@@ -186,9 +183,9 @@
     },
     "requirement_map": {
       "type": "array",
-      "minItems": 3,
-      "maxItems": 3,
-      "description": "One-to-one map from the 3 jd_requirements to proof points and CV evidence.",
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "One-to-one map from the 2 jd_requirements to proof points and Manulife evidence.",
       "items": {
         "type": "object",
         "required": [

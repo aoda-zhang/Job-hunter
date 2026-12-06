@@ -1,17 +1,18 @@
-# Requirement angles → fixed 2 Manulife + 1 PawHaven
+# Requirement angles → 2 Manulife + fixed PawHaven
 
-Every letter uses exactly **2 Manulife ids and 1 PawHaven id**, chosen by the JD.
-The Manulife pair carries scale/enterprise proof; the PawHaven id carries
-ownership/0→1/architecture proof. Neither is a copy of a CV bullet: each one is
-rewritten as **JD requirement → evidence → result → value**.
+Every letter uses exactly **2 Manulife ids**, chosen by the JD. The Manulife pair
+carries scale/enterprise proof. P2 then ends with the fixed PawHaven sentence
+(with GitHub link); the dynamic PawHaven proof is retired. Neither is a copy of a
+CV bullet: each Manulife proof is rewritten as **JD requirement → evidence →
+result → value**.
 
 Global rules:
 
-- Exactly 3 evidence ids: 2 `M*` + 1 `P*`. No Newegg, no Hucai.
-- P2 has 3 `proof_points`, written for this JD; `evidence_ids` only documents
-  which CV facts they are based on. P3 is company research + contribution.
-- The 3 proof points must cover the JD's top 2–3 priorities, not three variants
-  of the same skill.
+- Exactly 2 Manulife evidence ids: `M1`–`M5`. No Newegg, no Hucai.
+- P2 has 2 `proof_points`, written for this JD, followed by the fixed PawHaven
+  sentence; `evidence_ids` only documents which CV facts they are based on.
+- The 2 proof points must cover the JD's top 2 priorities, not two variants of
+  the same skill.
 - Every number must exist in the CV.
 
 | # | Angle | JD signals | Manulife pair | PawHaven add-on | Direction (rewrite, do not copy) | Avoid |

@@ -89,9 +89,10 @@ cp help.example.json help.json
 | `common.jobTitles.shallowExclude` | 否 | 字符串数组；职位名包含其中任一项（不区分大小写）时，在第二层浅过滤直接剔除，不打开 JD。 |
 | `common.jobTitles.earlyStrictMatch` | 否 | 为 `true` 时，第二层过滤直接套用严格标题门槛：规范化/翻译后不含 `include` 短语或含 `excludeWords` 的标题不打开 JD。 |
 | `common.jobTitles.include`（德语变体） | 否 | 加入 `Frontend-Entwickler`、`Fullstack Entwickler`、`Softwareentwickler` 等德语标题，德语岗位才能通过标题门槛；标题翻译规则仍会把 `Entwickler` 映射为 `Developer`。JD 语言本身永不作为筛选条件。 |
-| `common.technicalKeywords.minMatches` | 否 | 默认 `1`。JD 至少要命中几个不同的 `technicalKeywords.include` 词。主技术栈门槛仍然生效：Java/Python 后端岗位顺带提一句 React 不算命中。 |
-| `common.technicalKeywords.include` | 是 | 要在 JD 中查找的技术关键词。 |
-| `common.technicalKeywords.matchMode` | 是 | `any`：配置词都可计入，但至少要有 `minMatches` 个不同词命中；`all`：必须全部命中。 |
+| `common.technicalKeywords.minMatches` | 否 | 默认 `1`。JD 至少要命中几个来自你 CV **Frontend Development** 和 **Backend Development** 段落的具体技术点。任一命中即可（React、TypeScript、JavaScript、React Native、Vue、Angular、Redux、HTML、CSS、Node.js、NestJS、Express）；Java/Spring/Python/C#/.NET 等其他栈不会覆盖它。仅提 REST/微服务/微前端/K8s/DevOps/CI/CD 等泛化词不算命中。 |
+| `common.technicalKeywords.include` | 是 | 来自 CV Frontend Development 和 Backend Development 段落的具体技术点。 |
+| `common.technicalKeywords.supportingOnly` | 否 | 单独出现永不触发匹配的词（REST APIs、Microservices、Microfrontend、Responsive Web Design、Azure、Docker、Kubernetes、GitHub Actions、CI/CD、DevOps、Git、GitHub、Figma、Jira、Confluence、Agile/Scrum）。它们只在已命中具体 CV 技术点后作为补充。 |
+| `common.technicalKeywords.matchMode` | 是 | `any`：配置的 CV 技术点都可计入，但至少要有 `minMatches` 个不同词命中；`all`：必须全部命中。 |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | 否 | 可选匹配维度。全列或为空 = 不筛选。 |
 | `common.thirdPartyPostings` | 否 | `separate`（默认）：确认是替第三方客户招聘的猎头/中介岗位，通过其他检查后放进独立的 `代招岗位` 表；`include`：与普通命中混排；`exclude`：排除。证据不足的进复核。 |
 | `common.skipPreviousReport` | 否 | 默认 `true`。上一轮**职位检索**的 `job-audit.md` 合并列表里出现过的职位直接跳过，无论上一轮最终状态是 matched、review、excluded、浅过滤还是已跳过；feed-only 运行不写 `job-audit.md`，永远不算“上一轮”。仅当该 audit 缺失时回退到该轮日报表格，并记录回退。 |
@@ -143,7 +144,7 @@ LinkedIn feed/评论任务**默认关闭**：`platforms.LinkedIn.feedReview.enab
 1. 职位有效性——404、跳转离开职位页、「不再接受申请」。
 2. 职位名称——与 `common.jobTitles.include` 属于同一岗位族。
 3. 发布方类型——记录为直招、代招或不明；确认代招的岗位照常通过其余检查，并放进独立「代招岗位」表（配置为 `exclude` 时排除）。
-4. 技术关键词——按 `matchMode` 判断；至少要命中 `technicalKeywords.minMatches`（默认 `1`）个不同配置词。
+4. 技术关键词——按 `matchMode` 判断；至少要命中 `technicalKeywords.minMatches`（默认 `1`）个来自 CV Frontend Development / Backend Development 段落的不同具体技术点。`supportingOnly` 里的泛化词（REST、微服务、Kubernetes、DevOps、CI/CD 等）单独出现不算。
 5. 工作模式——仅当 `workModes` 是真正的子集时启用。
 6. 雇佣类型——仅当 `employmentTypes` 是真正的子集时启用。
 7. 职级——仅当 `seniority.include` 是真正的子集时启用。
