@@ -31,12 +31,12 @@ LEFT = 2.5 * CM          # 70.87 pt
 RIGHT = PAGE_W - 2.0 * CM  # 538.58 pt
 WIDTH = RIGHT - LEFT
 TOP = 4.5 * CM           # 127.56 pt (first main-text line)
-BOTTOM = PAGE_H - 2.5 * CM  # 771.02 pt
+BOTTOM = PAGE_H - 2.0 * CM  # 785.20 pt (DIN 5008 Form B bottom margin)
 
 BODY_SIZE = 11.0
-LINE_H = 13.9
+LINE_H = 13.2  # 1.2 line spacing
 LINEH_FACTOR = 1.2
-PARA_GAP = 13.9
+PARA_GAP = 12.0
 FIRST_BASELINE_OFFSET = 11.57
 GRAY = (0.102, 0.106, 0.122)
 
@@ -48,52 +48,114 @@ STREET_Y = 204.0
 CITY_Y = 218.0
 DATE_Y = 250.0
 SENDER_Y = 127.6
-CLOSING_GAP = 13.9
-SIGNATURE_GAP = 41.7
+CLOSING_GAP = 12.0
+SIGNATURE_GAP = 32.0
 ENCLOSURES_GAP = 13.9
+LINE_BOX = 14.5  # text line box from baseline area, used for margin math
 
-P1 = (
-    "My name is {first_name} {last_name}. I'm a {job_title} with over {years_experience} years "
-    "of experience building and maintaining complex enterprise software, and I'd like to own "
-    "your {backend_scope} and contribute to your {product}."
+EVIDENCE_EN = {
+    "M1": ("Manulife", "designed and developed key reusable investment transaction modules within a shared multi-market architecture that enabled reuse across 5 markets"),
+    "M2": ("Manulife", "led the frontend design and migration of a specialized investment account onboarding flow, while contributing to Node.js backend API development, supporting 1,000+ new customers each month"),
+    "M3": ("Manulife", "redesigned the Trade Document generation system using a reusable component-based architecture, reducing complex report development time from ~3 days to ~1 day"),
+    "M4": ("Manulife", "introduced Playwright-based UI test automation, reducing manual regression testing from ~4 days to ~2 days per release and driving adoption across 5 markets"),
+    "M5": ("Manulife", "designed a multi-agent AI engineering workflow with GitHub Copilot, covering requirements analysis, implementation, testing, code review, documentation, and design validation, later adopted by 3 engineering teams"),
+    "P1": ("PawHaven", "designed and built an open-source animal rescue platform from scratch, delivering 7 core modules covering rescue management, adoption, volunteer coordination, and community engagement"),
+    "P2": ("PawHaven", "designed the end-to-end system architecture around 3 independently deployable backend services, implementing automated CI/CD and production deployment across Cloudflare and Vercel"),
+    "P3": ("PawHaven", "built an AI-assisted engineering workflow with OpenCode, integrating requirements analysis, implementation, testing, code review, and architecture validation"),
+}
+EVIDENCE_DE = {
+    "M1": ("Manulife", "entwickelte zentrale wiederverwendbare Module für Investmenttransaktionen innerhalb einer gemeinsamen Multi-Markt-Architektur, die die Wiederverwendung in 5 Märkten ermöglichte"),
+    "M2": ("Manulife", "leitete die Frontend-Konzeption und Migration eines spezialisierten Onboarding-Prozesses für Investmentkonten und trug zur Node.js-Backend-API bei, die monatlich über 1.000 neue Kundinnen und Kunden unterstützt"),
+    "M3": ("Manulife", "gestaltete das Trade-Document-System mit einer wiederverwendbaren komponentenbasierten Architektur neu und reduzierte die Entwicklungszeit für komplexe Berichte von ca. 3 auf ca. 1 Tag"),
+    "M4": ("Manulife", "führte Playwright-basierte UI-Testautomatisierung ein, reduzierte manuelle Regressionstests von ca. 4 auf ca. 2 Tage pro Release und trieb die Einführung in 5 Märkten voran"),
+    "M5": ("Manulife", "entwarf mit GitHub Copilot einen Multi-Agenten-Workflow für KI-gestütztes Engineering über Anforderungsanalyse, Implementierung, Tests, Code-Review, Dokumentation und Design-Validierung, der später von 3 Engineering-Teams übernommen wurde"),
+    "P1": ("PawHaven", "entwickelte von Grund auf eine Open-Source-Plattform für Tierrettung mit 7 Kernmodulen für Rettungsmanagement, Adoption, Freiwilligenkoordination und Community"),
+    "P2": ("PawHaven", "konzipierte die End-to-End-Systemarchitektur mit 3 unabhängig deploybaren Backend-Services und implementierte CI/CD sowie Produktions-Deployment auf Cloudflare und Vercel"),
+    "P3": ("PawHaven", "baute mit OpenCode einen KI-gestützten Engineering-Workflow auf, der Anforderungsanalyse, Implementierung, Tests, Code-Review und Architektur-Validierung integriert"),
+}
+EVIDENCE = EVIDENCE_EN
+EVIDENCE_BY_LANG = {"en": EVIDENCE_EN, "de": EVIDENCE_DE}
+
+# The letter language always follows the JD language. Each template is the
+# same four-paragraph structure in that language; only the dynamic fields change.
+P1 = {
+    "en": (
+        "My name is {first_name}. I am a {job_title} with over {years_experience} years of "
+        "experience building scalable enterprise software projects with {core_tech}. I am applying for the "
+        "{role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can "
+        "contribute. I have done this work for many years, most recently at {current_company}, and I am "
+        "confident that I can offer the same {value_offer} to your teams."
+    ),
+    "de": (
+        "Ich bin {first_name}, {job_title} mit über {years_experience} Jahren Erfahrung in der "
+        "Entwicklung skalierbarer Enterprise-Software mit {core_tech}. Ich bewerbe mich um die Stelle als "
+        "{role} bei {company_short}; ich habe sie auf {source} gefunden. {company_model}, entspricht "
+        "genau meiner Arbeitsweise. Diese Arbeit mache ich seit vielen Jahren, zuletzt bei "
+        "{current_company}, und ich bin überzeugt, dass ich {value_offer} auch in Ihren Teams "
+        "übernehmen kann."
+    ),
+}
+P2_LEAD = {
+    "en": "During the past five years, ",
+    "de": "In den vergangenen fünf Jahren ",
+}
+P4 = {
+    "en": (
+        "My German is at A2 and improving, and my working language is English. I can provide my own "
+        "visa/work permit for Germany and do not require visa sponsorship. I am ready to relocate to "
+        "{relocation_city}, and my notice period is 30 days. I would be glad to discuss how I can contribute "
+        "to your client projects in an interview. You can reach me via WhatsApp or email using the contact "
+        "details provided above. Thank you for your time and consideration."
+    ),
+    "de": (
+        "Mein Deutsch ist auf A2-Niveau, und ich verbessere es kontinuierlich; meine Arbeitssprache ist "
+        "Englisch. Ich kann meinen eigenen Aufenthaltstitel mit Arbeitserlaubnis für Deutschland vorlegen "
+        "und bin nicht auf ein Visa-Sponsoring angewiesen. Ich bin bereit, nach {relocation_city} "
+        "umzuziehen; meine Kündigungsfrist beträgt 30 Tage. Gerne bespreche ich in einem Gespräch, wie ich "
+        "zu Ihren Kundenprojekten beitragen kann. Sie erreichen mich per WhatsApp oder E-Mail über die "
+        "oben genannten Kontaktdaten. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung."
+    ),
+}
+SUBJECT = {
+    "en": "Application as {role}",
+    "de": "Bewerbung als {role}",
+}
+DEFAULT_SALUTATION = {
+    "en": "Dear Hiring Manager,",
+    "de": "Sehr geehrte Damen und Herren,",
+}
+CLOSING = {
+    "en": "Kind regards",
+    "de": "Mit freundlichen Grüßen",
+}
+MONTHS_DE = (
+    "Januar", "Februar", "März", "April", "Mai", "Juni",
+    "Juli", "August", "September", "Oktober", "November", "Dezember",
 )
-P2_FULLSTACK = (
-    "{tech_points} have been my core stack for years. At {current_company}, I {achievement}. "
-    "The platform serves 3.6 million investors and over 5,000 advisors.",
-    "I'm particularly proud of {achievement_design_tokens}. I also {achievement_2}.",
-)
-P2_BACKEND = (
-    "{tech_points} have been my core stack for years. At {current_company}, I {achievement}. "
-    "The platform serves 3.6 million investors and over 5,000 advisors. The work most relevant "
-    "to this role is that I {achievement_2}.",
-)
-P2_AI = (
-    "{ai_delivery}. The platform serves 3.6 million investors and over 5,000 advisors. "
-    "On the product side, I am particularly proud of {achievement_design_tokens}. "
-    "I also {achievement_2}. {tech_points} are the tools I use daily, and I work end-to-end "
-    "from API design through testing and code review.",
-)
-P3_PARTS = (
-    "{company_fact} {jd_match}",
-    "My German is at A2 and improving, and my working language is English. I can provide my own "
-    "visa/work permit for Germany within five to eight weeks and do not require visa sponsorship. "
-    "I am ready to relocate to {relocation_city}, and my notice period is 30 days. "
-    "I'd welcome the opportunity to contribute to {company}'s engineering team. "
-    "You can reach me via WhatsApp using the number in my CV header or by email. "
-    "Thank you for your time and consideration.",
-)
+LANG_ALIASES = {
+    "en": "en", "english": "en",
+    "de": "de", "german": "de", "deutsch": "de",
+}
 
 REQUIRED_FIELDS = (
-    "company", "role", "company_city", "backend_scope", "product",
-    "tech_points", "company_fact", "jd_match",
+    "company", "role", "language", "company_city", "core_tech", "source", "company_model",
+    "value_offer", "contribution",
 )
-BANNED_PHRASES = (
-    "hiermit bewerbe ich mich", "mein name ist", "years old", "with great interest",
-    "immediately drawn", "take care of your",
-    "sustainable success of your", "i led",
-    "teamfähig", "belastbar", "flexibel", "onboard remotely",
-    "you write that", "before that i was",
-)
+BANNED_PHRASES = {
+    "en": (
+        "years old", "with great interest", "immediately drawn", "take care of your",
+        "sustainable success of your", "i led", "onboard remotely",
+        "you write that", "before that i was",
+        "what i want", "i want to do next", "next step in my career", "the kind of work i want",
+        "i think i would", "i think i am a good fit", "i believe i would", "i would be a good fit",
+    ),
+    "de": (
+        "hiermit bewerbe ich mich", "hiermit möchte ich mich bewerben", "mein name ist",
+        "mit großem interesse", "teamfähig", "belastbar", "flexibel", "teamplayer",
+        "ich denke, ich", "ich bin der meinung", "passt perfekt zu mir",
+        "was ich als nächstes machen möchte", "der nächste schritt in meiner karriere",
+    ),
+}
 
 # {tech_points} is only ever a list of named technologies (language, framework,
 # library, runtime, database, cloud service). Categories and work areas are not
@@ -105,11 +167,33 @@ NON_TECH_TERMS = (
     "fullstack", "full-stack", "web development", "software development",
     "design system", "design systems", "ui", "ux",
 )
-MIN_WORDS, MAX_WORDS = 200, 320
+# Word bands are content guidelines; the real limit is the page geometry below,
+# which the renderer enforces before drawing.
+WORD_LIMITS = {"en": (250, 320), "de": (250, 320)}
 
-DEFAULTS = {
-    "closing": "Kind regards",
-}
+DEFAULTS = {}
+
+
+def normalize_language(value) -> str:
+    """Accept 'en'/'de' or 'English'/'German'/'Deutsch'; anything else fails."""
+    lang = LANG_ALIASES.get(clean(value).lower())
+    if not lang:
+        raise ValueError(f"language must be 'en' or 'de' (got {value!r})")
+    return lang
+
+
+def normalize_jd_language(value) -> str | None:
+    """Map a report `JD language` value to 'en'/'de'; Other/Unknown give None."""
+    raw = clean(value).lower()
+    if raw in LANG_ALIASES:
+        return LANG_ALIASES[raw]
+    return None
+
+
+def format_date(day: dt.date, lang: str) -> str:
+    if lang == "de":
+        return f"{day.day}. {MONTHS_DE[day.month - 1]} {day.year}"
+    return f"{day.day} {day.strftime('%B %Y')}"
 
 # Personal facts live in a local, Git-ignored file so the tracked skill stays
 # generic. Create cover-letter-personal.json at the repo root.
@@ -143,6 +227,23 @@ def slug(value: str) -> str:
 def clean(value) -> str:
     return " ".join(str(value or "").split())
 
+# The marker can sit anywhere in a published title:
+# "Full-Stack Entwickler (m/w/d) – Fokus Frontend" must lose the marker too.
+ROLE_SUFFIX_RE = re.compile(
+    r"\s*\((?:all\s*genders?|m\s*/\s*f\s*/\s*d|w\s*/\s*m\s*/\s*d|f\s*/\s*m\s*/\s*d|f\s*/\s*m\s*/\s*x|"
+    r"d\s*/\s*f\s*/\s*m|m\s*/\s*w\s*/\s*d|m\s*/\s*f\s*/\s*x|w\s*/\s*m\s*/\s*x|gn)\)",
+    re.IGNORECASE,
+)
+
+
+def strip_role_suffix(role: str) -> str:
+    previous = None
+    while previous != role:
+        previous = role
+        role = ROLE_SUFFIX_RE.sub("", role)
+        role = re.sub(r"\s{2,}", " ", role).strip()
+    return role
+
 
 def wrap(text: str, font: fitz.Font, size: float, width: float) -> list[str]:
     words = text.split()
@@ -174,16 +275,34 @@ class Letter:
         fields.setdefault("linkedin", applicant.get("linkedinUrl", ""))
         fields.setdefault("sender_city", applicant.get("currentCity", ""))
         fields.setdefault("place", applicant.get("currentCity", "").split(",")[0].strip())
-        fields.setdefault("date", dt.date.today().strftime("%d. %B %Y"))
         fields["company"] = clean(fields.get("company"))
+        self.lang = normalize_language(fields.get("language"))
+        jd_lang = normalize_jd_language(fields.get("jd_language"))
+        review_copy = bool(fields.get("review_copy"))
+        if jd_lang and jd_lang != self.lang and not review_copy:
+            raise ValueError(
+                f"letter language {self.lang!r} does not match the JD language {jd_lang!r}; "
+                "the cover letter must be written in the JD language"
+            )
+        if review_copy and jd_lang and jd_lang != self.lang:
+            print(
+                f"WARNING: review copy only — letter language {self.lang!r} differs from the "
+                f"JD language {jd_lang!r}; never submit this file",
+                file=sys.stderr,
+            )
+        today = dt.date.today()
+        fields.setdefault("date", format_date(today, self.lang))
+        fields.setdefault("closing", CLOSING[self.lang])
+        fields.setdefault("salutation", DEFAULT_SALUTATION[self.lang])
         fields.setdefault("relocation_city", (clean(fields.get("company_city")).split(",")[0] or "").strip())
-        fields["role"] = clean(fields.get("role"))
+        fields["role"] = strip_role_suffix(clean(fields.get("role")))
         if not fields["company"] or not fields["role"]:
             raise ValueError("company and role are required")
         missing = [k for k in REQUIRED_FIELDS if not clean(fields.get(k))]
         if missing:
             raise ValueError("missing template fields: " + ", ".join(missing))
         self.f = {k: clean(v) for k, v in fields.items()}
+        self.f["role_article"] = "an" if self.f["role"][:1].lower() in "aeiou" else "a"
         tech = self.f.get("tech_points", "").lower()
         for term in NON_TECH_TERMS:
             if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", tech):
@@ -194,6 +313,8 @@ class Letter:
                 )
         self.reg = fitz.Font(fontfile=str(FONT_REG))
         self.bold = fitz.Font(fontfile=str(FONT_BOLD))
+        self.evidence_ids = [clean(x) for x in (data.get("evidence_ids") or []) if clean(x)]
+        self.proof_points = [clean(x) for x in (data.get("proof_points") or []) if clean(x)]
         self.fill_header = bool(data.get("fill_header", True))
         self.highlight_fields = list(data.get("highlight_fields", []))
         self.doc = fitz.open()
@@ -217,7 +338,10 @@ class Letter:
         self.page_no += 1
         self.y = TOP
         if not first:
-            header = f"{self.f['first_name']} {self.f['last_name']} · Application as {self.f['role']}"
+            header = (
+                f"{self.f['first_name']} {self.f['last_name']} · "
+                + SUBJECT[self.lang].format(role=self.f["role"])
+            )
             self.text((LEFT, self.y + 12), header, self.reg, 8.5, (0.45, 0.45, 0.45))
             self.page.draw_line(
                 fitz.Point(LEFT, self.y + 18),
@@ -304,38 +428,63 @@ class Letter:
             self.right_text(DATE_Y, "Place, dd.mm.2021", self.reg, BODY_SIZE)
 
         # Subject line: bold, no "Betreff", no final period (DIN 5008)
-        self.text((LEFT, SUBJECT_Y), f"Application as {self.f['role']}", self.bold, BODY_SIZE)
-        salutation = self.f.get("salutation") or "Dear Hiring Manager,"
+        self.text((LEFT, SUBJECT_Y), SUBJECT[self.lang].format(role=self.f["role"]), self.bold, BODY_SIZE)
+        salutation = self.f.get("salutation") or DEFAULT_SALUTATION[self.lang]
         self.text((LEFT, SALUTATION_Y), salutation, self.reg, BODY_SIZE)
 
         # Fixed template body; only the placeholder fields change.
         self.y = BODY_Y
-        focus = (self.f.get("manulife_focus") or "fullstack").lower()
-        if focus == "ai":
-            p2 = P2_AI
-        elif focus == "backend":
-            p2 = P2_BACKEND
-        else:
-            p2 = P2_FULLSTACK
-        body_texts = []
-        for template in (P1, *p2, *P3_PARTS):
-            text = template.format(**self.f)
-            body_texts.append(text)
+        if len(self.evidence_ids) != 3:
+            raise ValueError("evidence_ids must contain exactly 3 ids: 2 Manulife + 1 PawHaven")
+        man = [e for e in self.evidence_ids if e.startswith("M")]
+        paw = [e for e in self.evidence_ids if e.startswith("P")]
+        if sorted((len(man), len(paw))) not in ([1, 2], [2, 1]):
+            raise ValueError("evidence_ids must be 2 Manulife + 1 PawHaven, or 1 Manulife + 2 PawHaven")
+        unknown = [e for e in self.evidence_ids if e not in EVIDENCE]
+        if unknown:
+            raise ValueError("unknown evidence ids: " + ", ".join(unknown))
+        if len(self.proof_points) != 3:
+            raise ValueError("proof_points must contain exactly 3 sentences")
+        p2 = P2_LEAD[self.lang] + " ".join(self.proof_points)
+        p3 = self.f["contribution"]
+        body_texts = [
+            P1[self.lang].format(**self.f),
+            p2,
+            p3,
+            P4[self.lang].format(**self.f),
+        ]
+        total_lines = sum(len(wrap(t, self.reg, BODY_SIZE, WIDTH)) for t in body_texts)
+        end_y = (
+            BODY_Y
+            + total_lines * LINE_H
+            + 3 * PARA_GAP
+            + CLOSING_GAP
+            + SIGNATURE_GAP
+            + LINE_BOX
+        )
+        if end_y > BOTTOM:
+            raise ValueError(
+                f"letter needs {end_y - BOTTOM:.0f} pt more room than the DIN 5008 bottom margin allows; "
+                "shorten P1, P2 or P3"
+            )
+        for text in body_texts:
             self.paragraph(text)
             self.y += PARA_GAP
-
         body = " ".join(body_texts)
         low = body.lower()
-        for phrase in BANNED_PHRASES:
+        for phrase in BANNED_PHRASES[self.lang]:
             if phrase in low:
                 raise ValueError(f"banned phrase in letter: {phrase!r}")
         words = len(body.split())
-        if not MIN_WORDS <= words <= MAX_WORDS:
-            raise ValueError(f"body has {words} words; expected {MIN_WORDS}-{MAX_WORDS}")
+        min_words, max_words = WORD_LIMITS[self.lang]
+        if not min_words <= words <= max_words:
+            raise ValueError(
+                f"body has {words} words; expected {min_words}-{max_words} for language {self.lang!r}"
+            )
 
         # Closing and signature
         self.y += CLOSING_GAP
-        self.text((LEFT, self.y), self.f.get("closing", "Kind regards"), self.reg, BODY_SIZE, GRAY)
+        self.text((LEFT, self.y), self.f.get("closing") or CLOSING[self.lang], self.reg, BODY_SIZE, GRAY)
 
         sig_path = None
         if self.f.get("signature"):

@@ -65,7 +65,8 @@ Draft a cover letter for **every matched vacancy** — Easy Apply, external and 
 
 - Generation is unconditional; only the upload follows `applications.coverLetterMode`.
 - "Required" is literal: a form's required marker **or** an explicit page/JD instruction ("make sure to upload your cover letter", "Anschreiben beifügen") both count. Copy the instruction wording into `fields.json` so `job-apply` cannot treat it as optional.
-- The letter is always written in **English**, whatever `common.preferredReportLanguage` says.
+- The letter is written in the **JD's language**: `German` → `"language": "de"` / `"jd_language": "German"`, `English` → `en` / `English`; `Other`/`Unknown` falls back to English with the reason recorded. A German letter is written in German directly — never translate an English draft — and the CV stays unchanged. `render.py` and `check_letter.py` fail on any mismatch, so set both fields from the report row's `JD language`. `common.preferredReportLanguage` never decides the letter language.
+- **Save the posting and map it.** Write the full JD text to `<run>/<Company>-<JobTitle>/jd.txt` and fill `requirement_map` in `cover-letter.json`: one entry per `jd_requirements` item with `evidence_id`, `proof_index` and the verbatim `jd_quote` from the JD. `check_letter.py` fails without them — relevance is checked against the real posting, not from memory.
 - A `Message to the Hiring Team` textarea counts as a cover-letter field: save a shortened 3–5 sentence version as `<run>/<Company>-<JobTitle>/message.md` and put the text in the report; no PDF.
 - For a real upload use the `cover-letter` skill and template exactly — fill only placeholders, never invent, leave unfillable placeholders unchanged and tell the user.
 - Save the JSON plus `<First>_<Last>_Cover_Letter.pdf` and record the path. Never upload or submit it.
@@ -74,7 +75,7 @@ Draft a cover letter for **every matched vacancy** — Easy Apply, external and 
 ## 6. Output
 
 - `matched` and `review` rows go to the report tables; `not_matched` goes to the excluded table. Every row that was inspected is recorded in this run's report and audit only.
-- Record `jdLanguage` (`English` / `German` / `Other` / `Unknown`) for every inspected vacancy. It is report information only and never changes the match verdict or the application order.
+- Record `jdLanguage` (`English` / `German` / `Other` / `Unknown`) for every inspected vacancy. It never changes the match verdict or the application order, but it does decide the cover letter language.
 - Record `posterType` for every inspected vacancy; record `business` only from an explicit JD statement. For `third_party`, the client goes in Notes.
 - Record the `saved` state (`saved` / `already saved` / `not saved: <reason>`) for every matched row in the report's `Saved` column; review and excluded rows are never saved.
 - Read the top-applicant marker only when the platform reference defines it and the config enables it (LinkedIn: `platforms.LinkedIn.premium`). It orders rows and is never a check.

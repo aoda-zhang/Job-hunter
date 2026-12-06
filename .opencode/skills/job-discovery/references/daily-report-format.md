@@ -49,7 +49,7 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 
 Write human-readable text in `common.preferredReportLanguage`; fall back to English when absent or unsupported.
 
-**This applies to the report only.** Nothing in this file changes what an employer receives: every application field, free-text answer, cover letter and uploaded document is written in **English only**, whatever the report language is.
+**This applies to the report only.** It never changes what an employer receives: application fields, free-text answers and uploaded documents are written in **English**, and the cover letter follows the **JD's language** (German JD → German letter, English JD → English letter, `Other`/`Unknown` → English).
 
 Translate: title, headings, table headers, labels, status values, relative times, and every Notes annotation marker — `Not auto-submitted:` becomes e.g. `未自动提交：` (Chinese) and `Third party:` becomes e.g. `代招：` (Chinese). The English forms in this file are semantic markers, never literals in a non-English report.
 

@@ -1,0 +1,112 @@
+# Cover letter structure (fixed skeleton)
+
+One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
+language: English or German, 250–320 words each. The layout, not the word
+count, is the hard limit: closing and signature must stay inside the 2.0 cm
+bottom margin. The header, the
+final paragraph and the closing are fixed per language; the company-specific
+content and the three proof points change.
+
+## Fixed vs dynamic
+
+| Part | Fixed / dynamic | Rule |
+|---|---|---|
+| Header, date, margins, signature | fixed | from `cover-letter-personal.json` and config |
+| Company, short name, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
+| Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
+| P1 — who + why company/role | dynamic | first name, role, source, why, confident contribution |
+| P2 — proof | dynamic | 3 proof points: 2 Manulife + 1 PawHaven, with results |
+| P3 — technical value | dynamic | what your engineering approach brings to the company |
+| P4 — practical details | fixed | German A2, English, work permit, relocation, notice, interview, thanks |
+
+## Paragraph formulas
+
+Both languages share one structure. The fixed skeleton lives in `render.py`;
+`{…}` are the JSON fields. All dynamic fields are written in the letter language.
+
+### English (`language: "en"`)
+
+**P1 (3–4 lines, 50–70 words)**
+
+> My name is {first_name}. I am a {job_title} with over {years_experience} years of experience building scalable enterprise software projects with {core_tech}. I am applying for the {role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can contribute. I have done this work for many years, most recently at {current_company}, and I am confident that I can offer the same {value_offer} to your teams.
+
+**P2 (5–6 lines, 70–90 words)**
+
+> During the past five years, {proof 1} {proof 2} {proof 3}
+
+**P3 (5–6 lines, 60–80 words)**
+
+> {contribution}
+
+**P4 (3–4 lines, 50–65 words)** — fixed
+
+> My German is at A2 and improving, and my working language is English. I can provide my own visa/work permit for Germany and do not require visa sponsorship. I am ready to relocate to {relocation_city}, and my notice period is 30 days. I would be glad to discuss how I can contribute to your client projects in an interview. You can reach me via WhatsApp or email using the contact details provided above. Thank you for your time and consideration.
+
+Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
+`Kind regards` · date `6 December 2026`.
+
+### German (`language: "de"`)
+
+**P1 (3–4 lines, 55–75 words)**
+
+> Ich bin {first_name}, {job_title} mit über {years_experience} Jahren Erfahrung in der Entwicklung skalierbarer Enterprise-Software mit {core_tech}. Ich bewerbe mich um die Stelle als {role} bei {company_short}; ich habe sie auf {source} gefunden. {company_model}, entspricht genau meiner Arbeitsweise. Diese Arbeit mache ich seit vielen Jahren, zuletzt bei {current_company}, und ich bin überzeugt, dass ich {value_offer} auch in Ihren Teams übernehmen kann.
+
+**P2 (5–6 lines, 75–95 words)**
+
+> In den vergangenen fünf Jahren {proof 1} {proof 2} {proof 3}
+
+**P3 (5–6 lines, 65–85 words)**
+
+> {contribution}
+
+**P4 (3–4 lines, 50–65 words)** — fixed
+
+> Mein Deutsch ist auf A2-Niveau, und ich verbessere es kontinuierlich; meine Arbeitssprache ist Englisch. Ich kann meinen eigenen Aufenthaltstitel mit Arbeitserlaubnis für Deutschland vorlegen und bin nicht auf ein Visa-Sponsoring angewiesen. Ich bin bereit, nach {relocation_city} umzuziehen; meine Kündigungsfrist beträgt 30 Tage. Gerne bespreche ich in einem Gespräch, wie ich zu Ihren Kundenprojekten beitragen kann. Sie erreichen mich per WhatsApp oder E-Mail über die oben genannten Kontaktdaten. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung.
+
+Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
+`Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date `6. Dezember 2026`.
+
+The German `{company_model}` is a noun phrase that the template closes with a
+comma before `entspricht genau meiner Arbeitsweise`: `Ihr Ansatz, ein
+Kundenproblem von der ersten Idee bis zum stabilen Betrieb zu begleiten`.
+`{value_offer}` is the object of `übernehmen` (`dieselbe End-to-End-Verantwortung`).
+
+### Both languages
+
+- `company_model` is the JD phrase describing how the company works (English:
+  “Your model of taking a client problem from the first requirement to
+  production”; German: the same phrase in German).
+- `value_offer` is what you bring (e.g. “end-to-end ownership” / “End-to-End-Verantwortung”).
+- No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
+  want next”.
+- P2: 2 Manulife + 1 PawHaven, each with a result; no skills list, no stack dump.
+- PawHaven is labelled `Outside work` / `personal` / `open-source` (German:
+  `Neben meiner Arbeit` / `persönlich` / `Open-Source`).
+- The proof points answer the 3 `jd_requirements`.
+- P3 is one technical-value paragraph: your end-to-end engineering approach and
+  how it helps the company's client projects. No company encyclopedia (experts,
+  cities, founding year); no repeated numbers from P2.
+
+## Transitions
+
+- P1 → P2: the fixed lead `During the past five years,` / `In den vergangenen
+  fünf Jahren` continues from P1's “I have done that work at Manulife”.
+- P2 → P3: start P3 with the technical-value sentence (`I would bring to …` /
+  `Ich bringe … mit`), which moves from proof to what you would contribute.
+- P3 → P4: the fixed practical paragraph starts with the language/visa details.
+
+The four paragraphs must read as one argument: motivation → proof → value →
+logistics. A paragraph that works after swapping the company name is too generic.
+
+## Page geometry (DIN 5008 Form B)
+
+| Margin | Value | Enforced by |
+|---|---|---|
+| left | 2.5 cm | `LEFT` |
+| right | 2.0 cm | `RIGHT` |
+| top | 4.5 cm letterhead zone (sender block sits in it) | `SENDER_Y` / address field |
+| bottom | 2.0 cm minimum | pre-flight check in `render.py` |
+
+The renderer measures the four paragraphs before drawing and raises an error when
+the closing and signature would cross the bottom margin; it never lets the
+signature slide into the margin. `render.py` also refuses more than one page.

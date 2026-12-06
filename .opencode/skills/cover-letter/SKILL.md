@@ -1,133 +1,150 @@
 ---
 name: cover-letter
-description: Fill the fixed cover-letter template from a small JSON file. Personal facts stay fixed; only the company/JD fields change.
+description: Fill the fixed four-paragraph cover-letter template from a small JSON file, in the JD's language (English or German), using a JD analysis and evidence bank. Personal facts stay fixed; only company/JD fields change.
 ---
 
 # Cover Letter
 
-Use this skill whenever the user asks for a cover letter or a cover letter PDF.
+Use this skill whenever the user asks for a cover letter or a cover-letter PDF.
 
-**The letter is always written in English**, regardless of `common.preferredReportLanguage`, the JD language or the report language. The template and every generated PDF are English.
+**Language follows the JD.** A German JD gets a German letter, an English JD an
+English letter. The CV is never translated. `common.preferredReportLanguage` is
+the report language only and never decides the letter language. A JD recorded as
+`Other` or `Unknown` falls back to English and the reason is recorded.
 
-Every matched job gets one letter — Easy Apply and No Easy Apply alike; the letter is written even when the form has no cover-letter field or the JD says one is not required. The letter is a fixed template. Personal facts (name, age, job title, years, React, Manulife, achievements, start date) are baked into `render.py` and must not be rewritten per application. Only the company/JD fields change.
+One page, four paragraphs, 250–320 words in both languages. The page geometry is the hard limit: the renderer refuses a letter whose closing and signature would cross the DIN 5008 bottom margin.
 
-## 1. Read the inputs
+This file is the index. Read only the reference the current step needs.
 
-1. Read `job-hunter.config.json` for `applicant.firstName`, `lastName`, `email`, `phone`, `currentCity`, `linkedinUrl`.
-2. Read the job description and record only facts visible on the page: company, role, product/market, what the team owns, location, technical stack.
-3. Use the real experience already fixed in `render.py`; do not invent new employers, metrics, dates, degrees or languages.
+## Workflow
 
-## 2. Fill the JSON
+1. **Read the JD** → `references/jd-analysis.md`
+   Capture the complete JD (responsibilities, must-have/nice-to-have technical,
+   non-technical, domain, conditions, gaps), then rank it. Do not draft before
+   this; only the one-page letter is limited to 3 selected requirements.
+   Record the JD's dominant language as `English` / `German` / `Other` /
+   `Unknown` and copy it from the report row. Save the posting text to
+   `<letter dir>/jd.txt` — the alignment gate compares the letter against it.
+2. **Choose the requirement angle** → `references/requirement-angles.md`
+   Pick one primary angle and a fixed evidence combination. This is the file the
+   user reviews before a new letter is written.
+3. **Pick the evidence** → `references/evidence-bank.md`
+   2 Manulife + 1 PawHaven. Never Newegg/Hucai.
+4. **Fill the JSON** → `references/fields.md`
+   `language`, `jd_language`, `company`, `company_short`, `role`,
+   `company_city`, `core_tech`, `source`, `company_model`, `value_offer`,
+   `contribution`, `evidence_ids`, `proof_points`, `jd_requirements`,
+   `requirement_map`, `salutation`. Every free-text value is written in `language`: for `de` the
+   proof points, `company_model`, `value_offer` and `contribution` are German,
+   not English translated by the renderer.
+5. **Render** → `references/structure.md` for paragraph formulas and transitions
+   ```bash
+   python3 .opencode/skills/cover-letter/scripts/render.py <cover-letter.json>
+   ```
+6. **Review** → `references/review.md`
+   Run `scripts/check_letter.py`, then read the PDF against the JD. Fix the JSON,
+   not the PDF.
 
-Create `<run>/<Company>-<JobTitle>/cover-letter.json` — the vacancy folder of the current run (`reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/<Company>-<JobTitle>/`). **There is no separate cover-letter folder anywhere, with no exceptions.** An ad-hoc request uses the same rule: use the run in progress, else the latest run of that day, else create that day's run folder (`reports/daily/<YYYY-MM-DD>/<YYYY-MM-DD>-<HHMM>/`), and write the letter into the vacancy folder inside it.
+## Fixed and dynamic
 
-```json
-{
-  "company": "KoRo",
-  "role": "Fullstack Software Engineer (f/m/d)",
-  "company_street": "",
-  "company_city": "Berlin, Germany",
-  "backend_scope": "end-to-end e-commerce storefront features",
-  "product": "e-commerce storefront",
-  "company_fact": "KoRo sells directly to customers without a middleman.",
-  "jd_match": "The role's Node.js and REST API work matches the services I build and maintain.",
-  "tech_points": "Node.js and REST APIs",
-  "manulife_focus": "fullstack",
-  "salutation": "Dear Hiring Manager,"
-}
-```
+| Part | Fixed / dynamic |
+|---|---|
+| Header, date, signature, closing | fixed per language |
+| Company, short name, role, city | dynamic |
+| P1 — who + why company/role | dynamic (`company_model` + `value_offer`) |
+| P2 — proof | dynamic (`proof_points`, 2M+1P) |
+| P3 — technical value | dynamic (`contribution`) |
+| P4 — German, visa, relocation, notice, contact | fixed per language |
 
-Layout is DIN 5008 on **A4** (595 × 842 pt), margins left 2.5 cm, right 2.0 cm, sender block starting 4.5 cm from the top (recipient block below it), bottom 2.5 cm. Sender block top right, recipient block left (company + city; add `company_street` only when you know it), place and date right-aligned, bold subject line without `Betreff` or a final period, salutation with a comma, left-aligned body, `Kind regards` without a comma, and the signature. Only these fields change per application. Fill 2–3 technical points and exactly 2 non-technical points from the JD; do not invent a technology the JD does not mention or the CV does not support.
+The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_LEAD`,
+`P4`, `SUBJECT`, `CLOSING`). A German letter must contain no English fixed
+sentence and an English letter no German one; the checker enforces this.
 
-**`tech_points` is named technologies only.** The sentence `{tech_points} have been my core stack for years.` only accepts concrete languages, frameworks, libraries, runtimes, databases or cloud services that appear in the CV — e.g. `TypeScript, React and Node.js` or `Java, Spring Boot and SAPUI5`. Never put a category, work area or discipline there: `component libraries`, `frameworks`, `libraries`, `design systems`, `frontend`, `backend`, `full-stack`, `tooling`, `tools` are not technologies. `render.py` rejects such a value instead of rendering.
+## Hard rules
 
-- `company` → recipient block and subject context
-- `role` → `Application as <role>`
-- `company_city` → recipient block (`company_street` only when known)
-- `backend_scope` → `I would own your <backend_scope>`
-- `product` → `and contribute to your <product>`
-- `tech_points` → `are the tools I use daily`
-- `company_fact` + `jd_match` → the third paragraph, both from the JD
-- `manulife_focus` → `fullstack` (frontend/full-stack roles: end-to-end delivery + design tokens + PDF), `backend` (backend roles: end-to-end + REST APIs + PDF only), or `ai` (AI roles: AI harness + design tokens + PDF); never mix them
+- **JD alignment is a checked step, not a claim.** `requirement_map` links each
+  of the 3 `jd_requirements` to one proof point and its evidence id. The gate
+  (`scripts/alignment.py`) verifies: the requirement is grounded in `jd.txt`
+  (≥70% of its content words) and its `jd_quote` is verbatim; the mapped
+  evidence clause actually shows the requirement; the mapping is one-to-one and
+  2 Manulife + 1 PawHaven; `core_tech` appears in the JD; `company_model` is
+  grounded in the JD; `contribution` reuses requirement vocabulary. A missing
+  `jd.txt` fails the letter.
+- **The letter is machine-checked, not hand-checked.** `check_letter.py` runs
+  LanguageTool (de-DE for German, en-US for English) and the matching
+  language-pair rule set in `scripts/grammar.py` on the rendered body. Any grammar, punctuation, casing, collocation or
+  English-leak finding fails the letter. A missing Java runtime or
+  `language_tool_python` also fails — never report a clean letter without the
+  gate. If the gate cannot run, install it (`brew install openjdk`,
+  `pip install language_tool_python`) instead of skipping the check.
+- **Language = JD language.** `language` is `en` or `de` and must equal
+  `jd_language` (`English` → `en`, `German` → `de`). Render and check both fail on
+  a mismatch. Never send an English letter to a German JD or the reverse.
+- **Evidence: 2 Manulife + 1 PawHaven**, or **1 Manulife + 2 PawHaven** when only one
+  Manulife fact fits the JD. Never 3 Manulife or 3 PawHaven, no Newegg/Hucai.
+- **P2 structure.** German: proof 1 continues the lead as `verb + ich`
+  (`entwickelte ich …`); proofs 2–3 are full sentences starting with a capital.
+  English: proof 1 starts with `I`, proofs 2–3 start with a capital. The checker
+  fails a missing subject or a lowercase later proof.
+- **Fullstack means React + TypeScript + Node.js.** When the JD or the role title
+  says fullstack / full-stack, `core_tech` must name all three, even if the posting
+  lists only some of them; the alignment gate exempts those three from JD grounding
+  in that case.
+- **JD source.** Save the posting to `jd.txt`. If the page cannot be fetched,
+  reuse another city's JD only when the company and role are confirmed identical;
+  otherwise set `jd_unverified` and do not generate.
+- **City only.** `company_city` may not contain `region`, `area` or
+  `metropolitan`; resolve it to a city (`Cologne, Germany`).
+- **PDF freshness.** Re-render before checking; `check_letter.py` fails when the
+  PDF is older than the JSON.
+- **Do not overwrite an approved letter.** A JSON with `approved: true` is only
+  regenerated on explicit user request. Batch runs skip it.
+- **One location per company + role.** The same vacancy posted in several cities
+  is one application: keep the most popular city (Munich, else Berlin, else
+  Hamburg/Frankfurt/Cologne/Stuttgart, else the first) and mark the others
+  `duplicate_of`; never apply to a `duplicate_of` letter.
+- **No invented facts.** No PostgreSQL, Java, Python, ML research, formal
+  mentoring or consulting claims the CV does not support.
+- **P1 opens with the first name only**: `My name is Qi.` / `Ich bin Qi, …`, and
+  contains `I am confident…` / `Ich bin überzeugt…`.
+- **Never guess gender.** English: `Dear Simon Meyer,` (full JD name, no title).
+  German: `Guten Tag Simon Meyer,` (full JD name, never `Herr`/`Frau`/`Dr.`),
+  or `Sehr geehrte Damen und Herren,` when the JD names nobody.
+- **German letter shell**: subject `Bewerbung als {role}`, closing
+  `Mit freundlichen Grüßen`, date `6. Dezember 2026`, no English leftovers.
+- **No repetition.** P2 is proof with results; P3 is technical value for the company.
+  The same stack list must not appear in P1, P2 and P3.
+- **Transitions are required**: P1→P2 the fixed `During the past five years,` /
+  `In den vergangenen fünf Jahren`, P2→P3 the technical-value sentence,
+  P3→P4 the fixed practical paragraph.
+- **No encyclopedia sentences** (`X is a European consulting company`).
+- Personal facts live in the Git-ignored `cover-letter-personal.json`; never
+  rewrite them per application. Company content comes from `company_model` and
+  `value_offer` in the job JSON, not from a per-company override.
+- One vacancy = one PDF: `Qi_Zhang_Cover_Letter.pdf` next to the JSON, unless the
+  JD dictates a filename.
 
-Everything else is fixed and comes from `cover-letter-personal.json`: name, job title, years of experience, current company, the two Manulife achievements, the AI delivery sentence, German level, work permit and notice period, closing and signature. Never repeat the achievement text in the JSON; edit it once in `cover-letter-personal.json`.
+## References
 
-## 2.1 Content checklist (check all seven before rendering)
+| File | Purpose |
+|---|---|
+| `references/structure.md` | four-paragraph formulas in both languages, word budgets, transitions |
+| `references/jd-analysis.md` | how to extract and rank JD requirements, language capture |
+| `references/requirement-angles.md` | angle → evidence combination → bullet direction (review surface) |
+| `references/evidence-bank.md` | M1–M5, P1–P3 with outcomes and cautions |
+| `references/fields.md` | JSON fields, example, fixed/dynamic |
+| `references/review.md` | mechanical + qualitative JD alignment review |
 
-Every letter must fill these, in this order. A missing item blocks the render.
+## Scripts
 
-| # | Item | JSON field | Source |
-|---|---|---|---|
-| 1 | Exact role, used in the subject line | `role` | JD title |
-| 2 | Company and city, used in the recipient block | `company`, `company_city` | JD |
-| 3 | What you would own | `backend_scope` | JD responsibilities |
-| 4 | Product / business | `product` | JD |
-| 5 | One verifiable company fact | `company_fact` | JD only, no guessing |
-| 6 | One or two JD requirements matched by your evidence | `tech_points`, `jd_match` | JD + CV |
-| 7 | Optional: salary only when asked; German level recommended for Germany-based roles | `salary_expectation`, `german_level` | config |
-
-Rules:
-
-- Items 1–6 are mandatory. Salary is written **only** when the ad asks; the German level may be stated for Germany-based roles even when German is not required.
-- `company_fact` and `jd_match` must come from the JD; never invent a company detail or a quote. Do not write `You write that …` unless the sentence is verbatim.
-- Choose **one** Manulife angle via `manulife_focus`:
-  - `fullstack` — frontend or full-stack roles: end-to-end delivery + design-token modernization + PDF refactor.
-  - `backend` — backend roles: end-to-end delivery + REST APIs + PDF refactor only; do not include the design-token story.
-  - `ai` — AI/SDET/AI-platform roles: AI engineering harness + design-token modernization + PDF refactor.
-  Never write more than one angle.
-- Banned phrases, checked before every render: `Hiermit bewerbe ich mich`, `Mein Name ist`, `I am … years old`, `with great interest`, `I was immediately drawn`, `next step in my career`, `take care of your`, `sustainable success of your`, `I believe we're a match`, `teamfähig`, `belastbar`, `flexibel`, leadership claims (`I led`), and any unverified claim (remote onboarding, WhatsApp, a technology with no CV evidence).
-- No previous employer; only the current role (`current_company`).
-- Do not claim leadership: write `worked on` / `contributed to`, never `I led`.
-- AI agents and skills were built by your team, not the whole company: scope them to `in my team at Manulife`.
-
-## 2.2 Length (enforced by the renderer)
-
-- One page, **body 200–320 words** (JACVault's range is 250–400; Simple Germany requires one page and four paragraphs). Below 200 words add verified facts, never adjectives; above 320 cut repetition.
-- Four paragraphs: role/company → evidence → JD match + company fact → availability and interview.
-- Verify the rendered PDF: one page, no overflow, no orphan signature.
-
-`render.py` enforces §2.1 and §2.2: it aborts when a required field is empty, a banned phrase appears, the body is outside 200–320 words, the signature path is missing, or the PDF is not exactly one page. A failed render writes no file.
-
-## 3. Personal facts
-
-Personal facts live in the `PERSONAL` dict at the top of `scripts/render.py`. If the user asks to correct one, edit it there once; then every future letter uses the corrected value.
-
-A scanned signature is optional: set `signature` in `cover-letter-personal.json` to a PNG with transparency; it is placed above the printed name. Keep it under the git-ignored `.opencode/skills/cover-letter/assets/`. If a personal fact is missing or uncertain, stop and ask the user. Never guess. The letter must not open with the name or age; the header already carries them.
-
-## 4. Header, date and signature
-
-The uploaded template does not highlight these lines, but they are still placeholders:
-
-- `Company / Street / City`
-- `Place, dd.mm.2021`
-- `Firstname Lastname`
-
-By default the renderer fills them (`fill_header` is `true`). Set `"fill_header": false` only when the user wants the literal placeholder lines kept.
-
-## 5. Render
-
-```bash
-python3 .opencode/skills/cover-letter/scripts/render.py <run>/<Company>-<JobTitle>/cover-letter.json
-```
-
-The script prints the absolute PDF path. Verify the file exists.
-
-Output naming: `Qi_Zhang_Cover_Letter.pdf` — one generic name for every letter, next to the JSON. A JD that dictates a file name overrides it through `"filename"` in the JSON. **One vacancy = one PDF**: never copy or render the same letter to a second filename.
-
-To rebuild the yellow base template (personal facts filled, company/JD placeholders highlighted):
-
-```bash
-python3 .opencode/skills/cover-letter/scripts/render.py <run>/base/base.json
-```
-
-## 6. Report back
-
-State the PDF path and the company/JD fields you filled. The fixed body wording and personal facts must remain unchanged.
-
-## 7. Short hiring-team message
-
-When the form has a `Message to the Hiring Team` / `Message to the team` box, write a shortened 3–5 sentence text from the same JSON fields (`company`, `role`, `tech_points`, `backend_scope`, `team_location`) plus the fixed availability. Save it as `<run>/<Company>-<JobTitle>/message.md`; do not render a PDF for it. Put the text in the daily report.
-
-## Why this stays cheap
-
-The renderer owns layout, fonts, margins, justification and page breaks. The agent only produces the small company/JD JSON.
+- `scripts/render.py` — DIN 5008 layout, per-language templates, proof points,
+  one-page and word-limit enforcement.
+- `scripts/check_letter.py` — language/JD-language match, required fields, evidence
+  ids, word count, grammar gate, banned phrases, language purity, previous
+  employers, repeated phrases, rendered evidence.
+- `scripts/grammar.py` — LanguageTool (de-DE / en-US) plus high-precision rules
+  for the letter's own language: German collocations, separable verbs, anglicisms
+  and English leaks; English agreement slips, clichés and jargon.
+- `scripts/alignment.py` — JD ↔ letter relevance: grounded requirements, verbatim
+  JD quotes, requirement ↔ evidence mapping, core stack and `company_model`
+  grounding.

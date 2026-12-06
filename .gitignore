@@ -46,3 +46,7 @@ tmp/
 .DS_Store
 *.pdf
 .venv-coverletter/
+
+# Python
+__pycache__/
+*.pyc

@@ -43,7 +43,7 @@ The agent checks the dimensions in a fixed order and stops at the first confirme
 | OpenCode | installed, opened on this repository |
 | Browser tool | a browser integration enabled in OpenCode; this repository does not install or configure one |
 | Job platforms | every platform you list in `sources`, already logged in in that browser |
-| Anything else | nothing — no Node.js, npm, database or CI |
+| Anything else | nothing for the search itself — no Node.js, npm, database or CI. Cover-letter PDFs need the small toolchain below |
 
 ## 4. Quick start
 
@@ -73,6 +73,21 @@ You only ever talk to the Job Hunter agent. It loads `job-discovery` by itself; 
 > **One query per configured title, on every platform.** Both LinkedIn and Indeed run `common.searchTitles` in order; there is no natural-language prompt. `jobTitles` and `technicalKeywords` are used to *match* results, never to *search*.
 >
 > **Filters come from the config.** The agent sets each platform's "Date posted" filter from the configured lookback and the employment-type filter, then verifies both are active before reading results.
+
+### Cover-letter toolchain
+
+Letters are rendered locally and pass a grammar gate before they count as done.
+One-time setup on the Mac:
+
+```bash
+python3 -m venv .venv-coverletter
+.venv-coverletter/bin/pip install pymupdf language_tool_python
+brew install openjdk          # LanguageTool runs on the JVM
+```
+
+`check_letter.py` fails with an install hint when Java or `language_tool_python`
+is missing, so a letter is never reported clean without the grammar check. The
+first run downloads LanguageTool (~260 MB) once.
 
 ## 5. Configure your search
 
