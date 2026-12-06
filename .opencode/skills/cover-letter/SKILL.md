@@ -81,7 +81,7 @@ sentence and an English letter no German one; the checker enforces this.
 - **Language = JD language.** `language` is `en` or `de` and must equal
   `jd_language` (`English` → `en`, `German` → `de`). Render and check both fail on
   a mismatch. Never send an English letter to a German JD or the reverse.
-- **Evidence: exactly 2 Manulife ids.** P2 ends with the fixed PawHaven sentence (with the GitHub link); the dynamic PawHaven proof is retired. Never 3 Manulife, no Newegg/Hucai.
+- **Evidence: exactly 2 Manulife ids.** The technical proof is always **M1** (`designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets`). The AI proof is **M5**. **M2 (frontend account migration) is retired** and must not be used. P2 ends with the fixed PawHaven sentence (with the clickable PawHaven link); the dynamic PawHaven proof is retired. Never 3 Manulife, no Newegg/Hucai.
 - **P2 structure.** German: proof 1 continues the lead as `verb + ich`
   (`entwickelte ich …`); proof 2 is a full sentence starting with a capital.
   English: proof 1 starts with `I`, proof 2 starts with a capital. The fixed

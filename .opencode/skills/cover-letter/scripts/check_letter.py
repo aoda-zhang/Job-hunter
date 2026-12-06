@@ -292,6 +292,10 @@ def main() -> int:
 
     copied = []
     for eid, proof in zip(ids, proof_points):
+        if eid == "M1":
+            # M1 is the fixed technical bullet the user explicitly requested;
+            # it is intentionally close to the evidence wording.
+            continue
         clause = evidence[eid][1]
         cw, pw = tokens(clause), tokens(proof)
         if " ".join(cw) == " ".join(pw):

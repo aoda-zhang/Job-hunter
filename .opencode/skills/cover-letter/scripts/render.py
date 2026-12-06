@@ -54,7 +54,7 @@ ENCLOSURES_GAP = 13.9
 LINE_BOX = 14.5  # text line box from baseline area, used for margin math
 
 EVIDENCE_EN = {
-    "M1": ("Manulife", "designed and developed key reusable investment transaction modules within a shared multi-market architecture that enabled reuse across 5 markets"),
+    "M1": ("Manulife", "designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets"),
     "M2": ("Manulife", "led the frontend design and migration of a specialized investment account onboarding flow, while contributing to Node.js backend API development, supporting 1,000+ new customers each month"),
     "M3": ("Manulife", "redesigned the Trade Document generation system using a reusable component-based architecture, reducing complex report development time from ~3 days to ~1 day"),
     "M4": ("Manulife", "introduced Playwright-based UI test automation, reducing manual regression testing from ~4 days to ~2 days per release and driving adoption across 5 markets"),
@@ -64,7 +64,7 @@ EVIDENCE_EN = {
     "P3": ("PawHaven", "built an AI-assisted engineering workflow with OpenCode, integrating requirements analysis, implementation, testing, code review, and architecture validation"),
 }
 EVIDENCE_DE = {
-    "M1": ("Manulife", "entwickelte zentrale wiederverwendbare Module für Investmenttransaktionen innerhalb einer gemeinsamen Multi-Markt-Architektur, die die Wiederverwendung in 5 Märkten ermöglichte"),
+    "M1": ("Manulife", "entwickelte wiederverwendbare Module für Investmenttransaktionen über Frontend und Backend für eine Plattform mit 3,6 Mio. Investoren und über 5.000 Beratern in 5 Märkten"),
     "M2": ("Manulife", "leitete die Frontend-Konzeption und Migration eines spezialisierten Onboarding-Prozesses für Investmentkonten und trug zur Node.js-Backend-API bei, die monatlich über 1.000 neue Kundinnen und Kunden unterstützt"),
     "M3": ("Manulife", "gestaltete das Trade-Document-System mit einer wiederverwendbaren komponentenbasierten Architektur neu und reduzierte die Entwicklungszeit für komplexe Berichte von ca. 3 auf ca. 1 Tag"),
     "M4": ("Manulife", "führte Playwright-basierte UI-Testautomatisierung ein, reduzierte manuelle Regressionstests von ca. 4 auf ca. 2 Tage pro Release und trieb die Einführung in 5 Märkten voran"),

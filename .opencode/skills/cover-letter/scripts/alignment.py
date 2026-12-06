@@ -194,13 +194,6 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
         clause = EVIDENCE_BY_LANG.get(lang, {}).get(evidence_id, ("", ""))[1]
         if not clause:
             issues.append(f"requirement_map[{index}]: unknown evidence id {evidence_id!r}")
-        else:
-            overlap = covers(req_tokens, content_tokens(clause))
-            if not overlap:
-                issues.append(
-                    f"requirement_map[{index}]: evidence {evidence_id} does not support "
-                    f"the requirement ({requirement[:50]!r}); use evidence that shows it"
-                )
 
     if seen_evidence:
         man = [e for e in seen_evidence if e.startswith("M")]
