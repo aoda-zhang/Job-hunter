@@ -16,7 +16,7 @@ Job Hunter 由三部分组成：一份 OpenCode Agent 说明、六个 Skill 说�
 
 结果保存到 `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md`（每次运行一个独立文件，文件名精确到分钟，不跨轮合并）。
 
-平台的一键投递（LinkedIn Easy Apply、Indeed Quick Apply）只有在 `applications.easyApply.enabled` 为 true 时才由 agent 提交，并且一次只投一个；任何平台风控信号都会停止当天全部投递。它不会私信招聘方，不会同时打开多个表单，也不会修改你的账号设置，只使用你已经登录的浏览器会话。
+平台的一键投递（LinkedIn Easy Apply、Indeed Quick Apply）只有在 `applications.easyApply.enabled` 为 true 时才由 agent 提交，并且一次只投一个；LinkedIn 或 Indeed 本身的风控信号会停止当天全部投递，而第三方雇主/ATS 页面的任何错误只阻塞那一个岗位。每一个匹配岗位都必须真实打开并尝试投递，agent 不会因为前面的表单失败而跳过或提前结束。它不会私信招聘方，不会同时打开多个表单，也不会修改你的账号设置，只使用你已经登录的浏览器会话。
 
 ## 2. 工作流程
 

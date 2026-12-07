@@ -99,6 +99,57 @@ copy_desktop_report() {
   return 0
 }
 
+# Hard postcondition: a phase may not finish while a matched vacancy in its
+# report has no recorded apply outcome. This is a code gate, not prose: the
+# model cannot decide that the rest "would mostly block".
+APPLICATIONS_ENABLED="$(python3 - "$REPO/job-hunter.config.json" <<'PY'
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as fh:
+    cfg = json.load(fh)
+apps = cfg.get("applications") or {}
+print("true" if apps.get("enabled") is True else "false")
+PY
+)"
+
+run_folder() {
+  local day="$REPO/reports/daily/$RUN_DAY"
+  find "$day" -maxdepth 1 -type d -name "$RUN_STAMP*" 2>/dev/null | sort | tail -n 1
+}
+
+check_phase_coverage() {
+  local phase="$1"
+  [[ ",$PHASES," == *",$phase,"* ]] || return 0
+  [[ "$APPLICATIONS_ENABLED" == "true" ]] || return 0
+  local folder
+  folder="$(run_folder)"
+  [ -n "$folder" ] || return 0
+  if "$REPO/.opencode/scripts/check-apply-coverage.sh" "$folder" >> "$LOG" 2>&1; then
+    return 0
+  fi
+  print -r -- "=== $(date) phase $phase coverage gate FAILED: matched vacancies without an apply outcome ===" >> "$LOG"
+  return 1
+}
+
+continue_apply_phase() {
+  local phase="$1"
+  local title="$2"
+  [[ ",$PHASES," == *",$phase,"* ]] || return 0
+  [[ "$APPLICATIONS_ENABLED" == "true" ]] || return 0
+  local folder
+  folder="$(run_folder)"
+  [ -n "$folder" ] || return 0
+  print -r -- "=== $(date) phase $phase coverage gate failed; starting one continuation apply phase for $folder ===" >> "$LOG"
+  opencode run \
+    --agent job-hunter \
+    --model "$MODEL" \
+    --auto \
+    --archived \
+    --title "$title continuation $(date +%F)" \
+    "Coverage gate failed for $folder. Load job-apply and continue the apply pass only. Every matched vacancy in $folder/report.md that has no recorded outcome in reports/applications/$RUN_DAY.md must be opened on its own URL and attempted, one at a time, in report order. Use the existing report and fields.json; do not redo discovery and do not touch jobs already Submitted or Blocked. A third-party/ATS error blocks only its own vacancy and is never a reason to stop or skip another; keep going to the last matched vacancy. Record each outcome in reports/applications/$RUN_DAY.md and the job's fields.json. When the pass ends, run $REPO/.opencode/scripts/check-apply-coverage.sh $folder and report its exact result." \
+    >> "$LOG" 2>&1
+  check_phase_coverage "$phase"
+}
+
 STOP_RULE="Trust-signal rule. On a primary platform page (linkedin.com, indeed.com, smartapply.indeed.com, or the LinkedIn feed), a verify-you-are-human prompt, CAPTCHA, unusual activity, automated access, are-you-a-robot prompt, AI-agent warning, or forced re-login/2FA stops the entire run immediately: no further navigation, search, apply, submit or retry; keep what is written, report the exact dialog text and hand control back. On a third-party/employer/ATS page (any other host), the same signal is a per-job blocker, not a stop-all: close only that third-party tab, record the vacancy as blocked (pending retry) with the exact text in fields.json and the applications log, and keep it out of help.json. Continue with the next posting, then at the end of the same apply pass retry the deferred vacancies in order, up to 2 attempts each, using normal recovery only (reload, let an automatic interstitial finish, reopen the employer's direct apply URL) — never solve a CAPTCHA puzzle, never use stealth, proxies or another session. A retry that clears the check is filled, verified and submitted normally; after 2 failed retries write the final Notes marker naming the bot check and the retry count (Chinese: 未自动提交：Cloudflare 校验（重试 2 次仍失败）). Never retry a primary-platform signal."
 
 SERIAL_RULE="Work strictly sequentially with ONE working browser tab for the whole run. Create or reuse that tab once and pass its id to every browser call. Never call navigate with a URL and no tab (that opens a new background tab), never open a second tab to try a fallback URL or a UI experiment, and close any accidental extra tab immediately. Reuse the same tab for every query, page turn and JD; before writing the report, list the tabs and close every tab this run opened. One query at a time, one posting at a time. Finish a job (open, read, classify, apply or inspect, record) before opening the next. Never batch-open job cards or job URLs, never loop over several job IDs in one tool call, and never run browser actions in parallel."
@@ -109,10 +160,18 @@ INDEED_PROMPT="Run today's job-search pass for Indeed only. Load job-discovery a
 
 run_phase linkedin "$LINKEDIN_PROMPT" "Job Hunter LinkedIn"
 linkedin_code=$?
+if [ $linkedin_code -eq 0 ] && [ ! -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ] && ! check_phase_coverage linkedin; then
+  continue_apply_phase linkedin "Job Hunter LinkedIn"
+  linkedin_code=$?
+fi
 copy_desktop_report linkedin
 
 run_phase indeed "$INDEED_PROMPT" "Job Hunter Indeed"
 indeed_code=$?
+if [ $indeed_code -eq 0 ] && [ ! -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ] && ! check_phase_coverage indeed; then
+  continue_apply_phase indeed "Job Hunter Indeed"
+  indeed_code=$?
+fi
 copy_desktop_report indeed
 
 print -r -- "=== $(date) daily run finished (linkedin=$linkedin_code indeed=$indeed_code) ===" >> "$LOG"

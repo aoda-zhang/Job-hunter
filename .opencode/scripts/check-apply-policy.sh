@@ -84,13 +84,49 @@ for required in \
   "## 4c. Mandatory post-fill verification" \
   "Phone country is always China" \
   'Cover-letter "required" is literal' \
-  "fail: required cover letter missing"; do
+  "fail: required cover letter missing" \
+  "Every eligible JD is attempted; no inference-based skipping." \
+  "Third-party errors are per job, never per run." \
+  "A run may end early only for an explicit reason." \
+  ".opencode/scripts/check-apply-coverage.sh"; do
   if ! grep -qF -- "$required" "$APPLY_DOC"; then
     print -u2 -- "apply-policy: job-apply is missing the required safety gate: $required"
     print -u2 -- "apply-policy: FAIL — restore the post-fill verification / China phone / required-cover-letter gate before applying"
     exit 1
   fi
 done
+
+# The primary agent must keep the per-vacancy rule: every matched JD is
+# attempted, and a third-party ATS error never stops the pass.
+AGENT_DOC="$REPO/.opencode/agents/job-hunter.md"
+for required in \
+  "Every matched JD gets a real attempt; third-party errors are per job." \
+  "The apply pass ends only when every matched vacancy has a recorded outcome"; do
+  if ! grep -qF -- "$required" "$AGENT_DOC"; then
+    print -u2 -- "apply-policy: job-hunter agent is missing the per-vacancy apply gate: $required"
+    print -u2 -- "apply-policy: FAIL — restore the 'attempt every matched JD, third-party errors are per job' rule before applying"
+    exit 1
+  fi
+done
+
+# Absolute stop-all wording for a third-party ATS is the regression that let a
+# single CAPTCHA end a whole apply pass. Any such line is a contradiction.
+STOP_ALL_PATTERN='stop applying for the day|If the ATS blocks or rate-limits the run'
+STOP_ALL_HITS=()
+for file in "${DOCS[@]}"; do
+  [ -f "$file" ] || continue
+  while IFS= read -r match; do
+    STOP_ALL_HITS+=("${file#"$REPO"/}:$match")
+  done < <(grep -nE "$STOP_ALL_PATTERN" "$file" || true)
+done
+if [ ${#STOP_ALL_HITS[@]} -gt 0 ]; then
+  print -u2 -- "apply-policy: a third-party ATS error must never stop the apply pass, but these lines still stop the day/run:"
+  for item in "${STOP_ALL_HITS[@]}"; do
+    print -u2 -- "  $item"
+  done
+  print -u2 -- "apply-policy: FAIL — a third-party error blocks only its own vacancy; fix the prose before applying"
+  exit 1
+fi
 
 print -- "apply-policy: OK"
 exit 0
