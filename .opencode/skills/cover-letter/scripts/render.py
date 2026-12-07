@@ -103,7 +103,7 @@ PAWHAVEN_FIXED = {
 P1 = {
     "en": (
         "My name is {first_name}. I am a {job_title} with over {years_experience} years of "
-        "experience in scalable enterprise software with {core_tech}. I am applying for the "
+        "experience developing scalable enterprise software projects with {core_tech}. I am applying for the "
         "{role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can "
         "contribute. I bring this experience from {current_company}, and I am "
         "confident that I can offer the same {value_offer} to your teams."

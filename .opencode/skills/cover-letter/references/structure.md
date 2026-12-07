@@ -29,7 +29,7 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 **P1 (3–4 lines, 50–70 words)**
 
-> My name is {first_name}. I am a {job_title} with over {years_experience} years of experience building scalable enterprise software projects with {core_tech}. I am applying for the {role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can contribute. I have done this work for many years, most recently at {current_company}, and I am confident that I can offer the same {value_offer} to your teams.
+> My name is {first_name}. I am a {job_title} with over {years_experience} years of experience developing scalable enterprise software projects with {core_tech}. I am applying for the {role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can contribute. I have done this work for many years, most recently at {current_company}, and I am confident that I can offer the same {value_offer} to your teams.
 
 **P2 (5–6 lines, 70–90 words)**
 

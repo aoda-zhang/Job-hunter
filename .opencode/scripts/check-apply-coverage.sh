@@ -3,14 +3,24 @@
 #
 # Usage: check-apply-coverage.sh <run-folder>
 #
-# A matched vacancy is a subfolder of the run that contains jd.txt (every
-# matched row gets one). It counts as attempted when either:
-#   - its company + title appear in reports/applications/YYYY-MM-DD.md with a
-#     real status (Submitted, Blocked, Failed, Skipped, Filled), or
-#   - its fields.json carries applyStatus in that set plus applyAttemptedAt.
+# A vacancy is in scope when either
+#   - it appears as a row in a matched table of <run>/report.md (every source
+#     section before the 已提交 / 受阻 / 说明 sections), or
+#   - it has a subfolder containing jd.txt.
 #
-# Anything else is unattempted and makes the script exit 1, so a run cannot
-# finish silently with matched jobs that were never opened.
+# It counts as attempted only when the report row and the evidence agree:
+#   - 已提交 / Submitted -> reports/applications/YYYY-MM-DD.md row with status
+#     Submitted, or fields.json applyStatus=submitted + applyAttemptedAt
+#   - 受阻 / Blocked     -> log row Blocked/Failed with a concrete note, or
+#     fields.json applyStatus=blocked + attemptEvidence
+#   - 跳过 / Skipped     -> log/fields Skipped with a concrete reason
+#   - 已填写 / Filled    -> log/fields Filled
+#
+# "未开始", an empty cell, a claimed status with no evidence, or an evidence
+# note that only says the run ran out of time / continues next round counts as
+# UNATTEMPTED. The exact list is written to <run>/.coverage-unattempted.json
+# and the script exits 1, so a phase cannot finish while matched vacancies were
+# never opened.
 set -u
 setopt NULL_GLOB
 
@@ -36,63 +46,91 @@ import sys
 run, applog = sys.argv[1], sys.argv[2]
 ALLOWED = {"submitted", "blocked", "failed", "skipped", "filled"}
 
+# A note that only explains why the run stopped is not evidence that the
+# vacancy was attempted. These phrases are rejected wherever they justify a
+# status, which is what turned 9 unattempted jobs into "流程时间限制" in the
+# 2026-12-07 20:30 run.
+EXCUSE = re.compile(
+    r"时间限制|时间不够|时间不足|没时间|来不及|列表太长|本轮未尝试|未尝试|"
+    r"下一轮|待办队列|time limit|out of time|ran out|not attempted|"
+    r"next round|too many jobs|too long|volume of jobs|queue for next",
+    re.I,
+)
+
 
 def norm(text):
     text = (text or "").lower()
     text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text)
     text = re.sub(r"[^0-9a-zäöüß]+", " ", text)
-    # Gender markers vary between the report title and the application log.
     text = re.sub(r"\b[wmfd]\s+[wmfd]\s+[wmfd]\b", " ", text)
     text = re.sub(r"\ball genders?\b", " ", text)
     text = re.sub(r"\bdiverse\b", " ", text)
     return re.sub(r"\s+", " ", text).strip()
 
 
-rows = []
+def url_of(cell):
+    m = re.search(r"\((https?://[^)\s]+)\)", cell or "")
+    return m.group(1) if m else ""
+
+
+def cells_of(line):
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+# ---------------------------------------------------------------- app log
+log_rows = []
 if os.path.exists(applog):
     with open(applog, encoding="utf-8") as fh:
         for line in fh:
             line = line.strip()
             if not line.startswith("|"):
                 continue
-            cells = [c.strip() for c in line.strip("|").split("|")]
-            if len(cells) < 5:
+            cells = cells_of(line)
+            if len(cells) < 5 or set("".join(cells)) <= set("-: "):
                 continue
-            if set("".join(cells)) <= set("-: "):
-                continue
-            status = norm(cells[4]) if len(cells) > 4 else ""
+            status = norm(cells[4])
             if status not in ALLOWED:
                 continue
-            rows.append({
+            log_rows.append({
                 "company": norm(cells[1]),
                 "title": norm(cells[2]),
                 "status": status,
-                "notes": cells[7] if len(cells) > 7 else "",
+                "notes": (cells[7] if len(cells) > 7 else "").strip(),
             })
 
 
-def in_log(company, title):
+def log_status(company, title):
+    """Best matching status for company+title, or None.
+
+    A blocked/failed/skipped row needs a concrete note that is not an
+    excuse, otherwise it proves nothing. Titles must match exactly, or by
+    containment only when the shorter one has at least three tokens, so a
+    different vacancy at the same company cannot lend its outcome."""
     c, t = norm(company), norm(title)
-    for row in rows:
+    best = None
+    for row in log_rows:
         company_ok = not c or not row["company"] or c in row["company"] or row["company"] in c
-        title_ok = not t or t in row["title"] or row["title"] in t
+        title_ok = (
+            not t or not row["title"] or t == row["title"]
+            or t.startswith(row["title"] + " ") or row["title"].startswith(t + " ")
+        )
         if not (company_ok and title_ok):
             continue
-        # A blocked/failed/skipped row must carry a concrete note; a bare
-        # status with no evidence is not proof that the job was attempted.
-        if row["status"] in {"blocked", "failed", "skipped"} and len(row["notes"].strip()) < 4:
-            continue
-        return True
-    return False
+        if row["status"] in {"blocked", "failed", "skipped"}:
+            if len(row["notes"]) < 4 or EXCUSE.search(row["notes"]):
+                continue
+        best = row["status"]
+        if best == "submitted":
+            break
+    return best
 
 
-matched = attempted = 0
-unattempted = []
+# ---------------------------------------------------------------- folders
+folders = {}
 for name in sorted(os.listdir(run)):
     folder = os.path.join(run, name)
-    if not os.path.isdir(folder) or not os.path.exists(os.path.join(folder, "jd.txt")):
+    if not os.path.isdir(folder):
         continue
-    matched += 1
     meta = {}
     meta_path = os.path.join(folder, "cover-letter.json")
     if os.path.exists(meta_path):
@@ -101,9 +139,6 @@ for name in sorted(os.listdir(run)):
                 meta = json.load(fh)
         except Exception:
             meta = {}
-    company = meta.get("company") or name.split("-", 1)[0]
-    title = meta.get("role") or name
-
     fields = {}
     fields_path = os.path.join(folder, "fields.json")
     if os.path.exists(fields_path):
@@ -112,24 +147,233 @@ for name in sorted(os.listdir(run)):
                 fields = json.load(fh)
         except Exception:
             fields = {}
-    status = norm(fields.get("applyStatus"))
-    recorded = status in ALLOWED and bool(fields.get("applyAttemptedAt"))
-    if recorded and status in {"blocked", "failed", "skipped"} and not (fields.get("attemptEvidence") or fields.get("note")):
-        recorded = False
+    folders[name] = {
+        "folder": name,
+        "has_jd": os.path.exists(os.path.join(folder, "jd.txt")),
+        "company": norm(meta.get("company") or name.split("-", 1)[0]),
+        "role": norm(meta.get("role") or ""),
+        "name": norm(name.replace("-", " ")),
+        "status": norm(fields.get("applyStatus")),
+        "attempted_at": fields.get("applyAttemptedAt"),
+        "evidence": (fields.get("attemptEvidence") or fields.get("note") or ""),
+        "fields": fields,
+    }
 
-    if recorded or in_log(company, title):
+
+def title_match(a, b):
+    """Same vacancy title: equal, or one is the other with a trailing suffix.
+
+    'software developer' matches 'software developer fokus secure ...', while
+    'sap developer' does NOT match 'senior sap developer' — a different
+    vacancy at the same company must never lend its outcome."""
+    if not a or not b:
+        return False
+    return a == b or a.startswith(b + " ") or b.startswith(a + " ")
+
+
+SENIORITY = {"senior", "junior", "lead", "staff", "principal", "sr", "jr"}
+
+
+def title_match_loose(a, b):
+    """Folder<->row mapping only: tolerate reordered words and extra tech words.
+
+    Used to find a vacancy's jd.txt folder, never to accept a status."""
+    if title_match(a, b):
+        return True
+    if not a or not b:
+        return False
+    ta, tb = set(a.split()), set(b.split())
+    small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+    return bool(small) and small <= big and bool((big - small) - SENIORITY)
+
+
+def folder_for(company, title):
+    c, t = norm(company), norm(title)
+    exact = []
+    loose = []
+    for name, info in folders.items():
+        if not info["has_jd"]:
+            continue
+        company_ok = bool(c) and (c in info["name"] or info["company"] in c or c in info["company"])
+        title_ok = bool(t) and (
+            title_match_loose(t, info["role"])
+            or (not info["role"] and info["name"].endswith(t))
+        )
+        if company_ok and title_ok:
+            exact.append(info)
+        elif company_ok:
+            loose.append(info)
+    if exact:
+        return exact[0]
+    if len(loose) == 1:
+        return loose[0]
+    return None
+
+
+def field_ok(info, wanted):
+    if not info or not info["attempted_at"]:
+        return False
+    if info["status"] not in wanted:
+        return False
+    if info["status"] in {"blocked", "failed", "skipped"}:
+        if len(info["evidence"].strip()) < 4 or EXCUSE.search(info["evidence"]):
+            return False
+    return True
+
+
+# ---------------------------------------------------------------- report rows
+SKIP_SECTION = re.compile(
+    r"^(受阻|blocked|需要你回答|说明|notes|limitations|"
+    r"每个搜索词|结果|per-search|results|feed-sourced|feed-sourced jobs)",
+    re.I,
+)
+FORM_TO_STATUS = {
+    "submitted": {"submitted"},
+    "blocked": {"blocked", "failed"},
+    "skipped": {"skipped"},
+    "filled": {"filled"},
+}
+EXCUSE_CELL = EXCUSE
+
+
+def classify_form(cell):
+    c = (cell or "").strip()
+    low = c.lower()
+    if c.startswith("跳过") or low.startswith("skip"):
+        return "skipped"
+    if "未提交" in c or "not submitted" in low:
+        return "none"
+    if "已提交" in c or "submitted" in low:
+        return "submitted"
+    if "受阻" in c or "blocked" in low:
+        return "blocked"
+    if "已填写" in c or "filled" in low:
+        return "filled"
+    return "none"
+
+
+report_rows = []
+report_path = os.path.join(run, "report.md")
+if os.path.exists(report_path):
+    section = ""
+    with open(report_path, encoding="utf-8") as fh:
+        for line in fh:
+            line = line.rstrip("\n")
+            if line.startswith("## "):
+                section = line[3:].strip()
+                continue
+            if not line.startswith("|") or SKIP_SECTION.match(section):
+                continue
+            cells = cells_of(line)
+            if len(cells) < 9 or not re.match(r"^\d+$", cells[0]):
+                continue
+            if set("".join(cells)) <= set("-: "):
+                continue
+            report_rows.append({
+                "company": cells[1],
+                "notes": cells[2],
+                "form": cells[3],
+                "url": url_of(cells[4]),
+                "title": cells[6],
+                "section": section,
+            })
+
+# ---------------------------------------------------------------- verdict
+unattempted = []
+attempted = 0
+used_folders = set()
+for row in report_rows:
+    kind = classify_form(row["form"])
+    company, title = row["company"], row["title"]
+    info = folder_for(company, title)
+    if info:
+        used_folders.add(info["folder"])
+
+    if kind == "skipped":
+        # Duplicate-location rows are legitimately never opened; they still
+        # need a logged Skipped reason that is not an excuse.
+        logged = log_status(company, title)
+        if logged in {"skipped", "failed"} or field_ok(info, {"skipped", "failed"}):
+            attempted += 1
+            continue
+        unattempted.append({
+            "company": company, "title": title, "url": row["url"],
+            "reason": "skipped without a logged, concrete duplicate/expiry reason",
+            "folder": info and next((n for n, i in folders.items() if i is info), ""),
+        })
+        continue
+
+    if kind == "none":
+        unattempted.append({
+            "company": company, "title": title, "url": row["url"],
+            "reason": "no apply outcome recorded (" + (row["form"] or "empty form cell") + ")",
+            "folder": info and next((n for n, i in folders.items() if i is info), ""),
+        })
+        continue
+
+    wanted = FORM_TO_STATUS[kind]
+    logged = log_status(company, title)
+    if logged in wanted or field_ok(info, wanted):
+        if not info or not info["has_jd"]:
+            # Attempted, but the JD was never archived under the vacancy folder.
+            unattempted.append({
+                "company": company, "title": title, "url": row["url"],
+                "reason": "attempted but no jd.txt folder (JD not archived)",
+                "folder": info and next((n for n, i in folders.items() if i is info), ""),
+            })
+            continue
+        attempted += 1
+        continue
+
+    if kind == "submitted":
+        reason = "claimed as submitted but no Submitted row in the application log or fields.json"
+    elif kind in {"blocked", "filled"}:
+        reason = "claimed as " + kind + " but no matching evidence in the application log or fields.json"
+    else:
+        reason = "no apply outcome recorded"
+    unattempted.append({
+        "company": company, "title": title, "url": row["url"], "reason": reason,
+        "folder": info and next((n for n, i in folders.items() if i is info), ""),
+    })
+
+# Folders with jd.txt that no report row claimed still need an outcome.
+# A folder whose role duplicates an already-claimed folder is the same vacancy
+# under a second folder name, not an extra job.
+used_roles = [info["role"] for info in folders.values()
+              if info["folder"] in used_folders and info["role"]]
+extra_total = 0
+for name, info in folders.items():
+    if not info["has_jd"] or info["folder"] in used_folders:
+        continue
+    if info["role"] and any(title_match_loose(info["role"], role) for role in used_roles):
+        continue
+    extra_total += 1
+    if field_ok(info, ALLOWED) or log_status(info["company"], info["role"]):
         attempted += 1
     else:
-        unattempted.append((name, company, title, status or "none"))
+        unattempted.append({
+            "company": info["company"] or name, "title": info["role"] or name,
+            "url": "", "reason": "folder has no apply outcome and no report row",
+            "folder": name,
+        })
 
+total = len(report_rows) + extra_total
 print(f"apply-coverage: run={run}")
-print(f"apply-coverage: matched={matched} attempted={attempted} unattempted={matched - attempted}")
+print(f"apply-coverage: matched={total} attempted={attempted} unattempted={len(unattempted)}")
+
+list_path = os.path.join(run, ".coverage-unattempted.json")
 if unattempted:
     print("apply-coverage: UNATTEMPTED matched vacancies (no real apply outcome):")
-    for folder, company, title, status in unattempted:
-        print(f"  - {folder} :: {company} :: {title} :: applyStatus={status}")
+    for item in unattempted:
+        print(f"  - {item['company']} :: {item['title']} :: {item['reason']}")
+    with open(list_path, "w", encoding="utf-8") as fh:
+        json.dump(unattempted, fh, ensure_ascii=False, indent=2)
+    print(f"apply-coverage: list written to {list_path}")
     print("apply-coverage: FAIL — open and attempt every listed vacancy, one at a time, before finishing the run")
     sys.exit(1)
+
+if os.path.exists(list_path):
+    os.remove(list_path)
 print("apply-coverage: OK")
 PY
 exit $?
