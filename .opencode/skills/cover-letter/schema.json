@@ -14,9 +14,8 @@
     "company_model",
     "value_offer",
     "contribution",
+    "angle",
     "jd_requirements",
-    "evidence_ids",
-    "proof_points",
     "requirement_map"
   ],
   "properties": {
@@ -103,14 +102,12 @@
     },
     "evidence_ids": {
       "type": "array",
-      "minItems": 2,
+      "minItems": 1,
       "maxItems": 2,
       "items": {
         "enum": [
           "M1",
           "M2",
-          "M3",
-          "M4",
           "M5"
         ]
       },
@@ -202,12 +199,7 @@
             "enum": [
               "M1",
               "M2",
-              "M3",
-              "M4",
-              "M5",
-              "P1",
-              "P2",
-              "P3"
+              "M5"
             ],
             "description": "Must equal evidence_ids[proof_index]."
           },
@@ -234,6 +226,15 @@
     "jd_unverified": {
       "type": "string",
       "description": "Reason the JD could not be verified (page blocked, reused template not confirmed). The alignment gate fails when set."
+    },
+    "angle": {
+      "type": "string",
+      "enum": [
+        "fullstack",
+        "frontend",
+        "ai"
+      ],
+      "description": "JD focus; selects the fixed P2 sentences."
     }
   }
 }

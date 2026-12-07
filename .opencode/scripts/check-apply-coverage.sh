@@ -232,6 +232,7 @@ FORM_TO_STATUS = {
     "blocked": {"blocked", "failed"},
     "skipped": {"skipped"},
     "filled": {"filled"},
+    "failed": {"failed", "blocked"},
 }
 EXCUSE_CELL = EXCUSE
 
@@ -247,6 +248,8 @@ def classify_form(cell):
         return "submitted"
     if "受阻" in c or "blocked" in low:
         return "blocked"
+    if "失败" in c or "failed" in low:
+        return "failed"
     if "已填写" in c or "filled" in low:
         return "filled"
     return "none"

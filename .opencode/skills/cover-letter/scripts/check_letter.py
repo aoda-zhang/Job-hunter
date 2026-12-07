@@ -24,7 +24,11 @@ from render import (
     BANNED_PHRASES,
     CLOSING,
     DEFAULT_SALUTATION,
+    ANGLE_EVIDENCE,
+    ANGLE_P2,
     EVIDENCE_BY_LANG,
+    EVIDENCE_FULL,
+    EVIDENCE_LEAD,
     WORD_LIMITS,
     clean,
     normalize_jd_language,
@@ -103,21 +107,36 @@ def main() -> int:
     role = strip_role_suffix(clean(data.get("role")))
     check(bool(role) and "(" not in role, "role has no gender suffix", role)
 
+    angle = clean(data.get("angle"))
     ids = [clean(x) for x in (data.get("evidence_ids") or []) if clean(x)]
-    check(len(ids) == 2 and all(x.startswith("M") for x in ids),
-          "evidence_ids is 2 Manulife ids (PawHaven is fixed)", str(ids))
+    if angle:
+        check(angle in ANGLE_P2[lang], "angle is fullstack, frontend or ai", angle)
+        if angle in ANGLE_P2[lang]:
+            ids = list(ANGLE_EVIDENCE[angle])
+            proof_points = list(ANGLE_P2[lang][angle])
+        else:
+            proof_points = []
+    else:
+        # legacy files: fixed sentences selected by their evidence ids
+        proof_points = [
+            EVIDENCE_LEAD[lang][ids[0]],
+            EVIDENCE_FULL[lang][ids[1]],
+        ] if len(ids) == 2 and all(x in EVIDENCE_LEAD[lang] for x in ids) else []
+    check(len(ids) >= 1 and all(x.startswith("M") for x in ids),
+          "evidence ids are Manulife ids (PawHaven is fixed)", str(ids))
     evidence = EVIDENCE_BY_LANG[lang]
     unknown = [x for x in ids if x not in evidence]
     check(not unknown, "evidence ids are known", ", ".join(unknown))
-
-    proof_points = [clean(x) for x in (data.get("proof_points") or []) if clean(x)]
-    check(len(proof_points) == 2, "proof_points has 2 Manulife sentences", str(len(proof_points)))
+    check(len(proof_points) >= 2, "P2 sentences exist for the angle/evidence", str(angle or ids))
     number_words = {
         "en": r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten)\b",
         "de": r"\d|\b(zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b",
     }[lang]
-    check(all(re.search(number_words, p.lower()) for p in proof_points),
-          "every proof point contains a result", str(proof_points))
+    numbered = [proof_points[0]]
+    if angle == "ai":
+        numbered.append(proof_points[1])
+    check(all(re.search(number_words, p.lower()) for p in numbered),
+          "the factual proof points contain a result", str(numbered))
     check(all(12 <= len(p.split()) <= 35 for p in proof_points),
           "proof points are concise (12–35 words)", str([len(p.split()) for p in proof_points]))
     if lang == "de":
@@ -132,7 +151,7 @@ def main() -> int:
               "P2 later proofs start a sentence", str([p[:12] for p in proof_points[1:]]))
 
     opener = "i " if lang == "en" else "ich "
-    if len(proof_points) >= 3:
+    if (not angle) and len(proof_points) >= 3:
         check(not all(p.lower().startswith(opener) for p in proof_points),
               "proof points vary their opening")
 
@@ -310,7 +329,10 @@ def main() -> int:
         overlap = len(cset & pset) / max(1, len(cset | pset))
         if overlap > 0.65:
             copied.append(f"{eid} (overlap {overlap:.2f})")
-    check(not copied, "proof points are not paraphrased CV bullets", ", ".join(copied))
+    if angle:
+        print("SKIP  proof points are the fixed angle sentences by design")
+    else:
+        check(not copied, "proof points are not paraphrased CV bullets", ", ".join(copied))
 
     check(role.lower() in low, "role rendered")
     city = clean(data.get("company_city")).split(",")[0].strip()

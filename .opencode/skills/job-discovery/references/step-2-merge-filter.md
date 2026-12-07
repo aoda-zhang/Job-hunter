@@ -46,6 +46,8 @@ This is a **title-only** filter. First check `common.jobTitles.shallowExclude`: 
 
 **Never drop** `Software Engineer`, `Developer`, `Engineer`, `Product Engineer`, `Application Engineer`, `Full-Stack`, `Frontend`, `Backend`, `Web`, a German equivalent (`Entwickler`, `Ingenieur`, `Softwareentwickler`, …), or any title containing a configured role noun.
 
+**QA / DevOps titles are never decided here.** A title that names pure testing (`QA`, `Quality Assurance`, `Tester`, `Testmanager`, `Softwaretester`) or pure operations (`DevOps`, `SRE`, `System Administrator`, `Infrastructure Engineer`, `Betriebsingenieur`) is **kept for JD review**, not dropped by the shallow or early-strict title filter. Only the full JD in step 3 can confirm that the role has no software-development duties; until then it stays in the review set.
+
 When in doubt, keep it. `Software Engineer` is not a mismatch — it is an unknown that step 3 decides from the JD. Never remove a row because it "looks unlikely".
 
 ### 4.1 Early strict title match (`common.jobTitles.earlyStrictMatch`)

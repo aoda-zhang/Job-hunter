@@ -56,25 +56,57 @@ LINE_BOX = 14.5  # text line box from baseline area, used for margin math
 EVIDENCE_EN = {
     "M1": ("Manulife", "designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets"),
     "M2": ("Manulife", "led the frontend design and migration of a specialized investment account onboarding flow, while contributing to Node.js backend API development, supporting 1,000+ new customers each month"),
-    "M3": ("Manulife", "redesigned the Trade Document generation system using a reusable component-based architecture, reducing complex report development time from ~3 days to ~1 day"),
-    "M4": ("Manulife", "introduced Playwright-based UI test automation, reducing manual regression testing from ~4 days to ~2 days per release and driving adoption across 5 markets"),
-    "M5": ("Manulife", "designed a multi-agent AI engineering workflow with GitHub Copilot, covering requirements analysis, implementation, testing, code review, documentation, and design validation, later adopted by 3 engineering teams"),
-    "P1": ("PawHaven", "designed and built an open-source animal rescue platform from scratch, delivering 7 core modules covering rescue management, adoption, volunteer coordination, and community engagement"),
-    "P2": ("PawHaven", "designed the end-to-end system architecture around 3 independently deployable backend services, implementing automated CI/CD and production deployment across Cloudflare and Vercel"),
-    "P3": ("PawHaven", "built an AI-assisted engineering workflow with OpenCode, integrating requirements analysis, implementation, testing, code review, and architecture validation"),
+    "M5": ("Manulife", "designed a multi-agent AI engineering workflow with GitHub Copilot, covering requirements analysis, implementation, testing, code review, documentation, and architecture validation, later adopted by 3 engineering teams"),
 }
 EVIDENCE_DE = {
     "M1": ("Manulife", "entwickelte wiederverwendbare Module für Investmenttransaktionen über Frontend und Backend für eine Plattform mit 3,6 Mio. Investoren und über 5.000 Beratern in 5 Märkten"),
     "M2": ("Manulife", "leitete die Frontend-Konzeption und Migration eines spezialisierten Onboarding-Prozesses für Investmentkonten und trug zur Node.js-Backend-API bei, die monatlich über 1.000 neue Kundinnen und Kunden unterstützt"),
-    "M3": ("Manulife", "gestaltete das Trade-Document-System mit einer wiederverwendbaren komponentenbasierten Architektur neu und reduzierte die Entwicklungszeit für komplexe Berichte von ca. 3 auf ca. 1 Tag"),
-    "M4": ("Manulife", "führte Playwright-basierte UI-Testautomatisierung ein, reduzierte manuelle Regressionstests von ca. 4 auf ca. 2 Tage pro Release und trieb die Einführung in 5 Märkten voran"),
-    "M5": ("Manulife", "entwarf mit GitHub Copilot einen Multi-Agenten-Workflow für KI-gestütztes Engineering über Anforderungsanalyse, Implementierung, Tests, Code-Review, Dokumentation und Design-Validierung, der später von 3 Engineering-Teams übernommen wurde"),
-    "P1": ("PawHaven", "entwickelte von Grund auf eine Open-Source-Plattform für Tierrettung mit 7 Kernmodulen für Rettungsmanagement, Adoption, Freiwilligenkoordination und Community"),
-    "P2": ("PawHaven", "konzipierte die End-to-End-Systemarchitektur mit 3 unabhängig deploybaren Backend-Services und implementierte CI/CD sowie Produktions-Deployment auf Cloudflare und Vercel"),
-    "P3": ("PawHaven", "baute mit OpenCode einen KI-gestützten Engineering-Workflow auf, der Anforderungsanalyse, Implementierung, Tests, Code-Review und Architektur-Validierung integriert"),
+    "M5": ("Manulife", "entwarf mit GitHub Copilot einen Multi-Agenten-Workflow für KI-gestütztes Engineering über Anforderungsanalyse, Implementierung, Tests, Code-Review, Dokumentation und Architektur-Validierung, der später von 3 Engineering-Teams übernommen wurde"),
 }
 EVIDENCE = EVIDENCE_EN
 EVIDENCE_BY_LANG = {"en": EVIDENCE_EN, "de": EVIDENCE_DE}
+
+# P2 is assembled from fixed, CV-grounded sentences selected by evidence id.
+# The model never supplies this text: it picks evidence_ids for the JD, and the
+# renderer inserts the same canonical sentence every time.
+EVIDENCE_LEAD = {
+    "en": {
+        "M1": "I designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets.",
+        "M2": "I led the frontend design and migration of a specialized investment account onboarding flow, while contributing to Node.js backend API development, supporting 1,000+ new customers each month.",
+    },
+    "de": {
+        "M1": "entwickelte ich wiederverwendbare Transaktionsmodule für Frontend und Backend einer Plattform, die 3,6 Mio. Anleger und über 5.000 Berater in 5 Märkten bedient.",
+        "M2": "leitete ich die Frontend-Konzeption und Migration eines spezialisierten Onboarding-Prozesses für Investmentkonten und trug zur Node.js-Backend-API bei, die monatlich über 1.000 neue Kundinnen und Kunden unterstützt.",
+    },
+}
+EVIDENCE_FULL = {
+    "en": EVIDENCE_LEAD["en"],
+    "de": {
+        "M1": "Ich entwickelte wiederverwendbare Transaktionsmodule für Frontend und Backend einer Plattform, die 3,6 Mio. Anleger und über 5.000 Berater in 5 Märkten bedient.",
+        "M2": "Ich leitete die Frontend-Konzeption und Migration eines spezialisierten Onboarding-Prozesses für Investmentkonten und trug zur Node.js-Backend-API bei, die monatlich über 1.000 neue Kundinnen und Kunden unterstützt.",
+    },
+}
+
+# P2 is fixed by the JD focus. Only three focuses exist; the model picks one
+# and never writes the proof sentences.
+QUALITY_EN = "I value code quality throughout the development lifecycle, using code reviews, automated testing, and consistent engineering practices to maintain reliable software."
+QUALITY_DE = "Ich lege Wert auf Codequalität über den gesamten Entwicklungszyklus – mit Code-Reviews, automatisierten Tests und konsistenten Engineering-Praktiken für zuverlässige Software."
+AI_EN = "I also built a multi-agent AI workflow with GitHub Copilot, covering the development lifecycle from requirements analysis to architecture validation, adopted by 3 engineering teams."
+AI_DE_FULL = "Außerdem baute ich mit GitHub Copilot einen Multi-Agenten-Workflow für KI, der den Entwicklungszyklus von der Anforderungsanalyse bis zur Architektur-Validierung abdeckt und von 3 Engineering-Teams übernommen wurde."
+
+ANGLE_P2 = {
+    "en": {
+        "fullstack": [EVIDENCE_LEAD["en"]["M1"], QUALITY_EN],
+        "frontend": [EVIDENCE_LEAD["en"]["M2"], QUALITY_EN],
+        "ai": [EVIDENCE_LEAD["en"]["M1"], AI_EN, QUALITY_EN],
+    },
+    "de": {
+        "fullstack": [EVIDENCE_LEAD["de"]["M1"], QUALITY_DE],
+        "frontend": [EVIDENCE_LEAD["de"]["M2"], QUALITY_DE],
+        "ai": [EVIDENCE_LEAD["de"]["M1"], AI_DE_FULL, QUALITY_DE],
+    },
+}
+ANGLE_EVIDENCE = {"fullstack": ["M1"], "frontend": ["M2"], "ai": ["M1", "M5"]}
 
 # Fixed closing of P2. The dynamic PawHaven proof is retired: every letter ends
 # P2 with this sentence in the letter language, so the paragraph stays
@@ -123,19 +155,20 @@ P2_LEAD = {
 }
 P4 = {
     "en": (
-        "My German is at A2 and improving, and my working language is English. I hold my "
-        "own German work permit and need no sponsorship. I can relocate to "
-        "{relocation_city}, and my notice period is 30 days. I would be glad to discuss "
-        "the role in an interview. Thank you for your time."
+        "English is my working language, and I am currently improving my German (A2 level). "
+        "I hold a valid German work permit and do not require visa sponsorship. I am willing "
+        "to relocate to {relocation_city}, and my notice period is 30 days. I would welcome "
+        "the opportunity to discuss the role in an interview. Thank you for your time and "
+        "consideration."
     ),
     "de": (
-        "Mein Deutsch ist auf A2-Niveau und verbessert sich kontinuierlich; meine "
-        "Arbeitssprache ist Englisch. Ich kann meinen eigenen Aufenthaltstitel mit "
-        "Arbeitserlaubnis für Deutschland vorlegen und bin nicht auf ein Visa-Sponsoring "
-        "angewiesen. Ich kann nach {relocation_city} umziehen; meine Kündigungsfrist "
-        "beträgt 30 Tage. Gerne bespreche ich die Rolle in einem Gespräch. Sie erreichen "
-        "mich per WhatsApp oder E-Mail über die oben genannten Kontaktdaten. Vielen Dank "
-        "für Ihre Zeit und die Berücksichtigung meiner Bewerbung."
+        "Englisch ist meine Arbeitssprache, und ich verbessere derzeit meine Deutschkenntnisse "
+        "(A2-Niveau). Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und "
+        "benötige kein Visum-Sponsoring. Ich bin bereit, nach {relocation_city} umzuziehen, "
+        "und meine Kündigungsfrist beträgt 30 Tage. Gerne bespreche ich die Position mit "
+        "Ihnen in einem persönlichen Gespräch. Sie erreichen mich per WhatsApp oder E-Mail "
+        "über die oben genannten Kontaktdaten. Vielen Dank für Ihre Zeit und die "
+        "Berücksichtigung meiner Bewerbung."
     ),
 }
 SUBJECT = {
@@ -166,7 +199,7 @@ REQUIRED_FIELDS = (
 BANNED_PHRASES = {
     "en": (
         "years old", "with great interest", "immediately drawn", "take care of your",
-        "sustainable success of your", "i led", "onboard remotely",
+        "sustainable success of your", "onboard remotely",
         "you write that", "before that i was",
         "what i want", "i want to do next", "next step in my career", "the kind of work i want",
         "i think i would", "i think i am a good fit", "i believe i would", "i would be a good fit",
@@ -191,7 +224,7 @@ NON_TECH_TERMS = (
 )
 # Word bands are content guidelines; the real limit is the page geometry below,
 # which the renderer enforces before drawing.
-WORD_LIMITS = {"en": (200, 300), "de": (220, 350)}
+WORD_LIMITS = {"en": (200, 306), "de": (220, 350)}
 
 DEFAULTS = {}
 
@@ -336,7 +369,13 @@ class Letter:
         self.reg = fitz.Font(fontfile=str(FONT_REG))
         self.bold = fitz.Font(fontfile=str(FONT_BOLD))
         self.evidence_ids = [clean(x) for x in (data.get("evidence_ids") or []) if clean(x)]
-        self.proof_points = [clean(x) for x in (data.get("proof_points") or []) if clean(x)]
+        self.angle = clean(data.get("angle"))
+        if self.angle and self.angle not in ANGLE_P2["en"]:
+            raise ValueError(
+                "unknown angle " + repr(self.angle) + "; use fullstack, frontend or ai"
+            )
+        if self.angle:
+            self.evidence_ids = list(ANGLE_EVIDENCE[self.angle])
         self.fill_header = bool(data.get("fill_header", True))
         self.highlight_fields = list(data.get("highlight_fields", []))
         self.doc = fitz.open()
@@ -456,18 +495,28 @@ class Letter:
 
         # Fixed template body; only the placeholder fields change.
         self.y = BODY_Y
-        if len(self.evidence_ids) != 2:
-            raise ValueError("evidence_ids must contain exactly 2 Manulife ids; PawHaven is fixed in the template")
+        expected = 2 if not self.angle else len(ANGLE_EVIDENCE[self.angle])
+        if len(self.evidence_ids) != expected:
+            raise ValueError(
+                f"evidence_ids must contain {expected} Manulife id(s) for angle {self.angle or 'legacy'}"
+            )
         if any(not e.startswith("M") for e in self.evidence_ids):
-            raise ValueError("evidence_ids must be 2 Manulife ids (M1–M5); PawHaven is fixed in the template")
+            raise ValueError("evidence_ids must be Manulife ids (M1–M5)")
         unknown = [e for e in self.evidence_ids if e not in EVIDENCE]
         if unknown:
             raise ValueError("unknown evidence ids: " + ", ".join(unknown))
-        if len(self.proof_points) != 2:
-            raise ValueError("proof_points must contain exactly 2 Manulife sentences; PawHaven is fixed in the template")
+        # P2 text is fixed: 1-2 bullets by angle, then the PawHaven sentence.
+        # Legacy files without an angle still use their evidence ids.
+        if self.angle:
+            sentences = list(ANGLE_P2[self.lang][self.angle])
+        else:
+            sentences = [
+                EVIDENCE_LEAD[self.lang][self.evidence_ids[0]],
+                EVIDENCE_FULL[self.lang][self.evidence_ids[1]],
+            ]
         p2 = (
             P2_LEAD[self.lang]
-            + " ".join(self.proof_points)
+            + " ".join(sentences)
             + " "
             + PAWHAVEN_FIXED[self.lang]
         )

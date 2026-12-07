@@ -132,7 +132,16 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
         return [f"jd_requirements must contain exactly 2 grounded requirements (got {len(requirements)})"]
 
     evidence_ids = [normalize(x) for x in (data.get("evidence_ids") or [])]
+    angle = normalize(data.get("angle"))
+    if angle in {"fullstack", "frontend"}:
+        evidence_ids = ["M1" if angle == "fullstack" else "M2"]
+    elif angle == "ai":
+        evidence_ids = ["M1", "M5"]
+    single_evidence = len(evidence_ids) == 1
+    # P2 text is fixed per evidence id; only the number of proofs matters here.
     proof_points = [normalize(x) for x in (data.get("proof_points") or [])]
+    if not proof_points and evidence_ids:
+        proof_points = evidence_ids
 
     mapping = data.get("requirement_map") or []
     if len(mapping) != 2:
@@ -158,7 +167,7 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
         if not isinstance(proof_index, int) or not 0 <= proof_index < len(proof_points):
             issues.append(f"requirement_map[{index}]: invalid proof_index {proof_index!r}")
             continue
-        if proof_index in seen_proofs:
+        if proof_index in seen_proofs and not single_evidence:
             issues.append(f"requirement_map[{index}]: proof {proof_index} is already mapped")
         seen_proofs.add(proof_index)
 
@@ -168,7 +177,7 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
                 f"requirement_map[{index}]: evidence_id {evidence_id!r} does not match "
                 f"evidence_ids[{proof_index}] {evidence_ids[proof_index]!r}"
             )
-        if evidence_id in seen_evidence:
+        if evidence_id in seen_evidence and not single_evidence:
             issues.append(f"requirement_map[{index}]: evidence {evidence_id} is already mapped")
         seen_evidence.add(evidence_id)
 
@@ -198,10 +207,11 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
     if seen_evidence:
         man = [e for e in seen_evidence if e.startswith("M")]
         paw = [e for e in seen_evidence if e.startswith("P")]
-        if len(man) != 2 or paw:
+        expected_man = 1 if single_evidence else 2
+        if len(man) != expected_man or paw:
             issues.append(
-                f"requirement_map must use exactly 2 Manulife evidence ids; PawHaven is fixed in the template "
-                f"(got {sorted(seen_evidence)})"
+                f"requirement_map must use exactly {expected_man} Manulife evidence id(s) "
+                f"for this angle; PawHaven is fixed in the template (got {sorted(seen_evidence)})"
             )
 
     # Stack the posting never asked for is a relevance problem.

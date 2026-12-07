@@ -38,21 +38,18 @@ The goal is **complete understanding**, then deliberate selection — not a quot
 
 | JD requirement | Evidence | Result | Gap? |
 |---|---|---|---|
-| full-stack delivery | M1 + M2 | 5 markets; 1,000+ customers/month | — |
-| architecture | M1 + M3 | reuse across markets; 3 days → 1 day | — |
-| engineering quality | M4 | regression 4 days → 2 days | — |
+| full-stack delivery / Node.js backend | M1 | 5 markets, 3.6M investors | — |
+| frontend ownership / migration | M2 | 1,000+ customers/month | — |
 | AI-assisted workflows | M5 | adopted by 3 teams | — |
-| 0→1 ownership | P1 + P2 | 7 modules, 3 services, CI/CD | — |
 | PostgreSQL | — | — | gap: CV shows MongoDB |
 
 ## 4. Select for the one-page letter
 
-- The letter carries **2 requirements** in `jd_requirements`.
-- Those 2 must be the highest-priority requirements that the CV can actually
-  support.
-- The 2 evidence ids are Manulife ids, each mapped to one of those requirements.
-  P2 then ends with the fixed PawHaven sentence (with GitHub link), which is not
-  mapped to a requirement.
+- Pick the **angle** first: `fullstack`, `frontend` or `ai`.
+- The letter carries **2 requirements** in `jd_requirements`; both map to the
+  angle's evidence (`fullstack → M1`, `frontend → M2`, `ai → M1 and M5`).
+- P2 is fixed by the angle and ends with the fixed PawHaven sentence, which is
+  not mapped to a requirement.
 - Everything else stays in the analysis, not in the letter.
 
 ## 5. Output of this step
@@ -68,10 +65,8 @@ The goal is **complete understanding**, then deliberate selection — not a quot
   it; without it the letter fails. If the posting cannot be fetched, reuse another
   city's JD only when the company and role are confirmed identical, otherwise set
   `jd_unverified` and stop.
-- `evidence_ids` — exactly 2 Manulife ids.
-- `proof_points` — 2 rewritten Manulife sentences, one per requirement, with
-  results, **in the letter language**; the fixed PawHaven sentence is appended by
-  the renderer.
+- `angle` — `fullstack`, `frontend` or `ai`; P2 is inserted from it by the script.
+- `evidence_ids` / `proof_points` — legacy, ignored; do not write them.
 - `gap` — unsupported requirements, for the review only.
 - `company_model` — the JD phrase for how the company works.
 - `value_offer` — what you bring to that model (e.g. end-to-end ownership).
@@ -80,8 +75,8 @@ The goal is **complete understanding**, then deliberate selection — not a quot
 Every field that ends up in the letter is written in the JD's language. The CV is
 not translated, and the letter is never machine-translated from an English draft:
 write the German values directly. A German JD therefore produces German
-`proof_points`, `company_model`, `value_offer`, `contribution` and
-`jd_requirements`; the fixed German skeleton comes from `render.py`.
+`company_model`, `value_offer`, `contribution` and `jd_requirements`; the fixed
+German skeleton and P2 come from `render.py`.
 
 The requirement is only usable when the CV evidence shows it. Before selecting a
 requirement, check that `EVIDENCE_BY_LANG[language][evidence_id]` contains its key

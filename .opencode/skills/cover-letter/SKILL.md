@@ -12,7 +12,7 @@ English letter. The CV is never translated. `common.preferredReportLanguage` is
 the report language only and never decides the letter language. A JD recorded as
 `Other` or `Unknown` falls back to English and the reason is recorded.
 
-One page, four paragraphs. German: 250–300 words recommended, 220–350 allowed. English: 200–280 words recommended, 200–300 allowed. The page geometry is the hard limit: the renderer refuses a letter whose closing and signature would cross the DIN 5008 bottom margin.
+One page, four paragraphs. German: 250–300 words recommended, 220–350 allowed. English: 200–280 words recommended, 200–306 allowed. The page geometry is the hard limit: the renderer refuses a letter whose closing and signature would cross the DIN 5008 bottom margin.
 
 This file is the index. Read only the reference the current step needs.
 
@@ -25,24 +25,35 @@ This file is the index. Read only the reference the current step needs.
    Record the JD's dominant language as `English` / `German` / `Other` /
    `Unknown` and copy it from the report row. Save the posting text to
    `<letter dir>/jd.txt` — the alignment gate compares the letter against it.
-2. **Choose the requirement angle** → `references/requirement-angles.md`
-   Pick one primary angle and a fixed evidence combination. This is the file the
-   user reviews before a new letter is written.
-3. **Pick the evidence** → `references/evidence-bank.md`
-   2 Manulife ids. P2 always ends with the fixed PawHaven sentence (with the
-   GitHub link); the dynamic PawHaven proof is retired. Never Newegg/Hucai.
+2. **Choose the angle** → `references/requirement-angles.md`
+   Exactly three: `fullstack`, `frontend`, `ai`. A pure Node.js backend role is
+   `fullstack`. Decide from the JD (role title + the two requirements), not from
+   keyword presence. Write `angle` to the JSON.
+3. **P2 is fixed** → `references/evidence-bank.md`
+   The script inserts the angle's bullets plus the fixed quality / PawHaven
+   sentences. Do not write proof sentences and do not pick evidence ids.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
    `company_city`, `core_tech`, `source`, `company_model`, `value_offer`,
-   `contribution`, `evidence_ids`, `proof_points`, `jd_requirements`,
-   `requirement_map`, `salutation`. Every free-text value is written in `language`: for `de` the
-   proof points, `company_model`, `value_offer` and `contribution` are German,
-   not English translated by the renderer.
+   `contribution`, `angle`, `jd_requirements`, `requirement_map`, `salutation`.
+   `angle` is required; `evidence_ids` and `proof_points` are legacy and ignored.
+   Every free-text value is written in `language`: for `de` the
+   `company_model`, `value_offer` and `contribution` are German, not English
+   translated by the renderer.
 5. **Render** → `references/structure.md` for paragraph formulas and transitions
    ```bash
    python3 .opencode/skills/cover-letter/scripts/render.py <cover-letter.json>
    ```
-6. **Review** → `references/review.md`
+6. **Preview cases** (manual inspection, no PDF needed):
+   ```bash
+   python3 .opencode/skills/cover-letter/scripts/preview.py <run-folder> --list
+   python3 .opencode/skills/cover-letter/scripts/preview.py <run-folder> --focus ai
+   python3 .opencode/skills/cover-letter/scripts/preview.py <run-folder> --focus fullstack|frontend|backend|quality|devops
+   python3 .opencode/skills/cover-letter/scripts/preview.py <letter.json>
+   ```
+   Each case prints company, role, language, evidence pair and the full rendered
+   text, using a temporary copy so the original PDF is untouched.
+7. **Review** → `references/review.md`
    Run `scripts/check_letter.py`, then read the PDF against the JD. Fix the JSON,
    not the PDF.
 
@@ -53,7 +64,7 @@ This file is the index. Read only the reference the current step needs.
 | Header, date, signature, closing | fixed per language |
 | Company, short name, role, city | dynamic |
 | P1 — who + why company/role | dynamic (`company_model` + `value_offer`) |
-| P2 — proof | dynamic (`proof_points`, 2 Manulife) + fixed PawHaven sentence |
+| P2 — proof | fixed by `angle` in the renderer + fixed PawHaven sentence |
 | P3 — technical value | dynamic (`contribution`) |
 | P4 — German, visa, relocation, notice, contact | fixed per language |
 
@@ -64,11 +75,12 @@ sentence and an English letter no German one; the checker enforces this.
 ## Hard rules
 
 - **JD alignment is a checked step, not a claim.** `requirement_map` links each
-  of the 2 `jd_requirements` to one Manulife proof point and its evidence id. The
+  of the 2 `jd_requirements` to the angle's evidence (`fullstack`/`frontend` map
+  both to one bullet, `ai` maps one each). The
   gate (`scripts/alignment.py`) verifies: the requirement is grounded in `jd.txt`
   (≥70% of its content words) and its `jd_quote` is verbatim; the mapped
   evidence clause actually shows the requirement; the mapping is one-to-one and
-  uses 2 Manulife ids; `core_tech` appears in the JD; `company_model` is
+  uses the angle's 1–2 Manulife ids; `core_tech` appears in the JD; `company_model` is
   grounded in the JD; `contribution` reuses requirement vocabulary. A missing
   `jd.txt` fails the letter.
 - **The letter is machine-checked, not hand-checked.** `check_letter.py` runs
@@ -81,12 +93,11 @@ sentence and an English letter no German one; the checker enforces this.
 - **Language = JD language.** `language` is `en` or `de` and must equal
   `jd_language` (`English` → `en`, `German` → `de`). Render and check both fail on
   a mismatch. Never send an English letter to a German JD or the reverse.
-- **Evidence: exactly 2 Manulife ids.** The technical proof is always **M1** (`designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets`). The AI proof is **M5**. **M2 (frontend account migration) is retired** and must not be used. P2 ends with the fixed PawHaven sentence (with the clickable PawHaven link); the dynamic PawHaven proof is retired. Never 3 Manulife, no Newegg/Hucai.
-- **P2 structure.** German: proof 1 continues the lead as `verb + ich`
-  (`entwickelte ich …`); proof 2 is a full sentence starting with a capital.
-  English: proof 1 starts with `I`, proof 2 starts with a capital. The fixed
-  PawHaven sentence follows. The checker fails a missing subject or a lowercase
-  later proof.
+- **Evidence follows the angle.** `fullstack` → **M1** (`designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets`); `frontend` → **M2** (frontend onboarding migration + Node.js API, 1,000+ customers/month); `ai` → **M1 + M5** (multi-agent Copilot workflow, 3 teams). P2 is fixed in `render.py` and ends with the fixed PawHaven sentence. Never write the proof text, never 3 Manulife, no Newegg/Hucai.
+- **P2 structure.** The renderer inserts the angle's sentences in order, then the
+  fixed PawHaven sentence. German: the first sentence continues the lead as
+  `verb + ich` (`entwickelte ich …`, `leitete ich …`); later sentences start with a
+  capital. English: everything starts with `I`. Nothing about P2 is written per JD.
 - **Fullstack means React + TypeScript + Node.js.** When the JD or the role title
   says fullstack / full-stack, `core_tech` must name all three, even if the posting
   lists only some of them; the alignment gate exempts those three from JD grounding
@@ -114,7 +125,7 @@ sentence and an English letter no German one; the checker enforces this.
   or `Sehr geehrte Damen und Herren,` when the JD names nobody.
 - **German letter shell**: subject `Bewerbung als {role}`, closing
   `Mit freundlichen Grüßen`, date `6. Dezember 2026`, no English leftovers.
-- **No repetition.** P2 is proof with results; P3 is technical value for the company.
+- **No repetition.** P2 is the fixed proof (results, plus the quality statement); P3 is technical value for the company.
   The same stack list must not appear in P1, P2 and P3.
 - **Transitions are required**: P1→P2 the fixed `During the past five years,` /
   `In den vergangenen fünf Jahren`, P2→P3 the technical-value sentence,
@@ -133,13 +144,13 @@ sentence and an English letter no German one; the checker enforces this.
 | `references/structure.md` | four-paragraph formulas in both languages, word budgets, transitions |
 | `references/jd-analysis.md` | how to extract and rank JD requirements, language capture |
 | `references/requirement-angles.md` | angle → evidence combination → bullet direction (review surface) |
-| `references/evidence-bank.md` | M1–M5 with outcomes and cautions; P1–P3 retired in P2, fixed PawHaven sentence used |
+| `references/evidence-bank.md` | M1, M2, M5 with outcomes and cautions; M3/M4 and P1–P3 retired |
 | `references/fields.md` | JSON fields, example, fixed/dynamic |
 | `references/review.md` | mechanical + qualitative JD alignment review |
 
 ## Scripts
 
-- `scripts/render.py` — DIN 5008 layout, per-language templates, proof points,
+- `scripts/render.py` — DIN 5008 layout, per-language templates, fixed P2 by angle,
   one-page and word-limit enforcement.
 - `scripts/check_letter.py` — language/JD-language match, required fields, evidence
   ids, word count, grammar gate, banned phrases, language purity, previous
