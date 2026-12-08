@@ -135,7 +135,7 @@ copy_report_tree() {
       .*) skipped=$((skipped + 1)); continue ;;
     esac
     case "$rel" in
-      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json) ;;
+      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
       *) skipped=$((skipped + 1)); continue ;;
     esac
     mkdir -p "$target/${rel:h}"
