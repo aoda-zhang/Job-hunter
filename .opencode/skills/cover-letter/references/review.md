@@ -92,8 +92,8 @@ the company-specific content; its `contribution` is checked for JD relevance.
 
 ## Red flags
 
-- A sentence that still works after replacing the company name.
-- A skill list in P1, P2 or P3.
+- A generic P3 sentence that still works after replacing the company name.
+- An unnecessary stack list in P3; P1 already contains the approved core technologies.
 - `That is the combination your role asks for: …` as a bare closing.
 - PawHaven without `Outside work` / `personal` / `open-source`.
 - A location such as `Hannover region` in the address block.
