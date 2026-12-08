@@ -63,11 +63,11 @@ company-specific content; P3's `contribution` is checked for JD relevance.
 | 5 | P1: why + source | why this company/role + how you found it | only “I am applying for…” |
 | 6 | P1: confidence | explicit `I am confident that I can contribute…`, no `I think I would be a good fit` | insecure wording |
 | 7 | Value to company | the letter says what the company gains, not what the candidate wants | “this is the work I want next” |
-| 9 | Private projects | PawHaven labelled `Outside work` / `personal` / `open-source` (DE: `Neben meiner Arbeit` / `Open-Source`) | `For PawHaven, I…` |
-| 10 | P3: technical value | your engineering approach and how it helps the company's projects | company encyclopedia (experts, cities) or generic “I align with your focus…” |
-| 11 | Closure | eagerness, future value, availability, interview invite | only contact details |
-| 12 | Salary | only when the JD asks | salary invented |
-| 13 | Tone | formal, direct, no fluff | `teamfähig`, `hard-working`, long adjectives |
+| 8 | Private projects | PawHaven labelled `Outside work` / `personal` / `open-source` (DE: `Neben meiner Arbeit` / `Open-Source`) | `For PawHaven, I…` |
+| 9 | P3: technical value | your engineering approach and how it helps the company's projects | company encyclopedia (experts, cities) or generic “I align with your focus…” |
+| 10 | Closure | eagerness, future value, availability, interview invite | only contact details |
+| 11 | Salary | only when the JD asks | salary invented |
+| 12 | Tone | formal, direct, no fluff | `teamfähig`, `hard-working`, long adjectives |
 
 ## 3. Language
 
