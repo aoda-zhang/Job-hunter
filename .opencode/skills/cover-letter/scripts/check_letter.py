@@ -18,7 +18,7 @@ from pathlib import Path
 
 import fitz
 
-from alignment import check_alignment, content_tokens, load_jd, term_in
+from alignment import check_alignment
 from grammar import check_grammar
 from render import (
     BANNED_PHRASES,
@@ -68,18 +68,10 @@ def main() -> int:
 
     required = (
         "company", "company_short", "role", "company_city", "core_tech", "source",
-        "company_business_or_product", "relevance_to_my_experience", "contribution", "language", "jd_language",
+        "contribution", "language", "jd_language",
     )
     missing = [k for k in required if not clean(data.get(k))]
     check(not missing, "required fields present", ", ".join(missing))
-
-    business_words = len(clean(data.get("company_business_or_product")).split())
-    check(3 <= business_words <= 8,
-          "company_business_or_product is concise (3–8 words)",
-          f"{business_words} words")
-    relevance_words = len(clean(data.get("relevance_to_my_experience")).split())
-    if not 12 <= relevance_words <= 25:
-        print(f"WARN  relevance_to_my_experience is outside the 12–25 word guideline ({relevance_words} words); review for concision, but this is not a hard failure")
 
     # Language: one letter language, derived from the JD, never chosen freely.
     raw_lang = clean(data.get("language"))
@@ -208,18 +200,31 @@ def main() -> int:
 
         first_name = clean(load_config().get("applicant", {}).get("firstName"))
     if lang == "en":
-        check("years of experience in software engineering" in low,
-              "P1 states overall software-engineering experience")
-        check("full-stack development in my current role" in low,
-              "P1 describes current full-stack role without naming the employer")
+        check("i came across the" in low and "opening at" in low and " on " in low,
+              "P1 opens with the role and job source")
+        check("currently work as a senior software engineer" in low,
+              "P1 states the current professional role")
+        check("with over 9 years of experience" in low,
+              "P1 states 9+ years of experience")
+        check("specializing in full-stack development with react, typescript, and node.js" in low,
+              "P1 states the full-stack focus and approved technologies")
+        check("react, typescript, and node.js" in low,
+              "P1 names the approved core technologies")
+        check("maintainable architecture and thoughtful engineering decisions" in low,
+              "P1 states the fixed engineering philosophy")
     else:
-        check("jahren erfahrung in der softwareentwicklung" in low,
-              "P1 states overall software-engineering experience")
-        check("full-stack-entwicklung in meiner aktuellen position" in low,
-              "P1 describes current full-stack role without naming the employer")
-    for field in ("company_business_or_product", "relevance_to_my_experience"):
-        value = clean(data.get(field)).lower()
-        check(bool(value) and value in low, f"P1 dynamic field {field} rendered")
+        check("auf die stelle als" in low and "aufmerksam geworden" in low,
+              "P1 opens with the role and job source")
+        check("derzeit arbeite ich als senior software engineer" in low,
+              "P1 states the current professional role")
+        check("mit über 9 jahren berufserfahrung" in low,
+              "P1 states 9+ years of experience")
+        check("spezialisiere mich auf full-stack-entwicklung mit react, typescript und node.js" in low,
+              "P1 states the full-stack focus and approved technologies")
+        check("react, typescript und node.js" in low,
+              "P1 names the approved core technologies")
+        check("wartbare architekturen und durchdachte technische entscheidungen" in low,
+              "P1 states the fixed engineering philosophy")
 
     # No fixed sentence from the other language may survive a translation.
     foreign = {

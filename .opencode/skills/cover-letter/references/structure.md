@@ -2,9 +2,7 @@
 
 One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
 language: English or German. German: 250–300 words recommended, 220–350
-allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word
-count, is the hard limit: closing and signature must stay inside the 2.0 cm
-bottom margin. The header, P2, P4 and closing are fixed per language. P2 is identical across applications; only P1 and P3 are company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
+allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word count, is the hard limit: closing and signature must stay inside the 2.0 cm bottom margin. The header, P1, P2, P4 and closing are fixed per language, except for P1's role, company and source fields. P2 is identical across applications. P3 is company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
 
 ## Fixed vs dynamic
 
@@ -13,7 +11,7 @@ bottom margin. The header, P2, P4 and closing are fixed per language. P2 is iden
 | Header, date, margins, signature | fixed | from `cover-letter-personal.json` and config |
 | Company, short name, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
 | Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
-| P1 — experience + role + company relevance | fixed opening/source sentence; dynamic role, company, channel, business/product and experience connection |
+| P1 — role + professional positioning | fixed wording; only role, company and job source are dynamic |
 | P2 — proof | fixed per language | The complete Manulife, AI workflow and PawHaven paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
 | P3 — technical value | dynamic | what your engineering approach brings to the company |
 | P4 — practical details | fixed except for relocation city | The A2 sentence is included only when fluent German is explicitly required. |
@@ -25,9 +23,9 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 ### English (`language: "en"`)
 
-**P1 (3–4 lines, 50–70 words)**
+**P1 (fixed wording; role, company and source are dynamic)**
 
-> With over {years_experience} years of experience in software engineering, including full-stack development in my current role, I bring a strong background in building enterprise applications. I came across the {role} opening at {company_short} on {source}. Your work on {company_business_or_product} particularly interests me because {relevance_to_my_experience}.
+> I came across the {role} opening at {company_short} on {source}. I currently work as a Senior Software Engineer with over 9 years of experience, specializing in full-stack development with React, TypeScript, and Node.js. I value maintainable architecture and thoughtful engineering decisions that improve product quality and user experience.
 
 **P2 (fixed, approximately 115 words)**
 
@@ -48,9 +46,9 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 ### German (`language: "de"`)
 
-**P1 (3–4 lines, 55–75 words)**
+**P1 (fixed wording; role, company and source are dynamic)**
 
-> Mit über {years_experience} Jahren Erfahrung in der Softwareentwicklung, einschließlich Full-Stack-Entwicklung in meiner aktuellen Position, bringe ich fundierte Erfahrung in der Entwicklung von Enterprise-Anwendungen mit. Ich bin auf die Stelle als {role} bei {company_short} auf {source} aufmerksam geworden. Ihre Arbeit an {company_business_or_product} interessiert mich besonders, weil {relevance_to_my_experience}.
+> Ich bin auf die Stelle als {role} bei {company_short} auf {source} aufmerksam geworden. Derzeit arbeite ich als Senior Software Engineer mit über 9 Jahren Berufserfahrung und spezialisiere mich auf Full-Stack-Entwicklung mit React, TypeScript und Node.js. Ich lege Wert auf wartbare Architekturen und durchdachte technische Entscheidungen, die Produktqualität und Nutzererfahrung verbessern.
 
 **P2 (fixed, German equivalent)**
 
@@ -69,38 +67,15 @@ Optional A2 sentence: `Meine Deutschkenntnisse liegen derzeit auf A2-Niveau, und
 Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
 `Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date `6. Dezember 2026`.
 
-### P1 scope — background and relevance, not proof
+### P1 scope — professional positioning
 
-P1 establishes the candidate's broad professional background and the initial connection to the company and role. It is not a place to prove that connection with project details. Keep the existing opening and source sentences concise. The dynamic relevance sentence may describe a broad, authentic connection to the company's business or problem space, but must not introduce:
+P1 uses the same fixed professional-positioning message for every application. Only `role`, `company_short` and `source` vary. It has three functions:
 
-- named employers or projects;
-- specific project responsibilities, implementation details or achievements;
-- metrics, customer counts, platform scale or quantified outcomes;
-- named technologies, frameworks, libraries or a technology-stack list.
+1. identify the specific vacancy and where it was found;
+2. establish the candidate's current Senior Software Engineer role, 9+ years of experience and full-stack focus, including React, TypeScript and Node.js;
+3. communicate a consistent engineering philosophy: maintainable architecture and thoughtful decisions that improve product quality and user experience.
 
-Do not insert `core_tech` into P1 or P2. P2 is fixed; use those technologies in P3 only when they support the company-specific technical contribution. Broad experience areas such as scalable web applications, user-focused digital products or financial technology platforms are acceptable when they genuinely describe the candidate's experience; do not turn them into project claims.
-
-### Both languages
-
-- `company_business_or_product` briefly names the company's actual product, service or business area, grounded in the JD. Aim for 3–8 words.
-- `relevance_to_my_experience` explains the authentic connection to the candidate's actual experience. Aim for 12–25 words; this is a guide, not a rigid limit. Adapt it to the company and role. Never hardcode financial technology for non-fintech companies.
-- Keep the complete third sentence concise (usually around 25–40 words). Do not add claims that are not supported by the CV.
-
-#### Reference examples for the third sentence
-
-**Healthcare**
-
-> Your work on {company_business_or_product} particularly interests me because it involves building reliable software solutions that can make a meaningful difference in people's lives.
-
-**Internet / SaaS**
-
-> Your work on {company_business_or_product} particularly interests me because it aligns with my experience in building scalable web applications and user-focused digital products.
-
-**Financial technology**
-
-> Your work on {company_business_or_product} particularly interests me because it closely aligns with my experience in developing financial technology platforms and investment solutions.
-
-These are reference patterns, not fixed choices. Select and adapt the relevance statement to the employer's real business and the candidate's verifiable experience.
+Do not add company-specific business claims, project evidence, metrics or extra sentences to P1. Company-specific motivation and value belong in P3. P1 states 9+ years of experience and names the approved core technologies; do not add another stack list to it.
 - No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
   want next”.
 - P2 is immutable: do not select, score, map, rewrite, shorten, omit or tailor
@@ -114,7 +89,7 @@ These are reference patterns, not fixed choices. Select and adapt the relevance 
 
 ## Transitions
 
-- P1 → P2: P2 starts with the fixed Manulife experience paragraph; no transition
+- P1 → P2: P2 starts with the fixed investment-transaction experience paragraph; no transition
   phrase or JD-specific selection is generated.
 - P2 → P3: P3 starts with the technical-value sentence (`I would bring to …` /
   `Ich bringe … mit`), moving from the fixed professional background to the

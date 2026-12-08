@@ -58,7 +58,7 @@ tailor P2 based on JD requirements.**
 - `jd_requirements` — the 2 selected requirements that guide P3, written as
   short noun phrases **in the letter language**. They are not mapped to P2.
 - `jd.txt` — the full posting, saved next to the letter. The alignment gate needs
-  it for P1/P3 relevance checks; without it the letter fails. If the posting
+  it for P3 contribution checks; without it the letter fails. If the posting
   cannot be fetched, reuse another city's JD only when the company and role are
   confirmed identical, otherwise set `jd_unverified` and stop.
 - `gap` — unsupported requirements, for the review only.

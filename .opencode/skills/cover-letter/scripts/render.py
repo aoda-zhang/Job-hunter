@@ -92,18 +92,18 @@ P2_FIXED = {
 # same four-paragraph structure in that language; only the dynamic fields change.
 P1 = {
     "en": (
-        "With over {years_experience} years of experience in software engineering, including "
-        "full-stack development in my current role, I bring a strong background in building "
-        "enterprise applications. I came across the {role} opening at {company_short} on {source}. "
-        "Your work on {company_business_or_product} particularly interests me because "
-        "{relevance_to_my_experience}."
+        "I came across the {role} opening at {company_short} on {source}. "
+        "I currently work as a Senior Software Engineer with over 9 years of experience, "
+        "specializing in full-stack development with React, TypeScript, and Node.js. "
+        "I value maintainable architecture and thoughtful engineering decisions that improve "
+        "product quality and user experience."
     ),
     "de": (
-        "Mit über {years_experience} Jahren Erfahrung in der Softwareentwicklung, einschließlich "
-        "Full-Stack-Entwicklung in meiner aktuellen Position, bringe ich fundierte Erfahrung in der "
-        "Entwicklung von Enterprise-Anwendungen mit. Ich bin auf die Stelle als {role} bei "
-        "{company_short} auf {source} aufmerksam geworden. Ihre Arbeit an {company_business_or_product} "
-        "interessiert mich besonders, weil {relevance_to_my_experience}."
+        "Ich bin auf die Stelle als {role} bei {company_short} auf {source} aufmerksam geworden. "
+        "Derzeit arbeite ich als Senior Software Engineer mit über 9 Jahren Berufserfahrung "
+        "und spezialisiere mich auf Full-Stack-Entwicklung mit React, TypeScript und Node.js. "
+        "Ich lege Wert auf wartbare Architekturen und durchdachte "
+        "technische Entscheidungen, die Produktqualität und Nutzererfahrung verbessern."
     ),
 }
 P4 = {

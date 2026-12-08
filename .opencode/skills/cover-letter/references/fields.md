@@ -18,8 +18,6 @@ that language — the renderer assembles, it does not translate.
   "core_tech": "React, TypeScript, Node.js",
   "source": "LinkedIn",
   "salutation": "Guten Tag Simon Meyer,",
-  "company_business_or_product": "Ihre digitalen Gesundheitsplattformen",
-  "relevance_to_my_experience": "sie mit meiner Erfahrung in der Entwicklung skalierbarer Webanwendungen verbunden sind",
   "contribution": "Ich bringe bei Gofore einen pragmatischen, durchgängigen Engineering-Ansatz ein: Anforderungen verstehen, sie in wartbare technische Lösungen übersetzen und Verantwortung für Implementierung und Auslieferung übernehmen. Meine Erfahrung in Frontend- und Backend-Entwicklung, automatisierten Tests und KI-gestütztem Engineering ermöglicht es mir, in unterschiedlichen Phasen Ihrer Kundenprojekte einen Beitrag zu leisten.",
   "jd_requirements": [
     "Frontend- und Backend-Entwicklung",
@@ -30,7 +28,7 @@ that language — the renderer assembles, it does not translate.
 }
 ```
 
-For an English JD use `"language": "en"`, `"jd_language": "English"` and English dynamic values. P2 is inserted as a fixed paragraph and is independent of the JD. The three English reference patterns for healthcare, internet/SaaS and financial technology are documented in `structure.md`. Adapt them to the actual employer and the candidate's broad experience; do not select an industry pattern mechanically. P1 must not contain project details, metrics, quantified outcomes or named technologies.
+For an English JD use `"language": "en"`, `"jd_language": "English"` and English dynamic values. P1 uses the fixed professional-positioning wording in `render.py`, with only the role, company name and job source varying. P2 is inserted as a fixed paragraph and is independent of the JD.
 
 ## Fields
 
@@ -48,8 +46,6 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `jd_requires_fluent_german` | no | derived from JD | `true` only for an explicit fluent-German requirement; controls the optional A2 sentence in P4. |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
-| `company_business_or_product` | yes | dynamic | concise description of the company's actual product, service or business area; aim for 3–8 words, grounded in the JD |
-| `relevance_to_my_experience` | yes | dynamic | authentic connection to the candidate's experience; aim for 12–25 words (guideline, not a hard limit) |
 | `contribution` | yes | dynamic | technical value to this company, no company encyclopedia, no repeated numbers |
 | `jd_requirements` | yes | dynamic | 2 relevant JD requirements used only to ground the company-specific P3 contribution; they are not mapped to or evaluated against P2 |
 | `approved` | no | local | `true` once the user has accepted the letter; batch runs must not overwrite it |
@@ -60,9 +56,8 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 Fixed outside the JSON: header, date, margins, P4 template, closing and signature — once per language in `scripts/render.py`.
 
 `jd.txt` holds the full posting text (not a summary). `alignment.py` uses it to
-check that the selected `jd_requirements`, `core_tech`, and
-`company_business_or_product` are grounded in the posting and that P3's
-`contribution` reflects the selected requirements. P2 is excluded from this
+check that the selected `jd_requirements` and `core_tech` are grounded in the
+posting and that P3's `contribution` reflects the selected requirements. P2 is excluded from this
 alignment check. A letter without `jd.txt` is not checkable and therefore fails.
 
 Personal facts (first/last name, job title, years, Manulife achievements, work
