@@ -59,7 +59,7 @@ PAWHAVEN_URL = "https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS"
 
 P2_FIXED = {
     "en": (
-        "At Manulife, I have contributed to the end-to-end delivery of core investment "
+        "Over the past five years, I have contributed to the end-to-end delivery of core investment "
         "transaction capabilities, designing and developing reusable modules across "
         "React frontends and Node.js backends for a platform serving millions of investors "
         "and advisers across 5 markets. I also built a multi-agent AI engineering workflow "
