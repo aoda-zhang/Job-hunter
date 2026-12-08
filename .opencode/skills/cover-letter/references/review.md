@@ -14,7 +14,8 @@ suffix anywhere in the title, `jd_requirements` count and JD grounding, one
 page, the language's word limit
 (German 250–300 recommended / 220–350 allowed; English 200–280 recommended / 200–300 allowed), **grammar**, banned phrases, no fixed sentence from
 the other language, no Newegg/Hucai, repeated five-word phrases, P1 content,
-personalised salutation, **P3 names the company**, contains company-specific context, and the contribution and city appear in the PDF.
+personalised salutation, contribution length, JD vocabulary overlap, and the contribution and city appear in the PDF. The script does **not**
+verify that P3 contains accurate company-specific context or names the company.
 
 For a batch, run `scripts/check_batch.py <run-folder>` as well: it fails when two
 letters in the same run share the same P3.
@@ -55,7 +56,12 @@ the company-specific content; its `contribution` is checked for JD relevance.
 P3 drafting does not consult the CV: use one relevant page on the official
 company website and the JD to understand the role context. Research should take
 approximately 3–5 minutes; do not seek additional sources once these provide
-enough context. See `p3-guidance.md` for the lightweight process and examples.
+enough context. **Company-specificity and factual accuracy are manual review
+items, not automated checks:** confirm that P3 names the company, describes a
+detail supported by the official website, explains a specific interest, and
+states a plausible broad contribution. The automated alignment check only
+verifies JD vocabulary overlap; it does not validate company research. See
+`p3-guidance.md` for the lightweight process and examples.
 
 ## 2. Simple Germany checklist (read every line)
 
@@ -86,9 +92,9 @@ enough context. See `p3-guidance.md` for the lightweight process and examples.
 
 | Check | Pass condition |
 |---|---|
-| Company motivation | P3 connects verified company context with a specific reason for interest and a plausible, broad contribution |
+| Company motivation (manual) | P3 names the company, connects a verified detail from its official website with a specific reason for interest and a plausible, broad contribution; this is not validated by `check_letter.py` |
 | Role alignment | P1 names the actual job |
-| Accuracy | company facts are traceable to the official company website or the JD; P3 does not invent company needs, product facts or personal experience |
+| Accuracy (manual) | company facts are traceable to the official company website or the JD; P3 does not invent company needs, product facts or personal experience |
 | Research scope | research uses one relevant official company page and the JD, stopping when sufficient context is available; no broad research or extra source gathering |
 | Fullstack | a fullstack JD/title names React, TypeScript and Node.js in `core_tech` |
 | Location | `company_city` is a city, never a region |
