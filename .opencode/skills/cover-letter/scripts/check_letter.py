@@ -29,6 +29,7 @@ from render import (
     EVIDENCE_BY_LANG,
     EVIDENCE_FULL,
     EVIDENCE_LEAD,
+    PAWHAVEN_FIXED,
     WORD_LIMITS,
     clean,
     normalize_jd_language,
@@ -62,7 +63,7 @@ STOP = {
 }
 
 PAW_LABELS = {
-    "en": ("outside work", "personal", "open-source", "own time"),
+    "en": ("outside work", "outside my professional work", "personal", "open-source", "own time"),
     "de": ("neben meiner arbeit", "nebenbei", "persönlich", "open-source", "freizeit", "eigenes projekt", "privat"),
 }
 
@@ -78,7 +79,7 @@ def main() -> int:
 
     required = (
         "company", "company_short", "role", "company_city", "core_tech", "source",
-        "company_model", "value_offer", "contribution", "language", "jd_language",
+        "opening", "company_motivation", "contribution", "language", "jd_language",
     )
     missing = [k for k in required if not clean(data.get(k))]
     check(not missing, "required fields present", ", ".join(missing))
@@ -166,10 +167,10 @@ def main() -> int:
     jd_req = [clean(x) for x in (data.get("jd_requirements") or []) if clean(x)]
     check(len(jd_req) == 2, "jd_requirements has 2 entries", str(len(jd_req)))
 
-    model = clean(data.get("company_model"))
-    check(len(model.split()) >= 6, "company_model has enough detail", model)
-    value = clean(data.get("value_offer"))
-    check(len(value.split()) >= 2 or len(value) >= 12, "value_offer has enough detail", value)
+    opening = clean(data.get("opening"))
+    motivation = clean(data.get("company_motivation"))
+    check(len(opening.split()) >= 8, "opening is a substantive role-fit sentence", opening)
+    check(len(motivation.split()) >= 8, "company_motivation is a substantive company-specific sentence", motivation)
     contribution = clean(data.get("contribution"))
     check(len(contribution.split()) >= 8, "contribution has enough detail", contribution)
 
@@ -184,7 +185,9 @@ def main() -> int:
     text = re.sub(r"\s+", " ", " ".join(page.get_text() for page in doc))
     low = text.lower()
     check("pawhaven" in low and any(w in low for w in PAW_LABELS[lang]),
-          "PawHaven fixed sentence is present and labelled")
+          "PawHaven fixed paragraph is present and labelled")
+    check(PAWHAVEN_FIXED[lang].lower() in low,
+          "PawHaven paragraph matches the fixed end-to-end/motivation wording")
 
     check(doc.page_count == 1, "one page", f"{doc.page_count} pages")
 
@@ -232,17 +235,16 @@ def main() -> int:
             check(not any(t in sal for t in ("herr", "frau", "mr.", "ms.")),
                   "salutation has no gender title", salutation)
 
-    first_name = clean(data.get("first_name"))
-    if not first_name:
-        from render import load_config
-
-        first_name = clean(load_config().get("applicant", {}).get("firstName"))
+    check(opening.lower() in low, "P1 role-fit opening is rendered")
+    check(motivation.lower() in low, "P3 company motivation is rendered")
     if lang == "en":
-        check(("my name is " + first_name.lower()) in low, "P1 introduces the candidate by name")
-        check("i am confident" in low, "P1 contains a confident contribution")
+        source_sentence = (
+            f"i came across the {role.lower()} opening at "
+            f"{clean(data.get('company_short')).lower()} on {clean(data.get('source')).lower()}"
+        )
+        check(source_sentence in low, "P1 uses the concise job-source sentence")
     else:
-        check(("ich bin " + first_name.lower()) in low, "P1 introduces the candidate by name")
-        check("ich bin überzeugt" in low, "P1 contains a confident contribution")
+        check(clean(data.get("source")).lower() in low, "P1 identifies the job source")
 
     # No fixed sentence from the other language may survive a translation.
     foreign = {
@@ -276,9 +278,9 @@ def main() -> int:
     # company-name swap. The company name is mandatory, and at least two
     # non-generic content terms must come from this JD.
     company = clean(data.get("company_short")) or clean(data.get("company"))
-    contribution_text = clean(data.get("contribution"))
-    check(bool(company) and company.lower() in contribution_text.lower(),
-          "P3 names the company", company or "(company missing)")
+    motivation_text = clean(data.get("company_motivation"))
+    check(bool(company) and company.lower() in motivation_text.lower(),
+          "P3 company motivation names the company", company or "(company missing)")
 
     jd_text = load_jd(data, path.parent) or ""
     jd_terms = content_tokens(jd_text)
@@ -302,11 +304,11 @@ def main() -> int:
         "baue", "bauen", "baut", "nutze", "nutzen", "nutzt", "kenne", "kennen",
     }
     specific = [
-        t for t in content_tokens(contribution_text)
+        t for t in content_tokens(motivation_text)
         if len(t) >= 5 and t not in generic_p3 and any(term_in(t, jt) for jt in jd_terms)
     ]
-    check(len(specific) >= 2, "P3 uses at least 2 JD-specific terms",
-          ", ".join(specific[:8]) or "none")
+    check(len(set(specific)) >= 2, "P3 company motivation uses at least 2 JD-specific terms",
+          ", ".join(dict.fromkeys(specific[:8])) or "none")
     check(clean(data.get("source")).lower() in low, "source rendered")
 
     copied = []
