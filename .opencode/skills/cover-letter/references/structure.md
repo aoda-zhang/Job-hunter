@@ -1,12 +1,15 @@
-# Cover letter structure (fixed skeleton)
+# Cover letter structure (JD-driven skeleton)
 
 One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
 language: English or German. German: 250–300 words recommended, 220–350
-allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word
-count, is the hard limit: closing and signature must stay inside the 2.0 cm
-bottom margin. The header, the
-final paragraph and the closing are fixed per language; the company-specific
-content, the two Manulife proof points and the fixed PawHaven sentence change.
+allowed. English: 200–280 words recommended, 200–306 allowed. The layout, not
+the word count, is the hard limit: closing and signature must stay inside the
+2.0 cm bottom margin.
+
+The argument follows the German cover-letter guidance in JACVault's
+[German Cover Letter (Anschreiben)](https://jacvault.de/en/guides/german-cover-letter-anschreiben/):
+why this role → why you, with proof → why this company → practical closing.
+This is editorial guidance, not a legal or mandatory DIN rule.
 
 ## Fixed vs dynamic
 
@@ -15,93 +18,122 @@ content, the two Manulife proof points and the fixed PawHaven sentence change.
 | Header, date, margins, signature | fixed | from `cover-letter-personal.json` and config |
 | Company, short name, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
 | Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
-| P1 — who + why company/role | dynamic | first name, role, source, why, confident contribution |
-| P2 — proof | dynamic + fixed | 2 Manulife proof points with results; P2 ends with the fixed PawHaven sentence (with GitHub link) |
-| P3 — technical value | dynamic | what your engineering approach brings to the company |
-| P4 — practical details | fixed | German A2, English, work permit, relocation, notice, interview, thanks |
+| P1 — why this role | dynamic | evidence-backed opening + concise job-source sentence |
+| P2 — why you | fixed evidence + fixed personal project | Manulife evidence by angle, quality statement, and PawHaven in every letter |
+| P3 — why this company / what you bring | dynamic | company-specific motivation + role-relevant technical contribution |
+| P4 — practical details | fixed | German A2, English, work permit, relocation, notice, interview |
 
 ## Paragraph formulas
 
-Both languages share one structure. The fixed skeleton lives in `render.py`;
-`{…}` are the JSON fields. All dynamic fields are written in the letter language.
+Both languages share one argument. The fixed skeleton lives in `render.py`;
+`{…}` are JSON fields. All dynamic fields are written in the JD's language.
 
 ### English (`language: "en"`)
 
-**P1 (3–4 lines, 50–70 words)**
+**P1 (2–3 lines, 30–50 words) — why this role**
 
-> My name is {first_name}. I am a {job_title} with over {years_experience} years of experience developing scalable enterprise software projects with {core_tech}. I am applying for the {role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can contribute. I have done this work for many years, most recently at {current_company}, and I am confident that I can offer the same {value_offer} to your teams.
+> {opening} I came across the {role} opening at {company_short} on {source}.
 
-**P2 (5–6 lines, 70–90 words)**
+`opening` is one evidence-backed sentence. It should lead with the strongest
+match between the candidate's real experience and the role's most important
+requirement. Mention 9+ years only when it strengthens the seniority match or
+the JD explicitly values experience length. If used, describe it as overall
+software-engineering experience, not years in a specific stack or domain unless
+the CV supports that. Do not begin with the candidate's name, a generic
+application statement, or a list of technologies.
 
-> During the past five years, {proof 1} {proof 2} {proof 3}
+**P2 (6–8 lines, 90–115 words) — why you, with proof**
 
-**P3 (5–6 lines, 60–80 words)**
+> At Manulife, {proof 1} {proof 2 / quality statement} {fixed PawHaven paragraph}
 
-> {contribution}
+The renderer selects the Manulife proof and quality sentence by angle, then
+always appends the fixed PawHaven paragraph. PawHaven must remain in every
+letter: it demonstrates independent delivery from product concept through
+frontend and backend implementation, and communicates genuine personal
+motivation. Do not remove it or make it conditional.
 
-**P4 (3–4 lines, 50–65 words)** — fixed
+**P3 (5–7 lines, 65–90 words) — why this company and what you bring**
 
-> My German is at A2 and improving, and my working language is English. I can provide my own visa/work permit for Germany and do not require visa sponsorship. I am ready to relocate to {relocation_city}, and my notice period is 30 days. I would be glad to discuss how I can contribute to your client projects in an interview. You can reach me via WhatsApp or email using the contact details provided above. Thank you for your time and consideration.
+> {company_motivation} {contribution}
+
+`company_motivation` explains why this company's actual product, business model
+or engineering challenge interests the candidate. It must be grounded in
+company/JD facts, not generic praise. `contribution` explains how the
+candidate's relevant engineering experience can help the team. Do not repeat
+P2's achievements or metrics.
+
+**P4 (3–4 lines, 40–55 words) — practical closing**
+
+> English is my working language, and I am currently improving my German (A2 level). I hold a valid German work permit and do not require visa sponsorship. I am willing to relocate to {relocation_city}, and my notice period is 30 days. I would welcome the opportunity to discuss the role in an interview.
 
 Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
-`Kind regards` · date `6 December 2026`.
+`Kind regards` · date in English format.
 
 ### German (`language: "de"`)
 
-**P1 (3–4 lines, 55–75 words)**
+**P1 (2–3 lines, 30–50 words) — warum diese Stelle**
 
-> Ich bin {first_name}, {job_title} mit über {years_experience} Jahren Erfahrung in der Entwicklung skalierbarer Enterprise-Software mit {core_tech}. Ich bewerbe mich um die Stelle als {role} bei {company_short}; ich habe sie auf {source} gefunden. {company_model}, entspricht genau meiner Arbeitsweise. Diese Arbeit mache ich seit vielen Jahren, zuletzt bei {current_company}, und ich bin überzeugt, dass ich {value_offer} auch in Ihren Teams übernehmen kann.
+> {opening} Ich bin auf die Ausschreibung für die Position als {role} bei {company_short} auf {source} aufmerksam geworden.
 
-**P2 (5–6 lines, 75–95 words)**
+`opening` is one evidence-backed sentence written naturally in German. It
+leads with the strongest real match to the role. Mention 9+ years only when
+relevant to the stated seniority/experience requirement, and describe them as
+overall experience in software engineering.
 
-> In den vergangenen fünf Jahren {proof 1} {proof 2} {proof 3}
+**P2 (6–8 lines, 95–120 words) — warum Sie, mit Belegen**
 
-**P3 (5–6 lines, 65–85 words)**
+> Bei Manulife {proof 1} {proof 2 / quality statement} {fixed PawHaven paragraph}
 
-> {contribution}
+The renderer always appends the fixed PawHaven paragraph in German. It must
+describe independent frontend/backend delivery and the personal motivation
+behind the animal-rescue project.
 
-**P4 (3–4 lines, 50–65 words)** — fixed
+**P3 (5–7 lines, 65–90 words) — warum dieses Unternehmen und Ihr Beitrag**
 
-> Mein Deutsch ist auf A2-Niveau, und ich verbessere es kontinuierlich; meine Arbeitssprache ist Englisch. Ich kann meinen eigenen Aufenthaltstitel mit Arbeitserlaubnis für Deutschland vorlegen und bin nicht auf ein Visa-Sponsoring angewiesen. Ich bin bereit, nach {relocation_city} umzuziehen; meine Kündigungsfrist beträgt 30 Tage. Gerne bespreche ich in einem Gespräch, wie ich zu Ihren Kundenprojekten beitragen kann. Sie erreichen mich per WhatsApp oder E-Mail über die oben genannten Kontaktdaten. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung.
+> {company_motivation} {contribution}
+
+`company_motivation` is a company-specific reason grounded in the JD or verified
+company information. `contribution` explains the relevant engineering value
+the candidate can bring. Avoid generic praise and repetition of P2.
+
+**P4 (3–4 lines, 45–60 words) — praktische Angaben und Abschluss**
+
+> Englisch ist meine Arbeitssprache, und ich verbessere derzeit meine Deutschkenntnisse (A2-Niveau). Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und benötige kein Visum-Sponsoring. Ich bin bereit, nach {relocation_city} umzuziehen; meine Kündigungsfrist beträgt 30 Tage. Gerne bespreche ich in einem persönlichen Gespräch, wie ich Ihr Team unterstützen kann.
 
 Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
-`Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date `6. Dezember 2026`.
-
-The German `{company_model}` is a noun phrase that the template closes with a
-comma before `entspricht genau meiner Arbeitsweise`: `Ihr Ansatz, ein
-Kundenproblem von der ersten Idee bis zum stabilen Betrieb zu begleiten`.
-`{value_offer}` is the object of `übernehmen` (`dieselbe End-to-End-Verantwortung`).
+`Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date
+`6. Dezember 2026` (unless an explicit date is supplied).
 
 ### Both languages
 
-- `company_model` is the JD phrase describing how the company works (English:
-  “Your model of taking a client problem from the first requirement to
-  production”; German: the same phrase in German).
-- `value_offer` is what you bring (e.g. “end-to-end ownership” / “End-to-End-Verantwortung”).
-- No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
-  want next”.
-- P2: 2 Manulife proof points, each with a result, then the fixed PawHaven
-  sentence (with GitHub link); no skills list, no stack dump.
-- PawHaven is labelled `Outside work` / `personal` / `open-source` (German:
-  `Neben meiner Arbeit` / `persönlich` / `Open-Source`).
-- The 2 proof points answer the 2 `jd_requirements`; the fixed PawHaven sentence
-  closes P2 and is not mapped to a requirement.
-- P3 is one technical-value paragraph: your end-to-end engineering approach and
-  how it helps the company's client projects. It must name the company and at
-  least two JD-specific business/domain facts; a paragraph that still works
-  after replacing the company name fails the check. No company encyclopedia
-  (experts, cities, founding year); no repeated numbers from P2.
+- `opening` is a complete, evidence-backed sentence, tailored to the role's
+  highest-priority requirement. It is not a generic professional summary.
+- The concise source sentence is retained in P1:
+  `I came across the {role} opening at {company_short} on {source}.`
+  For German letters, use the natural German equivalent.
+- The source sentence is a standard pattern for job-board channels such as
+  LinkedIn or StepStone; adapt the preposition if the source is a referral.
+- P2 contains the selected Manulife proof, the fixed quality statement, and
+  PawHaven. PawHaven is always included and is not mapped to a JD requirement.
+- The fixed PawHaven wording must state that the candidate independently took
+  the animal-rescue product from concept through frontend and backend delivery,
+  and briefly convey why the project matters personally.
+- P3 is the only paragraph for the company's specific motivation and the
+  candidate's forward-looking contribution. It must contain company-specific
+  facts and explain a credible connection to the candidate's experience.
+- A sentence that still works after swapping the company name is too generic.
+- No stack dump, no company encyclopedia, no unsupported skills or metrics.
 
 ## Transitions
 
-- P1 → P2: the fixed lead `During the past five years,` / `In den vergangenen
-  fünf Jahren` continues from P1's “I have done that work at Manulife”.
-- P2 → P3: start P3 with the technical-value sentence (`I would bring to …` /
-  `Ich bringe … mit`), which moves from proof to what you would contribute.
-- P3 → P4: the fixed practical paragraph starts with the language/visa details.
+- P1 → P2: P1 establishes role fit; P2 begins with the concrete Manulife
+  evidence, introduced by `At Manulife,` / `Bei Manulife`.
+- P2 → P3: move from proven experience to why this company's work matters and
+  how the candidate can contribute.
+- P3 → P4: move from company-specific value to practical details and interview.
 
-The four paragraphs must read as one argument: motivation → proof → value →
-logistics. A paragraph that works after swapping the company name is too generic.
+The four paragraphs must read as one argument: role fit → proof → company
+motivation/value → logistics.
 
 ## Page geometry (DIN 5008 Form B)
 
@@ -112,6 +144,6 @@ logistics. A paragraph that works after swapping the company name is too generic
 | top | 4.5 cm letterhead zone (sender block sits in it) | `SENDER_Y` / address field |
 | bottom | 2.0 cm minimum | pre-flight check in `render.py` |
 
-The renderer measures the four paragraphs before drawing and raises an error when
-the closing and signature would cross the bottom margin; it never lets the
+The renderer measures the four paragraphs before drawing and raises an error
+when the closing and signature would cross the bottom margin; it never lets the
 signature slide into the margin. `render.py` also refuses more than one page.
