@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Preview rendered cover letters without touching the originals.
 
-P2 is identical across applications (apart from the JD language), so previews
-show the rendered letter without evidence-pair or angle labels.
+P2 is identical across applications in the same language, so previews show each
+rendered letter directly.
 
 Usage:
     python3 .opencode/skills/cover-letter/scripts/preview.py <run-folder | letter.json>
