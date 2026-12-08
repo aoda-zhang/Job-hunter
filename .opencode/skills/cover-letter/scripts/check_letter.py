@@ -83,6 +83,14 @@ def main() -> int:
     missing = [k for k in required if not clean(data.get(k))]
     check(not missing, "required fields present", ", ".join(missing))
 
+    business_words = len(clean(data.get("company_business_or_product")).split())
+    check(3 <= business_words <= 8,
+          "company_business_or_product is concise (3–8 words)",
+          f"{business_words} words")
+    relevance_words = len(clean(data.get("relevance_to_my_experience")).split())
+    if not 12 <= relevance_words <= 25:
+        print(f"WARN  relevance_to_my_experience is outside the 12–25 word guideline ({relevance_words} words); review for concision, but this is not a hard failure")
+
     # Language: one letter language, derived from the JD, never chosen freely.
     raw_lang = clean(data.get("language"))
     try:
