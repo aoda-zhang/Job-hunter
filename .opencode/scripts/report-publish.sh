@@ -11,7 +11,7 @@
 #
 # A run folder is published as a filtered tree: only report artifacts
 # (report.md, job-audit.md, per-vacancy
-# fields.json / cover-letter.json / *.pdf) are copied. Hidden scratch files
+# fields.json / cover-letter.json / jd.txt / *.pdf) are copied. Hidden scratch files
 # (.step2.py, .q1.tsv, .DS_Store, ...) never reach the report repo. A legacy
 # destination ending in report.md publishes the folder that contains it, so old
 # invocations keep working without creating a directory named report.md.
@@ -117,7 +117,7 @@ prune_report_repo() {
       .*) rm -f "$f"; continue ;;
     esac
     case "$rel" in
-      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json) ;;
+      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
       *) rm -f "$f" ;;
     esac
   done < <(find reports -type f 2>/dev/null)
@@ -135,7 +135,7 @@ copy_report_tree() {
       .*) skipped=$((skipped + 1)); continue ;;
     esac
     case "$rel" in
-      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json) ;;
+      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
       *) skipped=$((skipped + 1)); continue ;;
     esac
     mkdir -p "$target/${rel:h}"
