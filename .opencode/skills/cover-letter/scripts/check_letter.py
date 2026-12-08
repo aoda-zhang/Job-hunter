@@ -78,7 +78,7 @@ def main() -> int:
 
     required = (
         "company", "company_short", "role", "company_city", "core_tech", "source",
-        "company_model", "value_offer", "contribution", "language", "jd_language",
+        "company_business_or_product", "relevance_to_my_experience", "contribution", "language", "jd_language",
     )
     missing = [k for k in required if not clean(data.get(k))]
     check(not missing, "required fields present", ", ".join(missing))
@@ -166,10 +166,6 @@ def main() -> int:
     jd_req = [clean(x) for x in (data.get("jd_requirements") or []) if clean(x)]
     check(len(jd_req) == 2, "jd_requirements has 2 entries", str(len(jd_req)))
 
-    model = clean(data.get("company_model"))
-    check(len(model.split()) >= 6, "company_model has enough detail", model)
-    value = clean(data.get("value_offer"))
-    check(len(value.split()) >= 2 or len(value) >= 12, "value_offer has enough detail", value)
     contribution = clean(data.get("contribution"))
     check(len(contribution.split()) >= 8, "contribution has enough detail", contribution)
 
@@ -238,11 +234,18 @@ def main() -> int:
 
         first_name = clean(load_config().get("applicant", {}).get("firstName"))
     if lang == "en":
-        check(("my name is " + first_name.lower()) in low, "P1 introduces the candidate by name")
-        check("i am confident" in low, "P1 contains a confident contribution")
+        check("years of experience in software engineering" in low,
+              "P1 states overall software-engineering experience")
+        check("full-stack development in my current role" in low,
+              "P1 describes current full-stack role without naming the employer")
     else:
-        check(("ich bin " + first_name.lower()) in low, "P1 introduces the candidate by name")
-        check("ich bin überzeugt" in low, "P1 contains a confident contribution")
+        check("jahren erfahrung in der softwareentwicklung" in low,
+              "P1 states overall software-engineering experience")
+        check("full-stack-entwicklung in meiner aktuellen position" in low,
+              "P1 describes current full-stack role without naming the employer")
+    for field in ("company_business_or_product", "relevance_to_my_experience"):
+        value = clean(data.get(field)).lower()
+        check(bool(value) and value in low, f"P1 dynamic field {field} rendered")
 
     # No fixed sentence from the other language may survive a translation.
     foreign = {
