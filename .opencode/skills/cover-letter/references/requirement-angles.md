@@ -14,10 +14,9 @@ Global rules:
   closest of the three; the role title and the two `jd_requirements` decide, not
   keyword presence.
 - Every number in P2 already exists in the CV.
-- P2 always ends with the fixed PawHaven paragraph (GitHub link). It explicitly
-  demonstrates independent delivery from product concept through frontend and
-  backend implementation, and communicates the user's personal motivation for
-  the animal-rescue project. It is never removed or made conditional.
+- P2 always ends with the fixed PawHaven paragraph (GitHub link). It explicitly demonstrates independent full-stack product delivery with
+  React, TypeScript and NestJS, including frontend, backend services, APIs and
+  real animal-rescue workflows. It is never removed or made conditional.
 - P2 begins with `At Manulife,` in English and `Bei Manulife` in German.
   Newegg and Hucai are never mentioned.
 
