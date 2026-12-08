@@ -235,17 +235,37 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
     if ungrounded:
         issues.append(f"core_tech not in the JD: {', '.join(ungrounded)}")
 
-    model_tokens = content_tokens(normalize(data.get("company_model")))
-    if model_tokens:
-        model_grounded = covers(model_tokens, jd_tokens)
-        if len(model_grounded) / len(model_tokens) < 0.7:
-            missing = [t for t in model_tokens if t not in model_grounded]
-            issues.append(f"company_model is not grounded in the JD; missing {missing}")
-
-    contribution_tokens = content_tokens(normalize(data.get("contribution")))
     req_union: list[str] = []
     for requirement in requirements:
         req_union.extend(content_tokens(requirement))
+
+    opening_tokens = content_tokens(normalize(data.get("opening")))
+    if not opening_tokens:
+        issues.append("opening is missing or has no meaningful content")
+    elif not covers(req_union, opening_tokens):
+        issues.append("opening does not connect to either selected JD requirement")
+
+    motivation = normalize(data.get("company_motivation"))
+    motivation_tokens = content_tokens(motivation)
+    company = normalize(data.get("company_short") or data.get("company"))
+    if not motivation_tokens:
+        issues.append("company_motivation is missing or has no meaningful content")
+    if company and company.lower() not in motivation.lower():
+        issues.append("company_motivation must name the company")
+    if motivation_tokens:
+        motivation_grounded = covers(motivation_tokens, jd_tokens)
+        grounded_ratio = len(set(motivation_grounded)) / max(1, len(set(motivation_tokens)))
+        specific_terms = [
+            token for token in dict.fromkeys(motivation_tokens)
+            if any(term_in(token, jd_token) for jd_token in jd_tokens)
+        ]
+        if grounded_ratio < 0.45 or len(set(specific_terms)) < 2:
+            issues.append(
+                "company_motivation must use at least two company/JD-specific facts "
+                f"grounded in the posting (matched {sorted(set(specific_terms))})"
+            )
+
+    contribution_tokens = content_tokens(normalize(data.get("contribution")))
     if contribution_tokens and not covers(req_union, contribution_tokens):
         issues.append("contribution shares no content word with any JD requirement")
 
