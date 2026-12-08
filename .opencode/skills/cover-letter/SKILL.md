@@ -1,6 +1,6 @@
 ---
 name: cover-letter
-description: Fill the fixed four-paragraph cover-letter template from a small JSON file, in the JD's language (English or German), using a JD analysis and evidence bank. Personal facts stay fixed; only company/JD fields change.
+description: Generate a JD-driven four-paragraph cover letter in the JD's language (English or German), using verified candidate evidence and company-specific motivation. Personal facts stay fixed; role-fit and company fields are tailored to each vacancy.
 ---
 
 # Cover Letter
@@ -29,12 +29,14 @@ This file is the index. Read only the reference the current step needs.
    Exactly three: `fullstack`, `frontend`, `ai`. A pure Node.js backend role is
    `fullstack`. Decide from the JD (role title + the two requirements), not from
    keyword presence. Write `angle` to the JSON.
-3. **P2 is fixed** → `references/evidence-bank.md`
-   The script inserts the angle's bullets plus the fixed quality / PawHaven
-   sentences. Do not write proof sentences and do not pick evidence ids.
+3. **P2 evidence is controlled** → `references/evidence-bank.md`
+   The script inserts the angle's Manulife evidence, the fixed quality statement,
+   and the fixed PawHaven paragraph. PawHaven is intentionally retained in every
+   letter because it demonstrates independent frontend/backend delivery and
+   personal motivation. Do not write the fixed proof sentences.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
-   `company_city`, `core_tech`, `source`, `company_model`, `value_offer`,
+   `company_city`, `core_tech`, `source`, `opening`, `company_motivation`,
    `contribution`, `angle`, `jd_requirements`, `requirement_map`, `salutation`.
    `angle` is required; `evidence_ids` and `proof_points` are legacy and ignored.
    Every free-text value is written in `language`: for `de` the
@@ -63,9 +65,9 @@ This file is the index. Read only the reference the current step needs.
 |---|---|
 | Header, date, signature, closing | fixed per language |
 | Company, short name, role, city | dynamic |
-| P1 — who + why company/role | dynamic (`company_model` + `value_offer`) |
-| P2 — proof | fixed by `angle` in the renderer + fixed PawHaven sentence |
-| P3 — technical value | dynamic (`contribution`) |
+| P1 — why this role | dynamic, evidence-backed `opening` + job-source sentence |
+| P2 — why you | fixed by `angle` + fixed quality statement + fixed PawHaven paragraph |
+| P3 — why this company / what you bring | dynamic `company_motivation` + `contribution` |
 | P4 — German, visa, relocation, notice, contact | fixed per language |
 
 The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_LEAD`,
@@ -80,8 +82,9 @@ sentence and an English letter no German one; the checker enforces this.
   gate (`scripts/alignment.py`) verifies: the requirement is grounded in `jd.txt`
   (≥70% of its content words) and its `jd_quote` is verbatim; the mapped
   evidence clause actually shows the requirement; the mapping is one-to-one and
-  uses the angle's 1–2 Manulife ids; `core_tech` appears in the JD; `company_model` is
-  grounded in the JD; `contribution` reuses requirement vocabulary. A missing
+  uses the angle's 1–2 Manulife ids; `core_tech` appears in the JD; `opening` connects to a selected requirement;
+  `company_motivation` is grounded in company/JD facts; and `contribution`
+  reuses requirement vocabulary. A missing
   `jd.txt` fails the letter.
 - **The letter is machine-checked, not hand-checked.** `check_letter.py` runs
   LanguageTool (de-DE for German, en-US for English) and the matching
@@ -95,9 +98,10 @@ sentence and an English letter no German one; the checker enforces this.
   a mismatch. Never send an English letter to a German JD or the reverse.
 - **Evidence follows the angle.** `fullstack` → **M1** (`designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets`); `frontend` → **M2** (frontend onboarding migration + Node.js API, 1,000+ customers/month); `ai` → **M1 + M5** (multi-agent Copilot workflow, 3 teams). P2 is fixed in `render.py` and ends with the fixed PawHaven sentence. Never write the proof text, never 3 Manulife, no Newegg/Hucai.
 - **P2 structure.** The renderer inserts the angle's sentences in order, then the
-  fixed PawHaven sentence. German: the first sentence continues the lead as
-  `verb + ich` (`entwickelte ich …`, `leitete ich …`); later sentences start with a
-  capital. English: everything starts with `I`. Nothing about P2 is written per JD.
+  fixed PawHaven paragraph. English P2 starts with `At Manulife, I …`; German
+  starts with `Bei Manulife entwickelte ich …`. PawHaven remains in every letter
+  and must describe independent end-to-end frontend/backend delivery plus the
+  motivation behind the rescue project.
 - **Fullstack means React + TypeScript + Node.js.** When the JD or the role title
   says fullstack / full-stack, `core_tech` must name all three, even if the posting
   lists only some of them; the alignment gate exempts those three from JD grounding
@@ -115,11 +119,23 @@ sentence and an English letter no German one; the checker enforces this.
   is one application: keep the most popular city (Munich, else Berlin, else
   Hamburg/Frankfurt/Cologne/Stuttgart, else the first) and mark the others
   `duplicate_of`; never apply to a `duplicate_of` letter.
-- **P3 is company-specific, not a generic value statement.** `contribution` must name the company (`company_short`) and use at least two JD-specific business/domain terms (for example `Multibanking`, `Instandhaltungssoftware`, `Shopify-Themes`, `subcontractor management`). A P3 that still works after swapping the company name fails `check_letter.py`.
+- **P3 is company-specific.** `company_motivation` must explain why the company's
+  actual product, business model or engineering problem is interesting, using at
+  least two grounded JD/company facts. `contribution` then explains how the
+  candidate's engineering experience can help; do not repeat P2 achievements.
+  The combined P3 must not work unchanged after swapping the company name.
 - **No invented facts.** No PostgreSQL, Java, Python, ML research, formal
   mentoring or consulting claims the CV does not support.
-- **P1 opens with the first name only**: `My name is Qi.` / `Ich bin Qi, …`, and
-  contains `I am confident…` / `Ich bin überzeugt…`.
+- PawHaven is fixed and must not be removed or made conditional: it is a personal
+  full-stack delivery example and a genuine motivation signal.
+- **P1 is JD-driven.** Start with one evidence-backed sentence explaining the
+  strongest match between the candidate's real experience and the role's most
+  important requirement. Do not force `My name is …`, `I am applying for …`,
+  or `I am confident …`. Mention 9+ years only when it strengthens the seniority
+  match or the JD explicitly values experience length; describe it as overall
+  software-engineering experience, never as years in a specific stack/domain
+  unless the CV supports that. Follow with the concise source sentence:
+  `I came across the {role} opening at {company} on {source}.`
 - **Never guess gender.** English: `Dear Simon Meyer,` (full JD name, no title).
   German: `Guten Tag Simon Meyer,` (full JD name, never `Herr`/`Frau`/`Dr.`),
   or `Sehr geehrte Damen und Herren,` when the JD names nobody.
@@ -141,7 +157,7 @@ sentence and an English letter no German one; the checker enforces this.
 
 | File | Purpose |
 |---|---|
-| `references/structure.md` | four-paragraph formulas in both languages, word budgets, transitions |
+| `references/structure.md` | JD-driven opening, four-paragraph formulas, word budgets, transitions |
 | `references/jd-analysis.md` | how to extract and rank JD requirements, language capture |
 | `references/requirement-angles.md` | angle → evidence combination → bullet direction (review surface) |
 | `references/evidence-bank.md` | M1, M2, M5 with outcomes and cautions; M3/M4 and P1–P3 retired |
