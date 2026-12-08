@@ -90,7 +90,7 @@ an English letter no German one; the checker enforces this.
 - **Language = JD language.** `language` is `en` or `de` and must equal
   `jd_language` (`English` → `en`, `German` → `de`). Render and check both fail on
   a mismatch. Never send an English letter to a German JD or the reverse.
-- **P4 is fixed.** Work authorization, no visa sponsorship, 30-day notice, relocation to Germany, interview closing and thanks are fixed. Do not mention English proficiency or WhatsApp. Add the A2 German sentence only when the JD explicitly requires fluent German (for example, “fluent German”, “fließende Deutschkenntnisse” or “verhandlungssicheres Deutsch”); a general mention of German or a lower/intermediate level requirement does not trigger it. Set `jd_requires_fluent_german` accordingly from the JD; default to `false` when no explicit fluent-level requirement exists.
+- **P4 is fixed.** Work authorization, no visa sponsorship, 30-day notice, relocation to the vacancy-specific city, interview closing and thanks are fixed. Do not mention English proficiency or WhatsApp. Add the A2 German sentence only when the JD explicitly requires fluent German (for example, “fluent German”, “fließende Deutschkenntnisse” or “verhandlungssicheres Deutsch”); a general mention of German or a lower/intermediate level requirement does not trigger it. Set `jd_requires_fluent_german` accordingly from the JD; default to `false` when no explicit fluent-level requirement exists.
 - **P2 is immutable.** The renderer inserts the complete fixed English or German
   paragraph from `P2_FIXED`. The same language version is used for every
   application. P2 is never selected, scored, mapped to JD requirements, rewritten,
