@@ -150,7 +150,7 @@ LANG_ALIASES = {
 
 REQUIRED_FIELDS = (
     "company", "role", "language", "company_city", "core_tech", "source",
-    "company_business_or_product", "relevance_to_my_experience", "contribution",
+    "contribution",
 )
 BANNED_PHRASES = {
     "en": (

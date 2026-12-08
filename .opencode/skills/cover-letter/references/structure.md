@@ -2,7 +2,11 @@
 
 One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
 language: English or German. German: 250–300 words recommended, 220–350
-allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word count, is the hard limit: closing and signature must stay inside the 2.0 cm bottom margin. The header, P1, P2, P4 and closing are fixed per language, except for P1's role, company and source fields. P2 is identical across applications. P3 is company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
+allowed. English: 200–280 words recommended, 200–306 allowed. The layout, not
+the word count, is the hard limit: closing and signature must stay inside the
+2.0 cm bottom margin, and the fixed German paragraphs are longer than the
+English ones, so German P3 is far shorter (see the per-language P3 budgets
+below). The header, P1, P2, P4 and closing are fixed per language, except for P1's role, company and source fields. P2 is identical across applications. P3 is company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
 
 ## Fixed vs dynamic
 
@@ -31,7 +35,7 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 > Over the past five years, I have contributed to the end-to-end delivery of core investment transaction capabilities, designing and developing reusable modules across React frontends and Node.js backends for a platform serving millions of investors and advisers across 5 markets. I also built a multi-agent AI engineering workflow powered by GitHub Copilot, integrating AI into the software development lifecycle from requirements analysis to feature delivery. The workflow was subsequently adopted by 3 engineering teams. Outside of work, I independently designed and built PawHaven, an open-source animal rescue platform, applying end-to-end design and AI-assisted full-stack development. It reinforced my belief in software engineering beyond coding: problem-solving, systems thinking, and continuous improvement. You can explore the project on GitHub: https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS
 
-**P3 (5–6 lines, 60–80 words; see `p3-guidance.md`)**
+**P3 (7–8 lines, 60–85 words; 60–75 when the A2 sentence applies; see `p3-guidance.md`)**
 
 > {contribution}
 
@@ -54,7 +58,7 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 > In den vergangenen fünf Jahren habe ich zur End-to-End-Bereitstellung zentraler Investment-Transaktionsfunktionen beigetragen und wiederverwendbare Module für React-Frontends und Node.js-Backends einer Plattform entwickelt, die Millionen von Anlegern und Beratern in 5 Märkten bedient. Außerdem habe ich einen Multi-Agenten-Workflow für KI-gestütztes Engineering mit GitHub Copilot aufgebaut, der KI in den Softwareentwicklungszyklus integriert – von der Anforderungsanalyse bis zur Bereitstellung von Features. Der Workflow wurde anschließend von 3 Engineering-Teams übernommen. Neben meiner Arbeit habe ich PawHaven, eine Open-Source-Tierschutzplattform, eigenständig konzipiert und entwickelt und dabei End-to-End-Design sowie KI-gestützte Full-Stack-Entwicklung umgesetzt. Diese Erfahrung hat meine Überzeugung bestärkt, dass Softwareentwicklung über das Programmieren hinausgeht und Problemlösung, systemisches Denken und kontinuierliche Verbesserung umfasst. Das Projekt finden Sie auf GitHub: https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS
 
-**P3 (5–6 lines, 65–85 words; see `p3-guidance.md`)**
+**P3 (3–4 lines, 30–45 words; 25–35 when the A2 sentence applies; see `p3-guidance.md`)**
 
 > {contribution}
 

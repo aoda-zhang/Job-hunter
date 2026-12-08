@@ -32,6 +32,18 @@ Use this sequence:
 The three functions can be combined naturally in 2–4 sentences. Do not force
 three visibly separate sentences or use a fill-in-the-blank formula.
 
+**Length budget.** The fixed paragraphs fill most of the page, and the German
+fixed text (P1, P2, P4) is longer than the English one, so P3 has to stay short:
+
+| Language | P3 length | With the A2 sentence in P4 |
+|---|---|---|
+| English | 60–85 words (7–8 lines) | 60–75 words |
+| German | 30–45 words (3–4 lines) | 25–35 words |
+
+A long role or company name in P1 can use one more line, so these are targets,
+not guarantees. The renderer's DIN 5008 bottom-margin check is the hard gate:
+if it asks for more room, cut P3, never the fixed paragraphs.
+
 ## 2. Lightweight research — 3–5 minutes
 
 The goal is to understand enough about this employer to write a specific

@@ -152,8 +152,8 @@ def main() -> int:
             "do not require visa sponsorship",
             "notice period is 30 days",
             "willing to relocate to ",
-            "look forward to discussing the opportunity with you in an interview",
-            "thank you for your time and consideration",
+            "thank you for considering my application",
+            "i would be happy to discuss how i can contribute to your engineering team",
         )
         p4_forbidden = ("working language", "whatsapp")
         p4_german = "my german is currently at a2 level, and i am actively improving it"
@@ -163,8 +163,8 @@ def main() -> int:
             "benötige kein visum-sponsoring",
             "kündigungsfrist beträgt 30 tage",
             "bereit, nach ",
-            "freue mich darauf, die möglichkeit in einem vorstellungsgespräch",
-            "vielen dank für ihre zeit und die berücksichtigung meiner bewerbung",
+            "vielen dank für die berücksichtigung meiner bewerbung",
+            "ich freue mich darauf, mit ihnen zu besprechen, wie ich ihr engineering-team unterstützen kann",
         )
         p4_forbidden = ("arbeitssprache", "whatsapp")
         p4_german = "deutschkenntnisse liegen derzeit auf a2-niveau"
