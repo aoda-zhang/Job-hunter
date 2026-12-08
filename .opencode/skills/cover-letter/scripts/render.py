@@ -305,7 +305,7 @@ class Letter:
         fields.setdefault("date", format_date(today, self.lang))
         fields.setdefault("closing", CLOSING[self.lang])
         fields.setdefault("salutation", DEFAULT_SALUTATION[self.lang])
-        fields.setdefault("relocation_city", (clean(fields.get("company_city")).split(",")[0] or "").strip() or ("Germany" if self.lang == "en" else "Deutschland"))
+        fields.setdefault("relocation_city", (clean(fields.get("company_city")).split(",")[0] or "").strip())
         # Mention A2 only when the JD explicitly requires fluent German.
         requires_fluent_german = fields.get("jd_requires_fluent_german") is True
         fields["german_level_sentence"] = (
