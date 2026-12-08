@@ -18,8 +18,8 @@ that language — the renderer assembles, it does not translate.
   "core_tech": "React, TypeScript, Node.js",
   "source": "LinkedIn",
   "salutation": "Guten Tag Simon Meyer,",
-  "company_model": "Ihr Ansatz, ein Kundenproblem von der ersten Idee bis zum stabilen Betrieb zu begleiten",
-  "value_offer": "dieselbe End-to-End-Verantwortung",
+  "company_business_or_product": "Ihre digitalen Gesundheitsplattformen",
+  "relevance_to_my_experience": "sie mit meiner Erfahrung in der Entwicklung skalierbarer Webanwendungen verbunden sind",
   "contribution": "Ich bringe bei Gofore einen pragmatischen, durchgängigen Engineering-Ansatz ein: Anforderungen verstehen, sie in wartbare technische Lösungen übersetzen und Verantwortung für Implementierung und Auslieferung übernehmen. Meine Erfahrung in Frontend- und Backend-Entwicklung, automatisierten Tests und KI-gestütztem Engineering ermöglicht es mir, in unterschiedlichen Phasen Ihrer Kundenprojekte einen Beitrag zu leisten.",
   "angle": "fullstack",
   "jd_requirements": [
@@ -63,8 +63,8 @@ and English dynamic values; P2 is still inserted from `angle`.
 | `source` | yes | dynamic | where you found the role (LinkedIn, referral) |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
-| `company_model` | yes | dynamic | JD phrase for how the company works; German: noun phrase + dash, no trailing comma |
-| `value_offer` | yes | dynamic | what you bring to that model |
+| `company_business_or_product` | yes | dynamic | the company's product, service or business area, grounded in the JD |
+| `relevance_to_my_experience` | yes | dynamic | the authentic connection between that work and the candidate's experience |
 | `contribution` | yes | dynamic | technical value to this company, no company encyclopedia, no repeated numbers |
 | `jd_requirements` | yes | dynamic | the 2 selected requirements, not the whole JD; written in the letter language |
 | `approved` | no | local | `true` once the user has accepted the letter; batch runs must not overwrite it |
@@ -81,7 +81,7 @@ once per language in `scripts/render.py`.
 
 `jd.txt` holds the full posting text (not a summary). `alignment.py` compares the
 letter against it: requirement grounding, verbatim quotes, evidence support,
-`core_tech`, `company_model` and `contribution` vocabulary. A letter without
+`core_tech`, `company_business_or_product` and `contribution` vocabulary. A letter without
 `jd.txt` is not checkable and therefore fails.
 
 Personal facts (first/last name, job title, years, Manulife achievements, work
