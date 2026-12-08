@@ -80,7 +80,7 @@
     "jd_requires_fluent_german": {
       "type": "boolean",
       "default": false,
-      "description": "True only when the JD explicitly requires fluent German or an equivalent level (e.g. fluent German, fließende Deutschkenntnisse, verhandlungssicheres Deutsch). Controls whether the candidate's A2 German level is mentioned in P4."
+      "description": "True only when the JD explicitly requires fluent German; controls the optional A2 sentence in P4."
     },
     "company_model": {
       "type": "string",
