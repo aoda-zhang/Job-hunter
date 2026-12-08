@@ -39,9 +39,9 @@ This file is the index. Read only the reference the current step needs.
    `company_city`, `core_tech`, `source`, `opening`, `company_motivation`,
    `contribution`, `angle`, `jd_requirements`, `requirement_map`, `salutation`.
    `angle` is required; `evidence_ids` and `proof_points` are legacy and ignored.
-   Every free-text value is written in `language`: for `de` the
-   `company_model`, `value_offer` and `contribution` are German, not English
-   translated by the renderer.
+   Every free-text value is written in `language`: for `de`, `opening`,
+   `company_motivation`, `contribution` and `jd_requirements` are written
+   naturally in German, not translated by the renderer.
 5. **Render** → `references/structure.md` for paragraph formulas and transitions
    ```bash
    python3 .opencode/skills/cover-letter/scripts/render.py <cover-letter.json>
@@ -143,13 +143,13 @@ sentence and an English letter no German one; the checker enforces this.
   `Mit freundlichen Grüßen`, date `6. Dezember 2026`, no English leftovers.
 - **No repetition.** P2 is the fixed proof (results, plus the quality statement); P3 is technical value for the company.
   The same stack list must not appear in P1, P2 and P3.
-- **Transitions are required**: P1→P2 the fixed `During the past five years,` /
-  `In den vergangenen fünf Jahren`, P2→P3 the technical-value sentence,
-  P3→P4 the fixed practical paragraph.
+- **Transitions are required**: P1→P2 moves from role fit to proof introduced by
+  `At Manulife,` / `Bei Manulife`; P2→P3 moves from proof to company motivation
+  and contribution; P3→P4 moves to the fixed practical paragraph.
 - **No encyclopedia sentences** (`X is a European consulting company`).
 - Personal facts live in the Git-ignored `cover-letter-personal.json`; never
-  rewrite them per application. Company content comes from `company_model` and
-  `value_offer` in the job JSON, not from a per-company override.
+  rewrite them per application. Role-fit and company-specific content comes from
+  `opening`, `company_motivation` and `contribution` in the job JSON.
 - One vacancy = one PDF: `Qi_Zhang_Cover_Letter.pdf` next to the JSON, unless the
   JD dictates a filename.
 
