@@ -82,8 +82,7 @@ sentence and an English letter no German one; the checker enforces this.
   gate (`scripts/alignment.py`) verifies: the requirement is grounded in `jd.txt`
   (≥70% of its content words) and its `jd_quote` is verbatim; the mapped
   evidence clause actually shows the requirement; the mapping is one-to-one and
-  uses the angle's 1–2 Manulife ids; `core_tech` appears in the JD; `company_model` is
-  grounded in the JD; `contribution` reuses requirement vocabulary. A missing
+  uses the angle's 1–2 Manulife ids; `core_tech` appears in the JD; `company_business_or_product` is grounded in the JD; `contribution` reuses requirement vocabulary. A missing
   `jd.txt` fails the letter.
 - **The letter is machine-checked, not hand-checked.** `check_letter.py` runs
   LanguageTool (de-DE for German, en-US for English) and the matching
@@ -120,8 +119,7 @@ sentence and an English letter no German one; the checker enforces this.
 - **P3 is company-specific, not a generic value statement.** `contribution` must name the company (`company_short`) and use at least two JD-specific business/domain terms (for example `Multibanking`, `Instandhaltungssoftware`, `Shopify-Themes`, `subcontractor management`). A P3 that still works after swapping the company name fails `check_letter.py`.
 - **No invented facts.** No PostgreSQL, Java, Python, ML research, formal
   mentoring or consulting claims the CV does not support.
-- **P1 opening**: state overall software-engineering experience and full-stack development in the current role without naming the current employer. Keep the source sentence concise. Company business/product and its connection to the candidate's actual experience are dynamic, never fixed to financial technology. Previous rule: `My name is Qi.` / `Ich bin Qi, …`, and
-  contains `I am confident…` / `Ich bin überzeugt…`.
+- **P1 opening**: state overall software-engineering experience and full-stack development in the current role without naming the current employer. Keep the source sentence concise. Generate the company business/product and its connection to the candidate's actual experience dynamically. Use the three healthcare, internet/SaaS and financial-technology examples in `references/structure.md` as reference patterns, not fixed choices. Aim for 3–8 words for `company_business_or_product` and 12–25 words for `relevance_to_my_experience`; the latter is a guideline, not a hard limit. Do not default to financial technology or invent industry experience.
 - **Never guess gender.** English: `Dear Simon Meyer,` (full JD name, no title).
   German: `Guten Tag Simon Meyer,` (full JD name, never `Herr`/`Frau`/`Dr.`),
   or `Sehr geehrte Damen und Herren,` when the JD names nobody.
@@ -134,8 +132,8 @@ sentence and an English letter no German one; the checker enforces this.
   P3→P4 the fixed practical paragraph.
 - **No encyclopedia sentences** (`X is a European consulting company`).
 - Personal facts live in the Git-ignored `cover-letter-personal.json`; never
-  rewrite them per application. Company content comes from `company_model` and
-  `value_offer` in the job JSON, not from a per-company override.
+  rewrite them per application. Company content comes from `company_business_or_product` and
+  `relevance_to_my_experience` in the job JSON, not from a per-company override.
 - One vacancy = one PDF: `Qi_Zhang_Cover_Letter.pdf` next to the JSON, unless the
   JD dictates a filename.
 
@@ -161,5 +159,5 @@ sentence and an English letter no German one; the checker enforces this.
   for the letter's own language: German collocations, separable verbs, anglicisms
   and English leaks; English agreement slips, clichés and jargon.
 - `scripts/alignment.py` — JD ↔ letter relevance: grounded requirements, verbatim
-  JD quotes, requirement ↔ evidence mapping, core stack and `company_model`
+  JD quotes, requirement ↔ evidence mapping, core stack and `company_business_or_product`
   grounding.
