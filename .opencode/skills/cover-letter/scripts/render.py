@@ -115,18 +115,17 @@ PAWHAVEN_URL = "https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS"
 
 PAWHAVEN_FIXED = {
     "en": (
-        "Outside of work, I independently designed and built PawHaven, an open-source "
-        "animal rescue platform, covering end-to-end system design and full-stack "
-        "development with AI-assisted engineering. This experience reinforced my belief "
-        "that software engineering goes beyond coding to include problem-solving, systems "
-        "thinking, and continuous improvement."
+        "Outside my professional work, I independently built PawHaven, an open-source "
+        "animal-rescue platform, taking it from product concept through frontend and "
+        "backend implementation. Building it lets me apply end-to-end engineering to a "
+        "real-world problem I care about and reflects my motivation to create useful "
+        "software beyond my day job."
     ),
     "de": (
-        "Neben meiner Arbeit habe ich PawHaven als Open-Source-Plattform für Tierrettung "
-        "unabhängig konzipiert und gebaut – mit End-to-End-Systemdesign, "
-        "Full-Stack-Entwicklung und KI-gestütztem Engineering. Das bestärkte meine "
-        "Überzeugung, dass Softwareentwicklung mehr umfasst als Programmieren: "
-        "Problemlösung, Systemdenken und kontinuierliche Verbesserung."
+        "Neben meiner beruflichen Tätigkeit habe ich PawHaven, eine Open-Source-Plattform "
+        "zur Tierrettung, eigenständig von der Produktidee bis zur Umsetzung von "
+        "Frontend und Backend entwickelt. Damit verbinde ich durchgängige "
+        "Softwareentwicklung mit einem Anliegen, das mir persönlich wichtig ist."
     ),
 }
 
@@ -134,24 +133,16 @@ PAWHAVEN_FIXED = {
 # same four-paragraph structure in that language; only the dynamic fields change.
 P1 = {
     "en": (
-        "My name is {first_name}. I am a {job_title} with over {years_experience} years of "
-        "experience developing scalable enterprise software projects with {core_tech}. I am applying for the "
-        "{role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can "
-        "contribute. I bring this experience from {current_company}, and I am "
-        "confident that I can offer the same {value_offer} to your teams."
+        "{opening} I came across the {role} opening at {company_short} on {source}."
     ),
     "de": (
-        "Ich bin {first_name}, {job_title} mit über {years_experience} Jahren Erfahrung in "
-        "skalierbarer Enterprise-Software mit {core_tech}. Ich bewerbe mich um die Stelle als "
-        "{role} bei {company_short}; ich habe sie auf {source} gefunden. {company_model}, entspricht "
-        "genau meiner Arbeitsweise. Ich komme von "
-        "{current_company}, und ich bin überzeugt, dass ich {value_offer} auch in Ihren Teams "
-        "übernehmen kann."
+        "{opening} Ich bin auf die Ausschreibung für die Position als {role} bei {company_short} "
+        "über {source} aufmerksam geworden."
     ),
 }
 P2_LEAD = {
-    "en": "During the past five years, ",
-    "de": "In den vergangenen fünf Jahren ",
+    "en": "At Manulife, ",
+    "de": "Bei Manulife ",
 }
 P4 = {
     "en": (
@@ -193,8 +184,8 @@ LANG_ALIASES = {
 }
 
 REQUIRED_FIELDS = (
-    "company", "role", "language", "company_city", "core_tech", "source", "company_model",
-    "value_offer", "contribution",
+    "company", "role", "language", "company_city", "core_tech", "source", "opening",
+    "company_motivation", "contribution",
 )
 BANNED_PHRASES = {
     "en": (
@@ -520,7 +511,7 @@ class Letter:
             + " "
             + PAWHAVEN_FIXED[self.lang]
         )
-        p3 = self.f["contribution"]
+        p3 = self.f["company_motivation"] + " " + self.f["contribution"]
         body_texts = [
             P1[self.lang].format(**self.f),
             p2,
