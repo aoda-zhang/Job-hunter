@@ -46,10 +46,23 @@ The goal is **complete understanding**, then deliberate selection — not a quot
 ## 4. Select for the one-page letter
 
 - Pick the **angle** first: `fullstack`, `frontend` or `ai`.
-- The letter carries **2 requirements** in `jd_requirements`; both map to the
-  angle's evidence (`fullstack → M1`, `frontend → M2`, `ai → M1 and M5`).
-- P2 is fixed by the angle and ends with the fixed PawHaven sentence, which is
-  not mapped to a requirement.
+- Select the **two strongest evidence-backed requirements** for the letter.
+  Both map to the angle's Manulife evidence (`fullstack → M1`,
+  `frontend → M2`, `ai → M1 and M5`).
+- P1 is written from the strongest match between the candidate's real experience
+  and the role's highest-priority requirement. It is not a generic profile
+  summary. Mention 9+ years only when the role's seniority or explicit
+  experience requirement makes that fact useful; describe it as overall
+  software-engineering experience, not as years in a specific stack/domain.
+- P1 also includes the short source sentence:
+  `I came across the {role} opening at {company_short} on {source}.`
+  Keep the source sentence concise; adapt the preposition for referrals.
+- P2 is fixed by the angle and always ends with the fixed PawHaven paragraph.
+  PawHaven is deliberately retained in every letter: it demonstrates independent
+  end-to-end frontend/backend delivery and personal motivation. It is not mapped
+  to a JD requirement.
+- P3 combines a company-specific reason for interest with a credible explanation
+  of how the candidate's engineering experience can help that company.
 - Everything else stays in the analysis, not in the letter.
 
 ## 5. Output of this step
@@ -57,7 +70,7 @@ The goal is **complete understanding**, then deliberate selection — not a quot
 - A complete JD capture (notes/table; no quota).
 - `language` — `en` for an English JD, `de` for a German JD; `Other`/`Unknown` falls back to `en`.
 - `jd_language` — the report row value the choice came from.
-- `jd_requirements` — the 3 selected requirements, written as short noun phrases **in the letter language**.
+- `jd_requirements` — exactly 2 selected requirements, written as short noun phrases **in the letter language**.
 - `requirement_map` — one entry per requirement: `requirement`, `evidence_id`,
   `proof_index`, `jd_quote`. The quote is copied verbatim from the JD and proves
   the requirement is real; the evidence id must be the CV fact that shows it.
@@ -68,9 +81,14 @@ The goal is **complete understanding**, then deliberate selection — not a quot
 - `angle` — `fullstack`, `frontend` or `ai`; P2 is inserted from it by the script.
 - `evidence_ids` / `proof_points` — legacy, ignored; do not write them.
 - `gap` — unsupported requirements, for the review only.
-- `company_model` — the JD phrase for how the company works.
-- `value_offer` — what you bring to that model (e.g. end-to-end ownership).
-- `contribution` — the technical value you bring, without repeating the proof numbers.
+- `opening` — one evidence-backed sentence linking the candidate's strongest
+  relevant experience to the role. The wording is dynamic; do not invent a skill
+  or claim. Years of experience are optional, not a mandatory opening formula.
+- `company_motivation` — one company-specific sentence explaining why the
+  product, business model or engineering challenge is interesting, grounded in
+  the JD or verified company information. This appears in P3, not P1.
+- `contribution` — the technical value the candidate can bring to this company,
+  without repeating P2 achievements or metrics.
 
 Every field that ends up in the letter is written in the JD's language. The CV is
 not translated, and the letter is never machine-translated from an English draft:
