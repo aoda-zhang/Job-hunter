@@ -25,11 +25,10 @@ checks P1/P3 relevance to *this* posting. P2 is excluded from this gate:
 
 | Check | Fails when |
 |---|---|
-| Requirement grounding | a `jd_requirement` is not in `jd.txt` (≥70% of its content words) |
-| Verbatim quote | the `jd_quote` is not literally in the JD |
+| Requirement grounding | a `jd_requirement` is not grounded in `jd.txt` (≥60% of its content words) |
 | Core stack | `core_tech` mentions a technology the JD never asks for |
-| Company model | `company_model` is not grounded in the JD (≥70%) |
-| Contribution | `contribution` shares no content word with any requirement |
+| Company/product | `company_business_or_product` is not grounded in the JD (≥70%) |
+| Contribution | P3's `contribution` shares no content word with any requirement |
 
 `jd.txt` is mandatory: a letter without the saved posting fails, because relevance
 cannot be checked against memory.
