@@ -34,11 +34,13 @@ This file is the index. Read only the reference the current step needs.
    sentences. Do not write proof sentences and do not pick evidence ids.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
-   `company_city`, `core_tech`, `source`, `company_model`, `value_offer`,
+   `company_city`, `core_tech`, `source`, `company_business_or_product`,
+   `relevance_to_my_experience`,
    `contribution`, `angle`, `jd_requirements`, `requirement_map`, `salutation`.
    `angle` is required; `evidence_ids` and `proof_points` are legacy and ignored.
    Every free-text value is written in `language`: for `de` the
-   `company_model`, `value_offer` and `contribution` are German, not English
+   `company_business_or_product`, `relevance_to_my_experience` and
+   `contribution` are German, not English
    translated by the renderer.
 5. **Render** → `references/structure.md` for paragraph formulas and transitions
    ```bash
@@ -63,7 +65,7 @@ This file is the index. Read only the reference the current step needs.
 |---|---|
 | Header, date, signature, closing | fixed per language |
 | Company, short name, role, city | dynamic |
-| P1 — who + why company/role | dynamic (`company_model` + `value_offer`) |
+| P1 — experience + role + company relevance | fixed opening/source sentence; dynamic role, company, channel, business/product and experience connection |
 | P2 — proof | fixed by `angle` in the renderer + fixed PawHaven sentence |
 | P3 — technical value | dynamic (`contribution`) |
 | P4 — German, visa, relocation, notice, contact | fixed per language |
@@ -118,7 +120,7 @@ sentence and an English letter no German one; the checker enforces this.
 - **P3 is company-specific, not a generic value statement.** `contribution` must name the company (`company_short`) and use at least two JD-specific business/domain terms (for example `Multibanking`, `Instandhaltungssoftware`, `Shopify-Themes`, `subcontractor management`). A P3 that still works after swapping the company name fails `check_letter.py`.
 - **No invented facts.** No PostgreSQL, Java, Python, ML research, formal
   mentoring or consulting claims the CV does not support.
-- **P1 opens with the first name only**: `My name is Qi.` / `Ich bin Qi, …`, and
+- **P1 opening**: state overall software-engineering experience and full-stack development in the current role without naming the current employer. Keep the source sentence concise. Company business/product and its connection to the candidate's actual experience are dynamic, never fixed to financial technology. Previous rule: `My name is Qi.` / `Ich bin Qi, …`, and
   contains `I am confident…` / `Ich bin überzeugt…`.
 - **Never guess gender.** English: `Dear Simon Meyer,` (full JD name, no title).
   German: `Guten Tag Simon Meyer,` (full JD name, never `Herr`/`Frau`/`Dr.`),
