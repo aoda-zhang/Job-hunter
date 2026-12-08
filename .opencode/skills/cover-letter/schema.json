@@ -14,9 +14,7 @@
     "company_model",
     "value_offer",
     "contribution",
-    "angle",
-    "jd_requirements",
-    "requirement_map"
+    "jd_requirements"
   ],
   "properties": {
     "language": {
@@ -73,7 +71,7 @@
     },
     "core_tech": {
       "type": "string",
-      "description": "2-4 named technologies from the JD that also appear in the CV, mentioned once in P1."
+      "description": "2–4 named technologies grounded in the JD; use only when they support the company-specific technical contribution in P3."
     },
     "source": {
       "type": "string",
@@ -98,29 +96,7 @@
       "items": {
         "type": "string"
       },
-      "description": "The 2 selected JD requirements the letter answers, written in `language`."
-    },
-    "evidence_ids": {
-      "type": "array",
-      "minItems": 1,
-      "maxItems": 2,
-      "items": {
-        "enum": [
-          "M1",
-          "M2",
-          "M5"
-        ]
-      },
-      "description": "Exactly 2 Manulife ids. P2 ends with the fixed PawHaven sentence (with GitHub link); the dynamic PawHaven proof is retired."
-    },
-    "proof_points": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "items": {
-        "type": "string"
-      },
-      "description": "Two rewritten Manulife P2 sentences in `language`, one per jd_requirement, each with a result. The first continues the fixed lead and starts with the verb. Never copied from the CV. The fixed PawHaven sentence is appended by the renderer."
+      "description": "Two JD requirements used to ground the company-specific P3 contribution. They are not mapped to or evaluated against the fixed P2."
     },
     "gap": {
       "type": "string",
@@ -178,43 +154,6 @@
       "type": "string",
       "description": "Fallback inline JD text when no jd.txt is available (not recommended: quotes cannot be verified against the source layout)."
     },
-    "requirement_map": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 2,
-      "description": "One-to-one map from the 2 jd_requirements to proof points and Manulife evidence.",
-      "items": {
-        "type": "object",
-        "required": [
-          "requirement",
-          "evidence_id",
-          "proof_index"
-        ],
-        "properties": {
-          "requirement": {
-            "type": "string",
-            "description": "Must equal the jd_requirements entry at the same index."
-          },
-          "evidence_id": {
-            "enum": [
-              "M1",
-              "M2",
-              "M5"
-            ],
-            "description": "Must equal evidence_ids[proof_index]."
-          },
-          "proof_index": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 2
-          },
-          "jd_quote": {
-            "type": "string",
-            "description": "Verbatim sentence/phrase from the JD that states this requirement."
-          }
-        }
-      }
-    },
     "approved": {
       "type": "boolean",
       "description": "True once the user accepted this letter; batch runs must not overwrite it."
@@ -226,15 +165,6 @@
     "jd_unverified": {
       "type": "string",
       "description": "Reason the JD could not be verified (page blocked, reused template not confirmed). The alignment gate fails when set."
-    },
-    "angle": {
-      "type": "string",
-      "enum": [
-        "fullstack",
-        "frontend",
-        "ai"
-      ],
-      "description": "JD focus; selects the fixed P2 sentences."
     }
   }
 }
