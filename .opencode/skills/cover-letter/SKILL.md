@@ -117,7 +117,7 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
   or `Sehr geehrte Damen und Herren,` when the JD names nobody.
 - **German letter shell**: subject `Bewerbung als {role}`, closing
   `Mit freundlichen Grüßen`, date `6. Dezember 2026`, no English leftovers.
-- **No unnecessary repetition.** P1 uses the approved React, TypeScript and Node.js positioning. Do not add another stack list to P3; mention individual technologies there only when they directly support the company-specific contribution.
+- **No unnecessary repetition.** P1 uses the approved 9+ years of experience and React, TypeScript and Node.js positioning. Do not add another stack list to P3; mention individual technologies there only when they directly support the company-specific contribution.
 - **Transitions are required**: P1→P2 uses the fixed Manulife opening in P2;
   P2→P3 uses the company-specific technical-value sentence; P3→P4 uses the
   fixed practical paragraph.
