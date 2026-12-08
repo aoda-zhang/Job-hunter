@@ -82,12 +82,13 @@ Do not add company-specific business claims, project evidence, metrics or extra 
   any part of it based on the JD. The renderer inserts the complete language-
   specific paragraph verbatim. It is not part of JD-alignment evaluation.
 - P3 is one company-specific paragraph following Company Context →
-  Company-specific Interest → Potential Contribution. Use official company
-  sources to establish what the company does, what it offers and whom it serves;
-  use the JD to understand the role context. Do not consult the CV, list
-  technologies, repeat P2 evidence or invent company pain points. Name the
-  company and include a concrete detail that would not survive a company-name
-  swap. See `p3-guidance.md` for source hierarchy and examples.
+  Company-specific Interest → Potential Contribution. Keep research to
+  approximately 3–5 minutes: inspect one relevant official company website page
+  and the JD context, then stop when there is enough information to write. Do
+  not consult the CV, seek additional sources, list technologies, repeat P2
+  evidence or invent company pain points. Name the company and include a
+  concrete detail that would not survive a company-name swap. See
+  `p3-guidance.md` for the lightweight research process and examples.
 
 ## Transitions
 
