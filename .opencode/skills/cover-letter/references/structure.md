@@ -58,7 +58,7 @@ motivation. Do not remove it or make it conditional.
 
 `company_motivation` explains why this company's actual product, business model
 or engineering challenge interests the candidate. It must be grounded in
-company/JD facts, not generic praise. `contribution` explains how the
+facts from the saved JD, not generic praise. `contribution` explains how the
 candidate's relevant engineering experience can help the team. Do not repeat
 P2's achievements or metrics.
 
@@ -92,8 +92,7 @@ behind the animal-rescue project.
 
 > {company_motivation} {contribution}
 
-`company_motivation` is a company-specific reason grounded in the JD or verified
-company information. `contribution` explains the relevant engineering value
+`company_motivation` is a company-specific reason grounded in the saved JD. `contribution` explains the relevant engineering value
 the candidate can bring. Avoid generic praise and repetition of P2.
 
 **P4 (3–4 lines, 45–60 words) — praktische Angaben und Abschluss**
