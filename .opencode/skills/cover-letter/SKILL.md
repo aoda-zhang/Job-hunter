@@ -25,9 +25,13 @@ This file is the index. Read only the reference the current step needs.
    Record the JD's dominant language as `English` / `German` / `Other` /
    `Unknown` and copy it from the report row. Save the posting text to
    `<letter dir>/jd.txt` — the alignment gate compares the letter against it.
-2. **Select P3 requirements** → `references/jd-analysis.md`
-   Select 2 JD requirements that inform the company-specific technical
-   contribution. Do not map them to P2 or use them to select or assess P2.
+2. **Research the company and prepare P3** → `references/p3-guidance.md`
+   Research the company's business, products/services, customers and operating
+   model using official company sources, then use the JD to understand the
+   role's context. Build P3 from company context, a specific reason for interest
+   and the potential value you could contribute. P3 does not use the CV, list
+   specific technologies or repeat P2. Keep the two JD requirements as context
+   for relevance; never map them to or use them to select or assess P2.
 3. **P2 is fixed** → `references/structure.md`
    The renderer inserts the complete language-specific P2 verbatim. It is
    identical across applications in the same language and never changes based
@@ -62,7 +66,7 @@ This file is the index. Read only the reference the current step needs.
 | Company, short name, role, city | dynamic |
 | P1 — role + professional positioning | fixed wording; only role, company and job source are dynamic |
 | P2 — proof | fixed per language |
-| P3 — technical value | dynamic (`contribution`) |
+| P3 — company-specific interest and potential contribution | dynamic (`contribution`) |
 | P4 — practical details | fixed except for the relocation city; A2 sentence is conditional |
 
 P1 uses fixed professional-positioning wording; only the role, company and source are dynamic. The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
@@ -108,9 +112,11 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
   is one application: keep the most popular city (Munich, else Berlin, else
   Hamburg/Frankfurt/Cologne/Stuttgart, else the first) and mark the others
   `duplicate_of`; never apply to a `duplicate_of` letter.
-- **P3 is company-specific, not a generic value statement.** `contribution` must name the company (`company_short`) and use at least two JD-specific business/domain terms (for example `Multibanking`, `Instandhaltungssoftware`, `Shopify-Themes`, `subcontractor management`). A P3 that still works after swapping the company name fails `check_letter.py`.
-- **No invented facts.** No PostgreSQL, Java, Python, ML research, formal
-  mentoring or consulting claims the CV does not support.
+- **P3 is company-research-led, not CV-led.** Follow `references/p3-guidance.md`: Company Context → Company-specific Interest → Potential Contribution. Research the company's actual business, product/service, customers or operating model from official company sources; use the JD to understand the role context. Do not read or consult the CV to generate P3, do not list specific technologies, and do not repeat P2's projects, achievements or proof points. `contribution` must name the company and contain concrete company-specific context. A paragraph that still works after swapping the company name fails review.
+- **No invented facts.** Do not invent company facts, products, customers,
+  market position, business challenges or candidate capabilities. State only
+  company information supported by research and contribution claims that can
+  be expressed without inventing personal experience.
 - **P1 professional positioning is fixed**: use the approved three-sentence wording in `references/structure.md`. Only `role`, `company_short` and `source` are dynamic. Do not generate company-specific motivation or add project details, metrics or extra claims to P1; company-specific motivation and value belong in P3.
 - **Never guess gender.** English: `Dear Simon Meyer,` (full JD name, no title).
   German: `Guten Tag Simon Meyer,` (full JD name, never `Herr`/`Frau`/`Dr.`),
@@ -133,6 +139,7 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
 |---|---|
 | `references/structure.md` | four-paragraph formulas in both languages, word budgets, transitions |
 | `references/jd-analysis.md` | how to extract and rank JD requirements, language capture |
+| `references/p3-guidance.md` | company research sources, P3 writing logic and Vestlane / Findr examples |
 | `references/fields.md` | JSON fields, example, fixed/dynamic |
 | `references/review.md` | mechanical + qualitative JD alignment review |
 
