@@ -11,8 +11,8 @@
     "company_city",
     "core_tech",
     "source",
-    "company_model",
-    "value_offer",
+    "opening",
+    "company_motivation",
     "contribution",
     "angle",
     "jd_requirements",
@@ -73,23 +73,15 @@
     },
     "core_tech": {
       "type": "string",
-      "description": "2-4 named technologies from the JD that also appear in the CV, mentioned once in P1."
+      "description": "2-4 named technologies from the JD that also appear in the CV; used as alignment context."
     },
     "source": {
       "type": "string",
       "description": "Where the role was found (LinkedIn, referral)."
     },
-    "company_model": {
-      "type": "string",
-      "description": "The JD phrase for how the company works, written in `language`. German: noun phrase ending before the dash, no trailing comma."
-    },
-    "value_offer": {
-      "type": "string",
-      "description": "What you bring to that model, written in `language` (e.g. end-to-end ownership / End-to-End-Verantwortung)."
-    },
     "contribution": {
       "type": "string",
-      "description": "P3 technical-value paragraph in `language`: engineering approach and how it helps the company's projects. No company encyclopedia, no repeated proof numbers."
+      "description": "P3 technical-value paragraph in `language`: engineering approach and how it helps the company's projects. Complements company_motivation; no company encyclopedia and no repeated proof numbers."
     },
     "jd_requirements": {
       "type": "array",
@@ -111,7 +103,7 @@
           "M5"
         ]
       },
-      "description": "Exactly 2 Manulife ids. P2 ends with the fixed PawHaven sentence (with GitHub link); the dynamic PawHaven proof is retired."
+      "description": "Legacy input retained for backward compatibility only; ignored by the current renderer. The renderer selects Manulife evidence by `angle`."
     },
     "proof_points": {
       "type": "array",
@@ -120,7 +112,7 @@
       "items": {
         "type": "string"
       },
-      "description": "Two rewritten Manulife P2 sentences in `language`, one per jd_requirement, each with a result. The first continues the fixed lead and starts with the verb. Never copied from the CV. The fixed PawHaven sentence is appended by the renderer."
+      "description": "Legacy input retained for backward compatibility only; ignored by the current renderer. Manulife proof sentences are fixed by `angle` in the renderer."
     },
     "gap": {
       "type": "string",
@@ -235,6 +227,16 @@
         "ai"
       ],
       "description": "JD focus; selects the fixed P2 sentences."
+    },
+    "opening": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Evidence-backed opening sentence explaining the candidate's fit for this specific role, written naturally in `language` and grounded in selected JD requirements."
+    },
+    "company_motivation": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Company-specific motivation for applying, written in `language`, naming the company and grounded in at least two concrete facts or terms from the saved JD. Appears at the start of P3."
     }
   }
 }
