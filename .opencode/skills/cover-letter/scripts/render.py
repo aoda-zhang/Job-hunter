@@ -125,7 +125,8 @@ PAWHAVEN_FIXED = {
         "Neben meiner beruflichen Tätigkeit habe ich PawHaven, eine Open-Source-Plattform "
         "zur Tierrettung, eigenständig von der Produktidee bis zur Umsetzung von "
         "Frontend und Backend entwickelt. Damit verbinde ich durchgängige "
-        "Softwareentwicklung mit einem Anliegen, das mir persönlich wichtig ist."
+        "Softwareentwicklung mit meiner persönlichen Motivation, einen Beitrag "
+        "zur Tierrettung zu leisten."
     ),
 }
 
@@ -149,8 +150,7 @@ P4 = {
         "English is my working language, and I am currently improving my German (A2 level). "
         "I hold a valid German work permit and do not require visa sponsorship. I am willing "
         "to relocate to {relocation_city}, and my notice period is 30 days. I would welcome "
-        "the opportunity to discuss the role in an interview. Thank you for your time and "
-        "consideration."
+        "the opportunity to discuss the role in an interview."
     ),
     "de": (
         "Englisch ist meine Arbeitssprache, und ich verbessere derzeit meine Deutschkenntnisse "
@@ -158,8 +158,7 @@ P4 = {
         "benötige kein Visum-Sponsoring. Ich bin bereit, nach {relocation_city} umzuziehen, "
         "und meine Kündigungsfrist beträgt 30 Tage. Gerne bespreche ich die Position mit "
         "Ihnen in einem persönlichen Gespräch. Sie erreichen mich per WhatsApp oder E-Mail "
-        "über die oben genannten Kontaktdaten. Vielen Dank für Ihre Zeit und die "
-        "Berücksichtigung meiner Bewerbung."
+        "über die oben genannten Kontaktdaten."
     ),
 }
 SUBJECT = {
