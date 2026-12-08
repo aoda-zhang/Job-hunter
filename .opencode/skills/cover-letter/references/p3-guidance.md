@@ -39,10 +39,7 @@ Research the company independently of the CV. Use sources in this order:
 | Priority | Source | What to extract |
 |---|---|---|
 | 1 | Official company website: About, Product, Platform, Solutions, Industries or Services pages | what the company offers, which problems it solves, who uses it and the domain it operates in |
-| 2 | Official product pages, customer stories and case studies | concrete workflows, customer needs, use cases and product differentiators |
-| 3 | Official company newsroom, blog or press releases | current strategic direction, product developments or business initiatives, when directly relevant |
-| 4 | The specific job description | how the role contributes to the product, service, customer work or engineering organisation; use it to anchor the paragraph to the vacancy |
-| 5 | Official company LinkedIn page or credible external coverage | supplementary context only, especially when the official website is sparse |
+| 2 | The specific job description | how the role contributes to the product, service, customer work or engineering organisation; use it to anchor the paragraph to the vacancy |
 
 Prefer the company's own wording for its business and product context, but
 paraphrase it naturally. Do not copy marketing slogans. Do not infer an
