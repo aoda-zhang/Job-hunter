@@ -204,8 +204,10 @@ def main() -> int:
               "P1 opens with the role and job source")
         check("currently work as a senior software engineer" in low,
               "P1 states the current professional role")
-        check("specializing in full-stack development and building scalable applications" in low,
-              "P1 states the full-stack and scalable-application focus")
+        check("with over 9 years of experience" in low,
+              "P1 states 9+ years of experience")
+        check("specializing in full-stack development with react, typescript, and node.js" in low,
+              "P1 states the full-stack focus and approved technologies")
         check("react, typescript, and node.js" in low,
               "P1 names the approved core technologies")
         check("maintainable architecture and thoughtful engineering decisions" in low,
@@ -215,8 +217,10 @@ def main() -> int:
               "P1 opens with the role and job source")
         check("derzeit arbeite ich als senior software engineer" in low,
               "P1 states the current professional role")
-        check("full-stack-entwicklung und die entwicklung skalierbarer anwendungen" in low,
-              "P1 states the full-stack and scalable-application focus")
+        check("mit über 9 jahren berufserfahrung" in low,
+              "P1 states 9+ years of experience")
+        check("spezialisiere mich auf full-stack-entwicklung mit react, typescript und node.js" in low,
+              "P1 states the full-stack focus and approved technologies")
         check("react, typescript und node.js" in low,
               "P1 names the approved core technologies")
         check("wartbare architekturen und durchdachte technische entscheidungen" in low,
