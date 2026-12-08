@@ -84,7 +84,7 @@ P2_FIXED = {
         "Design sowie KI-gestützte Full-Stack-Entwicklung umgesetzt. Diese Erfahrung hat "
         "meine Überzeugung bestärkt, dass Softwareentwicklung über das Programmieren "
         "hinausgeht und Problemlösung, systemisches Denken und kontinuierliche "
-        "Verbesserung umfasst. Sie können das Projekt auf GitHub erkunden: " + PAWHAVEN_URL
+        "Verbesserung umfasst. Das Projekt finden Sie auf GitHub: " + PAWHAVEN_URL
     ),
 }
 
