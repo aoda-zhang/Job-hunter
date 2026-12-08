@@ -32,25 +32,37 @@ Use this sequence:
 The three functions can be combined naturally in 2–4 sentences. Do not force
 three visibly separate sentences or use a fill-in-the-blank formula.
 
-## 2. Research sources — what to read and where
+## 2. Lightweight research — 3–5 minutes
 
-Research the company independently of the CV. Use sources in this order:
+The goal is to understand enough about this employer to write a specific
+paragraph, not to conduct a full company investigation. Keep research to
+approximately **3–5 minutes per letter**.
 
-| Priority | Source | What to extract |
-|---|---|---|
-| 1 | Official company website: About, Product, Platform, Solutions, Industries or Services pages | what the company offers, which problems it solves, who uses it and the domain it operates in |
-| 2 | The specific job description | how the role contributes to the product, service, customer work or engineering organisation; use it to anchor the paragraph to the vacancy |
+1. **Official company website (about 1–2 minutes):** inspect the homepage or
+   just one relevant About, Product, Platform, Solutions, Industries or Services
+   page. Identify what the company does, what its product/service offers, or
+   which domain it operates in. Do not browse multiple pages when one page
+   already provides enough context.
+2. **Job description (about 1 minute):** use the relevant responsibilities,
+   team or product description to understand how this role relates to the
+   company's business or engineering work.
+3. **Draft P3 (about 1–2 minutes):** select one concrete company detail, explain
+   why it interests you, and connect it to one broad value you could contribute.
 
-Prefer the company's own wording for its business and product context, but
-paraphrase it naturally. Do not copy marketing slogans. Do not infer an
-operational problem, customer segment, product capability or strategic priority
-that the sources do not support. If reliable company-specific information is
-limited, use the most concrete verified detail available rather than inventing
-one.
+**Stop researching as soon as the official website and JD provide enough
+reliable context to write P3.** Do not search for more sources just to collect
+additional facts.
 
-The JD is essential for understanding the role, but it is not a substitute for
-company research. A paragraph based only on generic JD keywords will usually
-sound interchangeable across employers.
+Use only these two source types by default: the official company website and
+the specific JD. Do not search customer stories, case studies, company news,
+press releases, blogs, LinkedIn posts or external coverage for routine
+applications. If the website provides limited information, use the clearest
+verified company detail available and the JD's role context; do not invent
+missing facts or prolong the research.
+
+Paraphrase the company's information naturally. Do not copy marketing slogans
+or infer an operational problem, customer segment, product capability or
+strategic priority that the available information does not support.
 
 ## 3. What P3 must and must not contain
 
@@ -125,7 +137,8 @@ sector. Select only what the research supports.
 
 Before rendering, confirm:
 
-- [ ] Did I use official company information, not just the JD?
+- [ ] Did I keep research to the official company website and the JD?
+- [ ] Did I stop once those sources provided enough context, within the 3–5 minute target?
 - [ ] Can I point to the source for the company/product/domain detail?
 - [ ] Does the paragraph explain why that detail interests the candidate?
 - [ ] Is the potential contribution connected to that specific context?
@@ -136,4 +149,7 @@ Before rendering, confirm:
       `structure.md`?
 
 If the company name could be swapped with another employer without changing
-the paragraph's meaning, research further and rewrite it.
+the paragraph's meaning, first check whether one relevant official website
+page or the JD contains a more specific detail. Do not launch broad additional
+research; if no stronger detail is available, use the clearest verified context
+and keep the wording factual.
