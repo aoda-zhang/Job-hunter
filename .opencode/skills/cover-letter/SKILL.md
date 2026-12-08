@@ -37,8 +37,7 @@ This file is the index. Read only the reference the current step needs.
    `company_city`, `core_tech`, `source`, `company_business_or_product`,
    `relevance_to_my_experience`,
    `contribution`, `jd_requirements`, `salutation`.
-   There are no P2 selection fields: do not provide an angle, evidence ids,
-   proof points or requirement-to-evidence mapping.
+   P2 has no input fields; it is supplied entirely by the renderer.
    Every free-text value is written in `language`: for `de` the
    `company_business_or_product`, `relevance_to_my_experience` and
    `contribution` are German, not English
