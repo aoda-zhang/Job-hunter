@@ -11,8 +11,9 @@ when the link is only claimed, not shown:
    2 Manulife ids; PawHaven is a fixed P2 sentence;
 3. each proof point shares content words with the requirement it is mapped to;
 4. `core_tech` appears in the JD (no stack the posting never asked for);
-5. `company_model` is grounded in the JD (>= 70% of its content words);
-6. `contribution` reuses vocabulary from the requirements.
+5. `opening` connects to a selected, evidence-backed requirement;
+6. `company_motivation` names the company and uses at least two JD-grounded facts;
+7. `contribution` reuses vocabulary from the requirements.
 
 Token matching is prefix/containment based so German compounds work
 (`Architektur` ~ `Softwarearchitektur`, `Produktiv` ~ `Produktiv-Deployment`).
