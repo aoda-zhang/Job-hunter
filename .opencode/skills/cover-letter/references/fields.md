@@ -3,7 +3,7 @@
 One file per vacancy: `<run>/<Company>-<JobTitle>/cover-letter.json`.
 
 The letter language is the JD language. Every free-text value below is written in
-that language — the renderer assembles, it does not translate.
+that language — the renderer assembles the letter but does not translate it.
 
 ## Example (German JD → German letter)
 
@@ -18,9 +18,9 @@ that language — the renderer assembles, it does not translate.
   "core_tech": "React, TypeScript, Node.js",
   "source": "LinkedIn",
   "salutation": "Guten Tag Simon Meyer,",
-  "company_model": "Ihr Ansatz, ein Kundenproblem von der ersten Idee bis zum stabilen Betrieb zu begleiten",
-  "value_offer": "dieselbe End-to-End-Verantwortung",
-  "contribution": "Ich bringe bei Gofore einen pragmatischen, durchgängigen Engineering-Ansatz ein: Anforderungen verstehen, sie in wartbare technische Lösungen übersetzen und Verantwortung für Implementierung und Auslieferung übernehmen. Meine Erfahrung in Frontend- und Backend-Entwicklung, automatisierten Tests und KI-gestütztem Engineering ermöglicht es mir, in unterschiedlichen Phasen Ihrer Kundenprojekte einen Beitrag zu leisten.",
+  "opening": "Meine Erfahrung in der Entwicklung skalierbarer Frontend- und Backend-Anwendungen passt zu Ihrer Suche nach durchgängiger Softwareentwicklung.",
+  "company_motivation": "Besonders interessant finde ich Gofore, weil Sie Kundenprojekte von der ersten Idee bis zum stabilen Betrieb begleiten.",
+  "contribution": "Ich kann dazu meine Erfahrung in Frontend- und Backend-Entwicklung, automatisierten Tests und KI-gestütztem Engineering einbringen, um wartbare Lösungen zuverlässig umzusetzen.",
   "angle": "fullstack",
   "jd_requirements": [
     "Frontend- und Backend-Entwicklung",
@@ -45,8 +45,9 @@ that language — the renderer assembles, it does not translate.
 }
 ```
 
-For an English JD the same file with `"language": "en"`, `"jd_language": "English"`
-and English dynamic values; P2 is still inserted from `angle`.
+For an English JD use `"language": "en"`, `"jd_language": "English"` and
+English dynamic values. The fixed P2 evidence and PawHaven paragraph are inserted
+by the renderer.
 
 ## Fields
 
@@ -55,34 +56,35 @@ and English dynamic values; P2 is still inserted from `angle`.
 | `language` | yes | from the JD | `en` or `de`; must equal `jd_language` |
 | `jd_language` | yes | from the report row | `English` / `German` / `Other` / `Unknown`; `Other`/`Unknown` → `en` |
 | `company` | yes | dynamic | recipient block |
-| `company_short` | yes | dynamic | name used in P1; strip `GmbH`, `AG`, `SE`, `KG` |
+| `company_short` | yes | dynamic | company name used in body; strip legal suffixes |
 | `role` | yes | dynamic | gender suffixes removed automatically |
 | `company_street` | no | dynamic | only when known |
-| `company_city` | yes | dynamic | city only, never `Hannover region` |
-| `core_tech` | yes | dynamic | 2–4 named technologies, mentioned once in P1 |
-| `source` | yes | dynamic | where you found the role (LinkedIn, referral) |
+| `company_city` | yes | dynamic | city only, never a region |
+| `core_tech` | yes | dynamic | 2–4 named technologies supported by the JD; alignment metadata, not an automatic stack dump |
+| `source` | yes | dynamic | job board/source (e.g. LinkedIn); used in the concise P1 source sentence |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
-| `company_model` | yes | dynamic | JD phrase for how the company works; German: noun phrase + dash, no trailing comma |
-| `value_offer` | yes | dynamic | what you bring to that model |
-| `contribution` | yes | dynamic | technical value to this company, no company encyclopedia, no repeated numbers |
-| `jd_requirements` | yes | dynamic | the 2 selected requirements, not the whole JD; written in the letter language |
+| `opening` | yes | dynamic | one evidence-backed sentence showing the strongest match between candidate experience and the role; mention 9+ years only when it strengthens the seniority match |
+| `company_motivation` | yes | dynamic | one company-specific reason for interest, grounded in the JD or verified company information; appears in P3 |
+| `contribution` | yes | dynamic | technical value the candidate can bring; follows company motivation in P3 and does not repeat P2 |
+| `jd_requirements` | yes | dynamic | exactly 2 selected requirements, not the whole JD; written in the letter language |
 | `approved` | no | local | `true` once the user has accepted the letter; batch runs must not overwrite it |
 | `duplicate_of` | no | local | folder of the kept location when the same company + role was posted in several cities; never submit |
-| `requirement_map` | yes | dynamic | one entry per requirement: `requirement`, `evidence_id`, `proof_index`, and `jd_quote` (verbatim from the JD; it is verified). `fullstack`/`frontend` reuse the same single id for both entries |
-| `jd_file` | yes | local | path to the saved posting, default `jd.txt` next to the letter; the alignment gate fails without it |
-| `angle` | yes | dynamic | `fullstack`, `frontend` or `ai`; the script turns it into the fixed P2 |
+| `requirement_map` | yes | dynamic | one entry per requirement: `requirement`, `evidence_id`, `proof_index`, and verbatim `jd_quote` |
+| `jd_file` | yes | local | path to the full posting, default `jd.txt` next to the letter; alignment gate fails without it |
+| `angle` | yes | dynamic | `fullstack`, `frontend` or `ai`; the script selects fixed P2 evidence |
 | `evidence_ids` | no | legacy | ignored by the renderer; do not write it |
 | `proof_points` | no | legacy | ignored by the renderer; do not write it |
 | `gap` | no | review only | unsupported JD requirement, never printed |
 
-Fixed outside the JSON: header, date, DIN 5008 margins, P4, closing, signature —
-once per language in `scripts/render.py`.
+Fixed outside the JSON: header, date, DIN 5008 margins, P2 evidence wording,
+PawHaven paragraph, P4 practical details, closing and signature — once per
+language in `scripts/render.py`.
 
-`jd.txt` holds the full posting text (not a summary). `alignment.py` compares the
-letter against it: requirement grounding, verbatim quotes, evidence support,
-`core_tech`, `company_model` and `contribution` vocabulary. A letter without
-`jd.txt` is not checkable and therefore fails.
+`jd.txt` holds the full posting (not a summary). `alignment.py` compares the
+letter against it: requirement grounding, verbatim quotes, evidence mapping,
+`core_tech`, `opening`, `company_motivation` and `contribution`. A letter
+without `jd.txt` is not checkable and therefore fails.
 
 Personal facts (first/last name, job title, years, Manulife achievements, work
 permit, German level) live in the Git-ignored `cover-letter-personal.json`.
@@ -92,7 +94,10 @@ permit, German level) live in the Git-ignored `cover-letter-personal.json`.
 - Salutation with a known name: `Guten Tag Simon Meyer,` — the gender-neutral
   formal form. Never `Sehr geehrter Herr …` / `Sehr geehrte Frau …` unless the
   user explicitly asks.
-- P2 is inserted by the renderer from `angle`; the German first sentence already
-  continues the lead as `verb + ich`, so nothing is written per JD.
+- `opening`, `company_motivation`, `contribution` and
+  `jd_requirements` must be written naturally in German, not translated by the
+  renderer.
+- P2 is inserted by the renderer and always contains the fixed PawHaven
+  paragraph.
 - Dates come out as `6. Dezember 2026`; an explicit `date` overrides the default.
 - `closing` defaults to `Mit freundlichen Grüßen`.
