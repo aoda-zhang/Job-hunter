@@ -2,9 +2,7 @@
 
 One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
 language: English or German. German: 250–300 words recommended, 220–350
-allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word
-count, is the hard limit: closing and signature must stay inside the 2.0 cm
-bottom margin. The header, P1, P2, P4 and closing are fixed per language, except for P1's role, company and source fields. P2 is identical across applications. P3 is company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
+allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word count, is the hard limit: closing and signature must stay inside the 2.0 cm bottom margin. The header, P1, P2, P4 and closing are fixed per language, except for P1's role, company and source fields. P2 is identical across applications. P3 is company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
 
 ## Fixed vs dynamic
 
