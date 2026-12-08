@@ -72,7 +72,7 @@ P2_FIXED = {
         "improvement. You can explore the project on GitHub: " + PAWHAVEN_URL
     ),
     "de": (
-        "Bei Manulife habe ich zur End-to-End-Bereitstellung zentraler Investment-"
+        "In den vergangenen fünf Jahren habe ich zur End-to-End-Bereitstellung zentraler Investment-"
         "Transaktionsfunktionen beigetragen und wiederverwendbare Module für React-"
         "Frontends und Node.js-Backends einer Plattform entwickelt, die Millionen von "
         "Anlegern und Beratern in 5 Märkten bedient. Außerdem habe ich einen Multi-Agenten-"
