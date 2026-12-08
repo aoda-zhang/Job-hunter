@@ -15,7 +15,7 @@ content, the two Manulife proof points and the fixed PawHaven sentence change.
 | Header, date, margins, signature | fixed | from `cover-letter-personal.json` and config |
 | Company, short name, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
 | Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
-| P1 — who + why company/role | dynamic | first name, role, source, why, confident contribution |
+| P1 — experience + role + company relevance | fixed opening/source sentence; dynamic role, company, channel, business/product and experience connection |
 | P2 — proof | dynamic + fixed | 2 Manulife proof points with results; P2 ends with the fixed PawHaven sentence (with GitHub link) |
 | P3 — technical value | dynamic | what your engineering approach brings to the company |
 | P4 — practical details | fixed | German A2, English, work permit, relocation, notice, interview, thanks |
@@ -67,17 +67,27 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
 `Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date `6. Dezember 2026`.
 
-The German `{company_model}` is a noun phrase that the template closes with a
-comma before `entspricht genau meiner Arbeitsweise`: `Ihr Ansatz, ein
-Kundenproblem von der ersten Idee bis zum stabilen Betrieb zu begleiten`.
-`{value_offer}` is the object of `übernehmen` (`dieselbe End-to-End-Verantwortung`).
-
 ### Both languages
 
-- `company_business_or_product` names the company's product, service or business area based on the JD (English:
-  “Your model of taking a client problem from the first requirement to
-  production”; German: the same phrase in German).
-- `relevance_to_my_experience` explains the authentic connection between that work and the candidate's actual experience. It must adapt to the company and role; never hardcode financial technology for non-fintech companies.
+- `company_business_or_product` briefly names the company's actual product, service or business area, grounded in the JD. Aim for 3–8 words.
+- `relevance_to_my_experience` explains the authentic connection to the candidate's actual experience. Aim for 12–25 words; this is a guide, not a rigid limit. Adapt it to the company and role. Never hardcode financial technology for non-fintech companies.
+- Keep the complete third sentence concise (usually around 25–40 words). Do not add claims that are not supported by the CV.
+
+#### Reference examples for the third sentence
+
+**Healthcare**
+
+> Your work on {company_business_or_product} particularly interests me because it involves building reliable software solutions that can make a meaningful difference in people's lives.
+
+**Internet / SaaS**
+
+> Your work on {company_business_or_product} particularly interests me because it aligns with my experience in building scalable web applications and user-focused digital products.
+
+**Financial technology**
+
+> Your work on {company_business_or_product} particularly interests me because it closely aligns with my experience in developing financial technology platforms and investment solutions.
+
+These are reference patterns, not fixed choices. Select and adapt the relevance statement to the employer's real business and the candidate's verifiable experience.
 - No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
   want next”.
 - P2: 2 Manulife proof points, each with a result, then the fixed PawHaven
@@ -95,7 +105,7 @@ Kundenproblem von der ersten Idee bis zum stabilen Betrieb zu begleiten`.
 ## Transitions
 
 - P1 → P2: the fixed lead `During the past five years,` / `In den vergangenen
-  fünf Jahren` continues from P1's “I have done that work at Manulife”.
+  fünf Jahren` continues from the overall experience stated in P1.
 - P2 → P3: start P3 with the technical-value sentence (`I would bring to …` /
   `Ich bringe … mit`), which moves from proof to what you would contribute.
 - P3 → P4: the fixed practical paragraph starts with the language/visa details.
