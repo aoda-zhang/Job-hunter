@@ -26,10 +26,11 @@ This file is the index. Read only the reference the current step needs.
    `Unknown` and copy it from the report row. Save the posting text to
    `<letter dir>/jd.txt` — the alignment gate compares the letter against it.
 2. **Research the company and prepare P3** → `references/p3-guidance.md`
-   Research the company's business, products/services, customers and operating
-   model using official company sources, then use the JD to understand the
-   role's context. Build P3 from company context, a specific reason for interest
-   and the potential value you could contribute. P3 does not use the CV, list
+   Use the lightweight 3–5 minute process in `references/p3-guidance.md`:
+   inspect one relevant page on the official company website, then the relevant
+   JD context. Stop when these provide enough information. Build P3 from company
+   context, a specific reason for interest and the potential value you could
+   contribute. Do not conduct broad company research or consult the CV, list
    specific technologies or repeat P2. Keep the two JD requirements as context
    for relevance; never map them to or use them to select or assess P2.
 3. **P2 is fixed** → `references/structure.md`
@@ -112,7 +113,7 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
   is one application: keep the most popular city (Munich, else Berlin, else
   Hamburg/Frankfurt/Cologne/Stuttgart, else the first) and mark the others
   `duplicate_of`; never apply to a `duplicate_of` letter.
-- **P3 is company-research-led, not CV-led.** Follow `references/p3-guidance.md`: Company Context → Company-specific Interest → Potential Contribution. Research the company's actual business, product/service, customers or operating model from official company sources; use the JD to understand the role context. Do not read or consult the CV to generate P3, do not list specific technologies, and do not repeat P2's projects, achievements or proof points. `contribution` must name the company and contain concrete company-specific context. A paragraph that still works after swapping the company name fails review.
+- **P3 uses lightweight company research, not exhaustive research or CV matching.** Follow `references/p3-guidance.md`: Company Context → Company-specific Interest → Potential Contribution. Spend approximately 3–5 minutes: inspect one relevant official company website page and the relevant JD context, then stop when there is enough evidence to write. Do not search customer stories, case studies, news or external coverage. Do not read or consult the CV, list specific technologies, or repeat P2's projects, achievements or proof points. `contribution` must name the company and contain concrete company-specific context. A paragraph that still works after swapping the company name fails review.
 - **No invented facts.** Do not invent company facts, products, customers,
   market position, business challenges or candidate capabilities. State only
   company information supported by research and contribution claims that can
