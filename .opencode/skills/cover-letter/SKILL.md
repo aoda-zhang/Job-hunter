@@ -1,6 +1,6 @@
 ---
 name: cover-letter
-description: Fill the fixed four-paragraph cover-letter template from a small JSON file, in the JD's language (English or German), using a JD analysis and evidence bank. Personal facts stay fixed; only company/JD fields change.
+description: Fill the fixed four-paragraph cover-letter template from a small JSON file, in the JD's language (English or German), using a fixed P2 and JD-specific P1/P3 content. Personal facts stay fixed; only company/JD fields change.
 ---
 
 # Cover Letter
@@ -21,23 +21,23 @@ This file is the index. Read only the reference the current step needs.
 1. **Read the JD** → `references/jd-analysis.md`
    Capture the complete JD (responsibilities, must-have/nice-to-have technical,
    non-technical, domain, conditions, gaps), then rank it. Do not draft before
-   this; only the one-page letter is limited to 3 selected requirements.
+   this; select 2 requirements to guide P3, while P2 remains fixed.
    Record the JD's dominant language as `English` / `German` / `Other` /
    `Unknown` and copy it from the report row. Save the posting text to
    `<letter dir>/jd.txt` — the alignment gate compares the letter against it.
-2. **Choose the angle** → `references/requirement-angles.md`
-   Exactly three: `fullstack`, `frontend`, `ai`. A pure Node.js backend role is
-   `fullstack`. Decide from the JD (role title + the two requirements), not from
-   keyword presence. Write `angle` to the JSON.
-3. **P2 is fixed** → `references/evidence-bank.md`
-   The script inserts the angle's bullets plus the fixed quality / PawHaven
-   sentences. Do not write proof sentences and do not pick evidence ids.
+2. **Select P3 requirements** → `references/jd-analysis.md`
+   Select 2 JD requirements that inform the company-specific technical
+   contribution. Do not map them to P2 or use them to select or assess P2.
+3. **P2 is fixed** → `references/structure.md`
+   The renderer inserts the complete language-specific P2 verbatim. It is
+   identical across applications in the same language and never changes based
+   on the JD. Do not rewrite, score, map, shorten or omit any part of P2.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
    `company_city`, `core_tech`, `source`, `company_business_or_product`,
    `relevance_to_my_experience`,
-   `contribution`, `angle`, `jd_requirements`, `requirement_map`, `salutation`.
-   `angle` is required; `evidence_ids` and `proof_points` are legacy and ignored.
+   `contribution`, `jd_requirements`, `salutation`.
+   P2 is supplied entirely by the renderer and must never be generated or modified per application.
    Every free-text value is written in `language`: for `de` the
    `company_business_or_product`, `relevance_to_my_experience` and
    `contribution` are German, not English
@@ -49,12 +49,10 @@ This file is the index. Read only the reference the current step needs.
 6. **Preview cases** (manual inspection, no PDF needed):
    ```bash
    python3 .opencode/skills/cover-letter/scripts/preview.py <run-folder> --list
-   python3 .opencode/skills/cover-letter/scripts/preview.py <run-folder> --focus ai
-   python3 .opencode/skills/cover-letter/scripts/preview.py <run-folder> --focus fullstack|frontend|backend|quality|devops
    python3 .opencode/skills/cover-letter/scripts/preview.py <letter.json>
    ```
-   Each case prints company, role, language, evidence pair and the full rendered
-   text, using a temporary copy so the original PDF is untouched.
+   Each case prints company, role, language and the full rendered text, using
+   a temporary copy so the original PDF is untouched.
 7. **Review** → `references/review.md`
    Run `scripts/check_letter.py`, then read the PDF against the JD. Fix the JSON,
    not the PDF.
@@ -66,24 +64,21 @@ This file is the index. Read only the reference the current step needs.
 | Header, date, signature, closing | fixed per language |
 | Company, short name, role, city | dynamic |
 | P1 — experience + role + company relevance | fixed opening/source sentence; dynamic role, company, channel, business/product and experience connection |
-| P2 — proof | fixed by `angle` in the renderer + fixed PawHaven sentence |
+| P2 — proof | fixed per language |
 | P3 — technical value | dynamic (`contribution`) |
 | P4 — German, visa, relocation, notice, contact | fixed per language |
 
-The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_LEAD`,
+The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
 `P4`, `SUBJECT`, `CLOSING`). A German letter must contain no English fixed
 sentence and an English letter no German one; the checker enforces this.
 
 ## Hard rules
 
-- **JD alignment is a checked step, not a claim.** `requirement_map` links each
-  of the 2 `jd_requirements` to the angle's evidence (`fullstack`/`frontend` map
-  both to one bullet, `ai` maps one each). The
-  gate (`scripts/alignment.py`) verifies: the requirement is grounded in `jd.txt`
-  (≥70% of its content words) and its `jd_quote` is verbatim; the mapped
-  evidence clause actually shows the requirement; the mapping is one-to-one and
-  uses the angle's 1–2 Manulife ids; `core_tech` appears in the JD; `company_business_or_product` is grounded in the JD; `contribution` reuses requirement vocabulary. A missing
-  `jd.txt` fails the letter.
+- **JD alignment is a checked step, not a claim.** The gate
+  (`scripts/alignment.py`) checks that the 2 `jd_requirements` are grounded in
+  `jd.txt`, `core_tech` and `company_business_or_product` are grounded in the
+  posting, and P3's `contribution` reflects the selected requirements. P2 is
+  explicitly excluded from JD-alignment checks. A missing `jd.txt` fails the letter.
 - **The letter is machine-checked, not hand-checked.** `check_letter.py` runs
   LanguageTool (de-DE for German, en-US for English) and the matching
   language-pair rule set in `scripts/grammar.py` on the rendered body. Any grammar, punctuation, casing, collocation or
@@ -94,15 +89,14 @@ sentence and an English letter no German one; the checker enforces this.
 - **Language = JD language.** `language` is `en` or `de` and must equal
   `jd_language` (`English` → `en`, `German` → `de`). Render and check both fail on
   a mismatch. Never send an English letter to a German JD or the reverse.
-- **Evidence follows the angle.** `fullstack` → **M1** (`designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets`); `frontend` → **M2** (frontend onboarding migration + Node.js API, 1,000+ customers/month); `ai` → **M1 + M5** (multi-agent Copilot workflow, 3 teams). P2 is fixed in `render.py` and ends with the fixed PawHaven sentence. Never write the proof text, never 3 Manulife, no Newegg/Hucai.
-- **P2 structure.** The renderer inserts the angle's sentences in order, then the
-  fixed PawHaven sentence. German: the first sentence continues the lead as
-  `verb + ich` (`entwickelte ich …`, `leitete ich …`); later sentences start with a
-  capital. English: everything starts with `I`. Nothing about P2 is written per JD.
+- **P2 is immutable.** The renderer inserts the complete fixed English or German
+  paragraph from `P2_FIXED`. The same language version is used for every
+  application. P2 is never selected, scored, mapped to JD requirements, rewritten,
+  shortened or tailored. Do not add per-JD proof points or P2 fields to the JSON.
 - **Fullstack means React + TypeScript + Node.js.** When the JD or the role title
-  says fullstack / full-stack, `core_tech` must name all three, even if the posting
-  lists only some of them; the alignment gate exempts those three from JD grounding
-  in that case.
+  says fullstack / full-stack, `core_tech` must name all three for P3 technical
+  context, even if the posting lists only some of them; the alignment gate exempts
+  those three from JD grounding in that case.
 - **JD source.** Save the posting to `jd.txt`. If the page cannot be fetched,
   reuse another city's JD only when the company and role are confirmed identical;
   otherwise set `jd_unverified` and do not generate.
@@ -125,11 +119,11 @@ sentence and an English letter no German one; the checker enforces this.
   or `Sehr geehrte Damen und Herren,` when the JD names nobody.
 - **German letter shell**: subject `Bewerbung als {role}`, closing
   `Mit freundlichen Grüßen`, date `6. Dezember 2026`, no English leftovers.
-- **No repetition.** P2 is the fixed proof (results, plus the quality statement); P3 is technical value for the company.
-  The same stack list must not appear in P1, P2 and P3.
-- **Transitions are required**: P1→P2 the fixed `During the past five years,` /
-  `In den vergangenen fünf Jahren`, P2→P3 the technical-value sentence,
-  P3→P4 the fixed practical paragraph.
+- **No repetition.** P2 is fixed and does not change by application; P3 is the
+  technical value for the company. Do not repeat the same stack list in P1/P2/P3.
+- **Transitions are required**: P1→P2 uses the fixed Manulife opening in P2;
+  P2→P3 uses the company-specific technical-value sentence; P3→P4 uses the
+  fixed practical paragraph.
 - **No encyclopedia sentences** (`X is a European consulting company`).
 - Personal facts live in the Git-ignored `cover-letter-personal.json`; never
   rewrite them per application. Company content comes from `company_business_or_product` and
@@ -143,21 +137,19 @@ sentence and an English letter no German one; the checker enforces this.
 |---|---|
 | `references/structure.md` | four-paragraph formulas in both languages, word budgets, transitions |
 | `references/jd-analysis.md` | how to extract and rank JD requirements, language capture |
-| `references/requirement-angles.md` | angle → evidence combination → bullet direction (review surface) |
-| `references/evidence-bank.md` | M1, M2, M5 with outcomes and cautions; M3/M4 and P1–P3 retired |
 | `references/fields.md` | JSON fields, example, fixed/dynamic |
 | `references/review.md` | mechanical + qualitative JD alignment review |
 
 ## Scripts
 
-- `scripts/render.py` — DIN 5008 layout, per-language templates, fixed P2 by angle,
+- `scripts/render.py` — DIN 5008 layout, per-language templates, immutable P2,
   one-page and word-limit enforcement.
-- `scripts/check_letter.py` — language/JD-language match, required fields, evidence
-  ids, word count, grammar gate, banned phrases, language purity, previous
-  employers, repeated phrases, rendered evidence.
+- `scripts/check_letter.py` — language/JD-language match, required fields, word
+  count, grammar gate, banned phrases, language purity, previous employers,
+  repeated phrases, P1/P3 checks.
 - `scripts/grammar.py` — LanguageTool (de-DE / en-US) plus high-precision rules
   for the letter's own language: German collocations, separable verbs, anglicisms
   and English leaks; English agreement slips, clichés and jargon.
 - `scripts/alignment.py` — JD ↔ letter relevance: grounded requirements, verbatim
-  JD quotes, requirement ↔ evidence mapping, core stack and `company_business_or_product`
+  requirement grounding, core stack and `company_business_or_product`
   grounding.
