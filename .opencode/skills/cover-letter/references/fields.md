@@ -18,7 +18,7 @@ that language — the renderer assembles, it does not translate.
   "core_tech": "React, TypeScript, Node.js",
   "source": "LinkedIn",
   "salutation": "Guten Tag Simon Meyer,",
-  "contribution": "Ich bringe bei Gofore einen pragmatischen, durchgängigen Engineering-Ansatz ein: Anforderungen verstehen, sie in wartbare technische Lösungen übersetzen und Verantwortung für Implementierung und Auslieferung übernehmen. Meine Erfahrung in Frontend- und Backend-Entwicklung, automatisierten Tests und KI-gestütztem Engineering ermöglicht es mir, in unterschiedlichen Phasen Ihrer Kundenprojekte einen Beitrag zu leisten.",
+  "contribution": "Gofore konzentriert sich auf [verifizierten Geschäfts- oder Produktkontext]. Besonders interessant finde ich [konkreter Aspekt des Angebots oder Ansatzes]. Ich würde gerne dazu beitragen, [breiter, rollenbezogener Mehrwert] in diesem Umfeld zu schaffen.",
   "jd_requirements": [
     "Frontend- und Backend-Entwicklung",
     "Architektur und wartbare Systeme"
@@ -41,13 +41,13 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `role` | yes | dynamic | gender suffixes removed automatically |
 | `company_street` | no | dynamic | only when known |
 | `company_city` | yes | dynamic | city only, never `Hannover region` |
-| `core_tech` | yes | dynamic | 2–4 named technologies grounded in the JD; use in P3 only when they support the company-specific technical contribution; never insert them into P1 |
+| `core_tech` | yes | dynamic | JD-grounded role metadata used by the existing alignment check; it is not a P3 writing input and must not become a technology list in P3 |
 | `source` | yes | dynamic | where you found the role (LinkedIn, referral) |
 | `jd_requires_fluent_german` | no | derived from JD | `true` only for an explicit fluent-German requirement; controls the optional A2 sentence in P4. |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
-| `contribution` | yes | dynamic | technical value to this company, no company encyclopedia, no repeated numbers |
-| `jd_requirements` | yes | dynamic | 2 relevant JD requirements used only to ground the company-specific P3 contribution; they are not mapped to or evaluated against P2 |
+| `contribution` | yes | dynamic | complete P3 paragraph based on company research + JD role context: company-specific interest and potential contribution; no CV lookup, project details, technology list or repeated P2 proof |
+| `jd_requirements` | yes | dynamic | 2 JD requirements retained as role-context anchors for P3 relevance; they do not select, evaluate or modify P2 and should not force a technology list into P3 |
 | `approved` | no | local | `true` once the user has accepted the letter; batch runs must not overwrite it |
 | `duplicate_of` | no | local | folder of the kept location when the same company + role was posted in several cities; never submit |
 | `jd_file` | yes | local | path to the saved posting, default `jd.txt` next to the letter; the alignment gate fails without it |
@@ -56,9 +56,11 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 Fixed outside the JSON: header, date, margins, P4 template, closing and signature — once per language in `scripts/render.py`.
 
 `jd.txt` holds the full posting text (not a summary). `alignment.py` uses it to
-check that the selected `jd_requirements` and `core_tech` are grounded in the
-posting and that P3's `contribution` reflects the selected requirements. P2 is excluded from this
-alignment check. A letter without `jd.txt` is not checkable and therefore fails.
+check that `jd_requirements` and `core_tech` are grounded in the posting and
+that P3 retains some role-context relevance. This mechanical check does not
+replace company research. P3 itself is researched from official company
+sources plus the JD, never from the CV. P2 is excluded from alignment checks.
+A letter without `jd.txt` is not checkable and therefore fails.
 
 Personal facts (first/last name, job title, years, Manulife achievements, work
 permit, German level) live in the Git-ignored `cover-letter-personal.json`.

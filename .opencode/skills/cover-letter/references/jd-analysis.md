@@ -34,19 +34,30 @@ all of it.
 
 The goal is **complete understanding**, then deliberate selection — not a quota.
 
-## 3. Assess fit and identify gaps
+## 3. Keep fit/gap assessment separate from P3 drafting
 
-Assess the candidate's overall fit against the JD using the CV and known
-experience. Identify unsupported must-haves as gaps; do not invent experience.
-This assessment is separate from P2: **never select, score, map, rewrite or
-tailor P2 based on JD requirements.**
+Assess the candidate's fit against the JD's must-have requirements as a separate
+review step, using the CV and established candidate information. Record
+requirements without supporting evidence in `gap` and report those gaps to the
+user; do not imply that an unsupported requirement is met.
 
-## 4. Select requirements for the company-specific contribution
+This fit/gap assessment must not feed P3. P3 must not consult the CV or use
+candidate projects, achievements or skills as its source material. P2 remains
+fixed and is never selected, scored, mapped, rewritten or tailored based on JD
+requirements.
 
-- Select the 2 most relevant JD requirements in `jd_requirements` to guide the
-  company-specific technical contribution in P3.
-- Do not map these requirements to Manulife projects, PawHaven, or any P2
-  sentence. P2 is fixed and excluded from JD-alignment evaluation.
+## 4. Select JD context for P3
+
+- Select 2 relevant JD requirements in `jd_requirements` as role-context
+  anchors for P3. Prefer business/domain responsibilities or the role's
+  purpose; do not turn them into a list of technologies.
+- P3 is written from company research plus the role context in the JD. Do not
+  use the CV, Manulife projects, PawHaven or any P2 sentence as P3 source
+  material. P2 is fixed and excluded from JD-alignment evaluation.
+- For the company research and P3 structure, follow `p3-guidance.md`.
+- Keep the separate CV-to-JD fit/gap assessment in the review notes and report
+  unsupported must-have requirements to the user. Never transfer those gaps
+  or candidate evidence into P3.
 - Keep all other JD analysis in the analysis notes, not in the letter.
 
 ## 5. Output of this step
@@ -64,7 +75,9 @@ tailor P2 based on JD requirements.**
 - `gap` — unsupported requirements, for the review only.
 - `company_model` — the JD phrase for how the company works.
 - `value_offer` — what you bring to that model (e.g. end-to-end ownership).
-- `contribution` — the technical value you bring, without repeating the proof numbers.
+- `contribution` — the complete company-specific P3 paragraph: what about the
+  company's business or product interests you and what broad value you could
+  contribute. No CV-derived project details, technology list or repeated P2 proof.
 
 Every field that ends up in the letter is written in the JD's language. The CV is
 not translated, and the letter is never machine-translated from an English draft:
@@ -72,8 +85,8 @@ write the German values directly. A German JD therefore produces German
 `company_model`, `value_offer`, `contribution` and `jd_requirements`; the fixed
 German skeleton and P2 come from `render.py`.
 
-Select requirements that genuinely matter to the company's technical
-contribution, not requirements that happen to match a fixed P2 sentence. If a
-must-have has no support in the candidate's experience, mark it as a gap rather
-than putting unsupported claims into P3. A different discipline (Java backend,
-Python data, ML research) cannot be bridged by wording.
+Select requirements that genuinely describe the role and company context, not
+requirements that happen to match a fixed P2 sentence. Do not use candidate-CV
+fit or technology matching to construct P3. Company-specific facts must be
+verified from company sources; do not infer unreported company problems or
+claim personal experience that has not been established elsewhere.
