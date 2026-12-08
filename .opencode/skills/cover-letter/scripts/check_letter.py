@@ -248,10 +248,10 @@ def main() -> int:
 
     # No fixed sentence from the other language may survive a translation.
     foreign = {
-        "en": ("mit freundlichen grüßen", "bewerbung als", "ich bin ", "in den vergangenen fünf jahren",
-               "neben meiner arbeit", "sehr geehrte"),
-        "de": ("my name is", "kind regards", "i am confident", "during the past five years",
-               "outside work", "application as", "dear "),
+        "en": ("mit freundlichen grüßen", "bewerbung als", "ich bin ", "bei manulife",
+               "sehr geehrte"),
+        "de": ("my name is", "kind regards", "i am confident", "at manulife",
+               "outside my professional work", "application as", "dear "),
     }[lang]
     leaks = [p for p in foreign if p in low]
     check(not leaks, "no fixed sentences from the other language", ", ".join(leaks))
