@@ -94,9 +94,10 @@ Do not add company-specific business claims, project evidence, metrics or extra 
 
 - P1 → P2: P2 starts with the fixed investment-transaction experience paragraph; no transition
   phrase or JD-specific selection is generated.
-- P2 → P3: P3 starts with the technical-value sentence (`I would bring to …` /
-  `Ich bringe … mit`), moving from the fixed professional background to the
-  value you would contribute to this company.
+- P2 → P3: P3 opens with a concrete company-context detail, then explains the
+  specific interest and potential contribution. The transition is created by
+  moving from the fixed candidate evidence in P2 to the employer-specific
+  context in P3; do not force a technical-value opening.
 - P3 → P4: P4 contains the fixed practical details.
 
 The four paragraphs must read as one argument: positioning → fixed proof → company-specific interest/value → logistics. A paragraph that works after swapping the company name is too generic.
