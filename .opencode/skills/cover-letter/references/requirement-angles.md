@@ -27,10 +27,10 @@ Global rules:
 | `frontend` | frontend/UI ownership, React/TypeScript, design systems | M2 onboarding/migration bullet + quality sentence + PawHaven |
 | `ai` | AI tools in the SDLC, Copilot/agents, AI product work | M1 transaction-module bullet + multi-agent Copilot bullet + PawHaven |
 
-The model still writes the JD-specific fields: `company_model`, `value_offer`,
+The model still writes the JD-specific fields: `opening`, `company_motivation`,
 `contribution`, `core_tech`, the two `jd_requirements` and their
-`requirement_map`. P2, P1/P4 shells, salutation, closing and paragraph order are
-fixed in `render.py`.
+`requirement_map`. P2 evidence/PawHaven, P1 source sentence, P4 shell, salutation,
+closing and paragraph order are controlled by `render.py`.
 
 `check_letter.py` keeps every existing rule (one page, word limits, language
 match, JD alignment, no banned phrases, P3 company-specific). The only relaxations
