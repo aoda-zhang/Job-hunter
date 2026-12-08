@@ -18,7 +18,7 @@ from pathlib import Path
 
 import fitz
 
-from alignment import check_alignment, content_tokens, load_jd, term_in
+from alignment import check_alignment
 from grammar import check_grammar
 from render import (
     BANNED_PHRASES,
