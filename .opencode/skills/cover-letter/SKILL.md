@@ -34,7 +34,7 @@ This file is the index. Read only the reference the current step needs.
    on the JD. Do not rewrite, score, map, shorten or omit any part of P2.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
-   `company_city`, `core_tech`, `source`, `company_business_or_product`,
+   `company_city`, `core_tech`, `source`, `jd_requires_fluent_german`, `company_business_or_product`,
    `relevance_to_my_experience`,
    `contribution`, `jd_requirements`, `salutation`.
    P2 is supplied entirely by the renderer and must never be generated or modified per application.
@@ -66,7 +66,7 @@ This file is the index. Read only the reference the current step needs.
 | P1 — experience + role + company relevance | fixed opening/source sentence; dynamic role, company, channel, business/product and experience connection |
 | P2 — proof | fixed per language |
 | P3 — technical value | dynamic (`contribution`) |
-| P4 — German, visa, relocation, notice, contact | fixed per language |
+| P4 — practical details | fixed per language, with one JD-triggered German-level sentence |
 
 The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
 `P4`, `SUBJECT`, `CLOSING`). A German letter must contain no English fixed
@@ -89,7 +89,7 @@ sentence and an English letter no German one; the checker enforces this.
 - **Language = JD language.** `language` is `en` or `de` and must equal
   `jd_language` (`English` → `en`, `German` → `de`). Render and check both fail on
   a mismatch. Never send an English letter to a German JD or the reverse.
-- **P2 is immutable.** The renderer inserts the complete fixed English or German
+- **P4 is fixed.** Work authorization, no visa sponsorship, 30-day notice, relocation to Germany, interview closing and thanks are fixed. Do not mention English proficiency or WhatsApp. Add the A2 German sentence only when the JD explicitly requires fluent German (for example, “fluent German”, “fließende Deutschkenntnisse” or “verhandlungssicheres Deutsch”); a general mention of German or a lower/intermediate level requirement does not trigger it. Set `jd_requires_fluent_german` accordingly from the JD; default to `false` when no explicit fluent-level requirement exists.\n- **P2 is immutable.** The renderer inserts the complete fixed English or German
   paragraph from `P2_FIXED`. The same language version is used for every
   application. P2 is never selected, scored, mapped to JD requirements, rewritten,
   shortened or tailored. Do not add per-JD proof points or P2 fields to the JSON.
