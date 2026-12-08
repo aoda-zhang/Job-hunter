@@ -93,7 +93,7 @@ The goal is **complete understanding**, then deliberate selection — not a quot
 Every field that ends up in the letter is written in the JD's language. The CV is
 not translated, and the letter is never machine-translated from an English draft:
 write the German values directly. A German JD therefore produces German
-`company_model`, `value_offer`, `contribution` and `jd_requirements`; the fixed
+`opening`, `company_motivation`, `contribution` and `jd_requirements`; the fixed
 German skeleton and P2 come from `render.py`.
 
 The requirement is only usable when the CV evidence shows it. Before selecting a
