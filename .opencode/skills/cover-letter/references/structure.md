@@ -67,6 +67,17 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
 `Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date `6. Dezember 2026`.
 
+### P1 scope — background and relevance, not proof
+
+P1 establishes the candidate's broad professional background and the initial connection to the company and role. It is not a place to prove that connection with project details. Keep the existing opening and source sentences concise. The dynamic relevance sentence may describe a broad, authentic connection to the company's business or problem space, but must not introduce:
+
+- named employers or projects;
+- specific project responsibilities, implementation details or achievements;
+- metrics, customer counts, platform scale or quantified outcomes;
+- named technologies, frameworks, libraries or a technology-stack list.
+
+Do not insert `core_tech` into P1. Those details belong in the evidence paragraph (P2) or the company-specific technical-value paragraph (P3), where they serve a clear purpose. Broad experience areas such as scalable web applications, user-focused digital products or financial technology platforms are acceptable when they genuinely describe the candidate's experience; do not turn them into project claims.
+
 ### Both languages
 
 - `company_business_or_product` briefly names the company's actual product, service or business area, grounded in the JD. Aim for 3–8 words.
