@@ -18,7 +18,7 @@ statement, in the JD's own structure:
 | Domain / context | product, market, client model, team shape, scale, regulatory context |
 | Conditions | seniority, language level, location/remote, visa, salary if stated |
 | Hidden signals | repeated words, what the team stresses, what the role is really judged on |
-| Language | the JD's dominant language: `English` / `German` / `Other` / `Unknown` — it decides the letter language |
+| Language | the JD's dominant language: `English` / `German` / `Other` / `Unknown` — it decides the letter language |\n| German proficiency requirement | whether the JD explicitly requires fluent German (e.g. “fluent German”, “fließende Deutschkenntnisse”, “verhandlungssicheres Deutsch”); a generic German mention does not count |
 
 Keep this as notes or a table. A 15-item list is fine; the letter will not use
 all of it.
@@ -54,7 +54,7 @@ tailor P2 based on JD requirements.**
 - A complete JD capture (notes/table; no quota).
 - `language` — `en` for an English JD, `de` for a German JD; `Other`/`Unknown` falls back to `en`.
 - `jd_language` — the report row value the choice came from.
-- `jd_requirements` — the 2 selected requirements that guide P3, written as
+- `jd_requires_fluent_german` — boolean; `true` only when the JD explicitly requires fluent German or an equivalent level, otherwise `false`. This controls the optional A2 sentence in P4 and does not change any other P4 content.\n- `jd_requirements` — the 2 selected requirements that guide P3, written as
   short noun phrases **in the letter language**. They are not mapped to P2.
 - `jd.txt` — the full posting, saved next to the letter. The alignment gate needs
   it for P1/P3 relevance checks; without it the letter fails. If the posting
