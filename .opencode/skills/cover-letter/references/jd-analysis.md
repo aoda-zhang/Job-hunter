@@ -34,12 +34,16 @@ all of it.
 
 The goal is **complete understanding**, then deliberate selection — not a quota.
 
-## 3. Separate JD analysis from P3 drafting
+## 3. Keep fit/gap assessment separate from P3 drafting
 
-Capture the role's responsibilities, business/domain context and the two most
-relevant requirements. This step describes what the company needs; it does not
-require CV matching for P3. Do not consult the CV to generate P3. P2 is fixed
-and is never selected, scored, mapped, rewritten or tailored based on JD
+Assess the candidate's fit against the JD's must-have requirements as a separate
+review step, using the CV and established candidate information. Record
+requirements without supporting evidence in `gap` and report those gaps to the
+user; do not imply that an unsupported requirement is met.
+
+This fit/gap assessment must not feed P3. P3 must not consult the CV or use
+candidate projects, achievements or skills as its source material. P2 remains
+fixed and is never selected, scored, mapped, rewritten or tailored based on JD
 requirements.
 
 ## 4. Select JD context for P3
@@ -51,6 +55,9 @@ requirements.
   use the CV, Manulife projects, PawHaven or any P2 sentence as P3 source
   material. P2 is fixed and excluded from JD-alignment evaluation.
 - For the company research and P3 structure, follow `p3-guidance.md`.
+- Keep the separate CV-to-JD fit/gap assessment in the review notes and report
+  unsupported must-have requirements to the user. Never transfer those gaps
+  or candidate evidence into P3.
 - Keep all other JD analysis in the analysis notes, not in the letter.
 
 ## 5. Output of this step
