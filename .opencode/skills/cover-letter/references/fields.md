@@ -18,7 +18,7 @@ that language — the renderer assembles, it does not translate.
   "core_tech": "React, TypeScript, Node.js",
   "source": "LinkedIn",
   "salutation": "Guten Tag Simon Meyer,",
-  "contribution": "Gofore\u2019s work on [verified business / product context] particularly interests me because of [specific aspect of its approach or offering]. I would welcome the opportunity to contribute to [broad, role-relevant value] in this context.",
+  "contribution": "Gofore konzentriert sich auf [verifizierten Geschäfts- oder Produktkontext]. Besonders interessant finde ich [konkreter Aspekt des Angebots oder Ansatzes]. Ich würde gerne dazu beitragen, [breiter, rollenbezogener Mehrwert] in diesem Umfeld zu schaffen.",
   "jd_requirements": [
     "Frontend- und Backend-Entwicklung",
     "Architektur und wartbare Systeme"
