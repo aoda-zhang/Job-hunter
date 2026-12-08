@@ -5,14 +5,12 @@ A letter can be perfect German and still be irrelevant. This module compares the
 letter against the saved job description (`jd.txt` next to the JSON) and fails
 when the link is only claimed, not shown:
 
-1. every `jd_requirement` is grounded in the JD text (>= 70% of its content words
-   appear there), and its `jd_quote` — when given — is verbatim in the JD;
-2. the two requirements map one-to-one to the two proof points and to
-   2 Manulife ids; PawHaven is a fixed P2 sentence;
-3. each proof point shares content words with the requirement it is mapped to;
-4. `core_tech` appears in the JD (no stack the posting never asked for);
-5. `company_business_or_product` is grounded in the JD (>= 70% of its content words);
-6. `contribution` reuses vocabulary from the requirements.
+1. each `jd_requirement` is grounded in the JD text (>= 60% of its content words);
+2. `core_tech` appears in the JD (no stack the posting never asked for);
+3. `company_business_or_product` is grounded in the JD (>= 70% of its content words);
+4. `contribution` reuses vocabulary from the requirements.
+
+P2 is a fixed paragraph and is deliberately excluded from this JD-alignment gate.
 
 Token matching is prefix/containment based so German compounds work
 (`Architektur` ~ `Softwarearchitektur`, `Produktiv` ~ `Produktiv-Deployment`).
@@ -22,8 +20,6 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
-
-from render import EVIDENCE_BY_LANG
 
 STOP = {
     # German
@@ -123,7 +119,6 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
             "letter (or set 'jd_file'/'jd_text') so relevance can be checked"
         ]
 
-    lang = normalize(data.get("language")).lower() or "en"
     jd_norm = normalize(jd_text).lower()
     jd_tokens = content_tokens(jd_text)
 
@@ -131,87 +126,20 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
     if len(requirements) != 2:
         return [f"jd_requirements must contain exactly 2 grounded requirements (got {len(requirements)})"]
 
-    evidence_ids = [normalize(x) for x in (data.get("evidence_ids") or [])]
-    angle = normalize(data.get("angle"))
-    if angle in {"fullstack", "frontend"}:
-        evidence_ids = ["M1" if angle == "fullstack" else "M2"]
-    elif angle == "ai":
-        evidence_ids = ["M1", "M5"]
-    single_evidence = len(evidence_ids) == 1
-    # P2 text is fixed per evidence id; only the number of proofs matters here.
-    proof_points = [normalize(x) for x in (data.get("proof_points") or [])]
-    if not proof_points and evidence_ids:
-        proof_points = evidence_ids
-
-    mapping = data.get("requirement_map") or []
-    if len(mapping) != 2:
-        issues.append(
-            "requirement_map must map each of the 2 requirements to one Manulife proof point "
-            f"(got {len(mapping)})"
-        )
-        return issues
-
-    seen_proofs: set[int] = set()
-    seen_evidence: set[str] = set()
-
-    for index, item in enumerate(mapping):
-        requirement = normalize(item.get("requirement"))
-        if requirement != requirements[index]:
-            issues.append(
-                f"requirement_map[{index}] does not match jd_requirements[{index}]: "
-                f"{requirement!r} vs {requirements[index]!r}"
-            )
-            continue
-
-        proof_index = item.get("proof_index")
-        if not isinstance(proof_index, int) or not 0 <= proof_index < len(proof_points):
-            issues.append(f"requirement_map[{index}]: invalid proof_index {proof_index!r}")
-            continue
-        if proof_index in seen_proofs and not single_evidence:
-            issues.append(f"requirement_map[{index}]: proof {proof_index} is already mapped")
-        seen_proofs.add(proof_index)
-
-        evidence_id = normalize(item.get("evidence_id"))
-        if proof_index < len(evidence_ids) and evidence_id != evidence_ids[proof_index]:
-            issues.append(
-                f"requirement_map[{index}]: evidence_id {evidence_id!r} does not match "
-                f"evidence_ids[{proof_index}] {evidence_ids[proof_index]!r}"
-            )
-        if evidence_id in seen_evidence and not single_evidence:
-            issues.append(f"requirement_map[{index}]: evidence {evidence_id} is already mapped")
-        seen_evidence.add(evidence_id)
-
-        quote = normalize(item.get("jd_quote"))
-        if quote:
-            if normalize(quote).lower() not in jd_norm:
-                issues.append(f"requirement_map[{index}]: jd_quote is not verbatim in the JD: {quote[:60]!r}")
-
+    # These requirements inform the company-specific P3 only. They are never
+    # mapped to, scored against, or used to select the fixed P2.
+    for index, requirement in enumerate(requirements):
         req_tokens = content_tokens(requirement)
         if not req_tokens:
-            issues.append(f"requirement_map[{index}]: requirement has no content words")
+            issues.append(f"jd_requirements[{index}] has no content words")
             continue
-
         grounded = covers(req_tokens, jd_tokens)
         ratio = len(grounded) / len(req_tokens)
         if ratio < 0.6 or (len(req_tokens) <= 2 and len(grounded) < len(req_tokens)):
             missing = [t for t in req_tokens if t not in grounded]
             issues.append(
-                f"requirement_map[{index}]: requirement is not grounded in the JD "
+                f"jd_requirements[{index}] is not grounded in the JD "
                 f"({ratio:.0%}): missing {missing}"
-            )
-
-        clause = EVIDENCE_BY_LANG.get(lang, {}).get(evidence_id, ("", ""))[1]
-        if not clause:
-            issues.append(f"requirement_map[{index}]: unknown evidence id {evidence_id!r}")
-
-    if seen_evidence:
-        man = [e for e in seen_evidence if e.startswith("M")]
-        paw = [e for e in seen_evidence if e.startswith("P")]
-        expected_man = 1 if single_evidence else 2
-        if len(man) != expected_man or paw:
-            issues.append(
-                f"requirement_map must use exactly {expected_man} Manulife evidence id(s) "
-                f"for this angle; PawHaven is fixed in the template (got {sorted(seen_evidence)})"
             )
 
     # Stack the posting never asked for is a relevance problem.
