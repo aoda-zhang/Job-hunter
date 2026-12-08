@@ -134,19 +134,18 @@ PAWHAVEN_FIXED = {
 # same four-paragraph structure in that language; only the dynamic fields change.
 P1 = {
     "en": (
-        "My name is {first_name}. I am a {job_title} with over {years_experience} years of "
-        "experience developing scalable enterprise software projects with {core_tech}. I am applying for the "
-        "{role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can "
-        "contribute. I bring this experience from {current_company}, and I am "
-        "confident that I can offer the same {value_offer} to your teams."
+        "With over {years_experience} years of experience in software engineering, including "
+        "full-stack development in my current role, I bring a strong background in building "
+        "enterprise applications. I came across the {role} opening at {company_short} on {source}. "
+        "Your work on {company_business_or_product} particularly interests me because "
+        "{relevance_to_my_experience}."
     ),
     "de": (
-        "Ich bin {first_name}, {job_title} mit über {years_experience} Jahren Erfahrung in "
-        "skalierbarer Enterprise-Software mit {core_tech}. Ich bewerbe mich um die Stelle als "
-        "{role} bei {company_short}; ich habe sie auf {source} gefunden. {company_model}, entspricht "
-        "genau meiner Arbeitsweise. Ich komme von "
-        "{current_company}, und ich bin überzeugt, dass ich {value_offer} auch in Ihren Teams "
-        "übernehmen kann."
+        "Mit über {years_experience} Jahren Erfahrung in der Softwareentwicklung, einschließlich "
+        "Full-Stack-Entwicklung in meiner aktuellen Position, bringe ich fundierte Erfahrung in der "
+        "Entwicklung von Enterprise-Anwendungen mit. Ich bin auf die Stelle als {role} bei "
+        "{company_short} auf {source} aufmerksam geworden. Ihre Arbeit an {company_business_or_product} "
+        "interessiert mich besonders, weil {relevance_to_my_experience}."
     ),
 }
 P2_LEAD = {
@@ -193,8 +192,8 @@ LANG_ALIASES = {
 }
 
 REQUIRED_FIELDS = (
-    "company", "role", "language", "company_city", "core_tech", "source", "company_model",
-    "value_offer", "contribution",
+    "company", "role", "language", "company_city", "core_tech", "source",
+    "company_business_or_product", "relevance_to_my_experience", "contribution",
 )
 BANNED_PHRASES = {
     "en": (
