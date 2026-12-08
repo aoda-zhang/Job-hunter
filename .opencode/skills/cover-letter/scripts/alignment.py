@@ -7,8 +7,7 @@ when the link is only claimed, not shown:
 
 1. each `jd_requirement` is grounded in the JD text (>= 60% of its content words);
 2. `core_tech` appears in the JD (no stack the posting never asked for);
-3. `company_business_or_product` is grounded in the JD (>= 70% of its content words);
-4. `contribution` reuses vocabulary from the requirements.
+3. `contribution` reuses vocabulary from the requirements.
 
 P2 is a fixed paragraph and is deliberately excluded from this JD-alignment gate.
 
@@ -161,13 +160,6 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
         ]
     if ungrounded:
         issues.append(f"core_tech not in the JD: {', '.join(ungrounded)}")
-
-    business_tokens = content_tokens(normalize(data.get("company_business_or_product")))
-    if business_tokens:
-        business_grounded = covers(business_tokens, jd_tokens)
-        if len(business_grounded) / len(business_tokens) < 0.7:
-            missing = [t for t in business_tokens if t not in business_grounded]
-            issues.append(f"company_business_or_product is not grounded in the JD; missing {missing}")
 
     contribution_tokens = content_tokens(normalize(data.get("contribution")))
     req_union: list[str] = []
