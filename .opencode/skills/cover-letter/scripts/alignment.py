@@ -11,7 +11,7 @@ when the link is only claimed, not shown:
    2 Manulife ids; PawHaven is a fixed P2 sentence;
 3. each proof point shares content words with the requirement it is mapped to;
 4. `core_tech` appears in the JD (no stack the posting never asked for);
-5. `company_model` is grounded in the JD (>= 70% of its content words);
+5. `company_business_or_product` is grounded in the JD (>= 70% of its content words);
 6. `contribution` reuses vocabulary from the requirements.
 
 Token matching is prefix/containment based so German compounds work
@@ -235,12 +235,12 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
     if ungrounded:
         issues.append(f"core_tech not in the JD: {', '.join(ungrounded)}")
 
-    model_tokens = content_tokens(normalize(data.get("company_model")))
-    if model_tokens:
-        model_grounded = covers(model_tokens, jd_tokens)
-        if len(model_grounded) / len(model_tokens) < 0.7:
-            missing = [t for t in model_tokens if t not in model_grounded]
-            issues.append(f"company_model is not grounded in the JD; missing {missing}")
+    business_tokens = content_tokens(normalize(data.get("company_business_or_product")))
+    if business_tokens:
+        business_grounded = covers(business_tokens, jd_tokens)
+        if len(business_grounded) / len(business_tokens) < 0.7:
+            missing = [t for t in business_tokens if t not in business_grounded]
+            issues.append(f"company_business_or_product is not grounded in the JD; missing {missing}")
 
     contribution_tokens = content_tokens(normalize(data.get("contribution")))
     req_union: list[str] = []
