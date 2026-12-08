@@ -115,18 +115,21 @@ PAWHAVEN_URL = "https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS"
 
 PAWHAVEN_FIXED = {
     "en": (
-        "Outside my professional work, I independently built PawHaven, an open-source "
-        "animal-rescue platform, taking it from product concept through frontend and "
-        "backend implementation. Building it lets me apply end-to-end engineering to a "
-        "real-world problem I care about and reflects my motivation to create useful "
-        "software beyond my day job."
+        "Outside my professional work, I built PawHaven, an open-source animal-rescue "
+        "platform, from the ground up with React, TypeScript and NestJS. I translated "
+        "the product idea into working user workflows, implementing the frontend, "
+        "backend services and APIs for animal reporting, volunteer coordination and "
+        "adoption support. This demonstrates my ability to take a product from concept "
+        "to a functioning full-stack application."
     ),
     "de": (
         "Neben meiner beruflichen Tätigkeit habe ich PawHaven, eine Open-Source-Plattform "
-        "zur Tierrettung, eigenständig von der Produktidee bis zur Umsetzung von "
-        "Frontend und Backend entwickelt. Damit verbinde ich durchgängige "
-        "Softwareentwicklung mit meiner persönlichen Motivation, einen Beitrag "
-        "zur Tierrettung zu leisten."
+        "zur Tierrettung, mit React, TypeScript und NestJS von Grund auf entwickelt. "
+        "Dabei habe ich die Produktidee in konkrete Nutzerabläufe überführt und "
+        "Frontend, Backend-Services sowie APIs für Tiermeldungen, die Koordination "
+        "von Freiwilligen und die Tiervermittlung umgesetzt. Damit zeige ich, dass "
+        "ich ein Produkt eigenständig von der Idee bis zu einer funktionsfähigen "
+        "Full-Stack-Anwendung entwickeln kann."
     ),
 }
 
