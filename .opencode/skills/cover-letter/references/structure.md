@@ -60,7 +60,7 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 > {contribution}
 
-**P4 (fixed; add the German sentence only when the JD explicitly requires fluent German)**
+**P4 (fixed; relocation city is dynamic)**
 
 > Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und benötige kein Visum-Sponsoring. Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach {relocation_city} umzuziehen. Ich freue mich darauf, die Möglichkeit in einem Vorstellungsgespräch mit Ihnen zu besprechen. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung.
 
