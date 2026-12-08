@@ -4,7 +4,7 @@ One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
 language: English or German. German: 250–300 words recommended, 220–350
 allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word
 count, is the hard limit: closing and signature must stay inside the 2.0 cm
-bottom margin. The header, P2, final paragraph and closing are fixed per language. P2 is identical across all applications in the same language; only P1 and P3 contain company- and JD-specific content.
+bottom margin. The header, P2, P4 and closing are fixed per language. P2 is identical across applications; only P1 and P3 are company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
 
 ## Fixed vs dynamic
 
@@ -16,7 +16,7 @@ bottom margin. The header, P2, final paragraph and closing are fixed per languag
 | P1 — experience + role + company relevance | fixed opening/source sentence; dynamic role, company, channel, business/product and experience connection |
 | P2 — proof | fixed per language | The complete Manulife, AI workflow and PawHaven paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
 | P3 — technical value | dynamic | what your engineering approach brings to the company |
-| P4 — practical details | fixed | German A2, English, work permit, relocation, notice, interview, thanks |
+| P4 — practical details | fixed except for relocation city | The A2 sentence is included only when fluent German is explicitly required. |
 
 ## Paragraph formulas
 
@@ -37,9 +37,11 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 > {contribution}
 
-**P4 (3–4 lines, 50–65 words)** — fixed
+**P4 (fixed; relocation city is dynamic)**
 
-> My German is at A2 and improving, and my working language is English. I can provide my own visa/work permit for Germany and do not require visa sponsorship. I am ready to relocate to {relocation_city}, and my notice period is 30 days. I would be glad to discuss how I can contribute to your client projects in an interview. You can reach me via WhatsApp or email using the contact details provided above. Thank you for your time and consideration.
+> I have a valid work permit for Germany and do not require visa sponsorship. My notice period is 30 days, and I am willing to relocate to {relocation_city}. I look forward to discussing the opportunity with you in an interview. Thank you for your time and consideration.
+
+Optional A2 sentence: `My German is currently at A2 level, and I am actively improving it.`
 
 Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 `Kind regards` · date `6 December 2026`.
@@ -58,9 +60,11 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 > {contribution}
 
-**P4 (3–4 lines, 50–65 words)** — fixed
+**P4 (fixed; relocation city is dynamic)**
 
-> Mein Deutsch ist auf A2-Niveau, und ich verbessere es kontinuierlich; meine Arbeitssprache ist Englisch. Ich kann meinen eigenen Aufenthaltstitel mit Arbeitserlaubnis für Deutschland vorlegen und bin nicht auf ein Visa-Sponsoring angewiesen. Ich bin bereit, nach {relocation_city} umzuziehen; meine Kündigungsfrist beträgt 30 Tage. Gerne bespreche ich in einem Gespräch, wie ich zu Ihren Kundenprojekten beitragen kann. Sie erreichen mich per WhatsApp oder E-Mail über die oben genannten Kontaktdaten. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung.
+> Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und benötige kein Visum-Sponsoring. Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach {relocation_city} umzuziehen. Ich freue mich darauf, die Möglichkeit in einem Vorstellungsgespräch mit Ihnen zu besprechen. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung.
+
+Optional A2 sentence: `Meine Deutschkenntnisse liegen derzeit auf A2-Niveau, und ich verbessere sie aktiv.`
 
 Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
 `Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date `6. Dezember 2026`.
@@ -115,7 +119,7 @@ These are reference patterns, not fixed choices. Select and adapt the relevance 
 - P2 → P3: P3 starts with the technical-value sentence (`I would bring to …` /
   `Ich bringe … mit`), moving from the fixed professional background to the
   value you would contribute to this company.
-- P3 → P4: the fixed practical paragraph starts with the language/visa details.
+- P3 → P4: P4 contains the fixed practical details.
 
 The four paragraphs must read as one argument: motivation → proof → value →
 logistics. A paragraph that works after swapping the company name is too generic.

@@ -54,6 +54,7 @@ tailor P2 based on JD requirements.**
 - A complete JD capture (notes/table; no quota).
 - `language` — `en` for an English JD, `de` for a German JD; `Other`/`Unknown` falls back to `en`.
 - `jd_language` — the report row value the choice came from.
+- `jd_requires_fluent_german` — `true` only if fluent German is explicitly required; otherwise `false`.
 - `jd_requirements` — the 2 selected requirements that guide P3, written as
   short noun phrases **in the letter language**. They are not mapped to P2.
 - `jd.txt` — the full posting, saved next to the letter. The alignment gate needs

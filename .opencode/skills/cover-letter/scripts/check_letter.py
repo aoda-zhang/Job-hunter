@@ -152,6 +152,40 @@ def main() -> int:
 
     check(closing in text, f"closing is '{closing}'")
 
+    # P4 is a fixed practical paragraph. Only the explicit JD flag may add A2 German.
+    requires_fluent_german = data.get("jd_requires_fluent_german") is True
+    if lang == "en":
+        p4_required = (
+            "valid work permit for germany",
+            "do not require visa sponsorship",
+            "notice period is 30 days",
+            "willing to relocate to ",
+            "look forward to discussing the opportunity with you in an interview",
+            "thank you for your time and consideration",
+        )
+        p4_forbidden = ("working language", "whatsapp")
+        p4_german = "my german is currently at a2 level, and i am actively improving it"
+    else:
+        p4_required = (
+            "gültige arbeitserlaubnis für deutschland",
+            "benötige kein visum-sponsoring",
+            "kündigungsfrist beträgt 30 tage",
+            "bereit, nach ",
+            "freue mich darauf, die möglichkeit in einem vorstellungsgespräch",
+            "vielen dank für ihre zeit und die berücksichtigung meiner bewerbung",
+        )
+        p4_forbidden = ("arbeitssprache", "whatsapp")
+        p4_german = "deutschkenntnisse liegen derzeit auf a2-niveau"
+    p4_checks = [phrase in low for phrase in p4_required]
+    check(all(p4_checks), "P4 contains the fixed practical details and closing",
+          ", ".join(phrase for phrase, ok in zip(p4_required, p4_checks) if not ok))
+    forbidden_hits = [phrase for phrase in p4_forbidden if phrase in low]
+    check(not forbidden_hits, "P4 omits English proficiency and WhatsApp while retaining dynamic relocation destination",
+          ", ".join(forbidden_hits))
+    check((p4_german in low) == requires_fluent_german,
+          "P4 mentions A2 German only when the JD explicitly requires fluent German",
+          f"jd_requires_fluent_german={requires_fluent_german}")
+
     contact = clean(data.get("contact_name"))
     sal = salutation.lower()
     if lang == "en":
