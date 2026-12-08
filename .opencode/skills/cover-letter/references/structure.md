@@ -4,7 +4,7 @@ One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
 language: English or German. German: 250–300 words recommended, 220–350
 allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word
 count, is the hard limit: closing and signature must stay inside the 2.0 cm
-bottom margin. The header, P2, final paragraph and closing are fixed per language. P2 is identical across all applications in the same language; only P1 and P3 contain company- and JD-specific content.
+bottom margin. The header, P2, P4 base paragraph and closing are fixed per language. P2 is identical across all applications in the same language; only P1 and P3 contain company- and JD-specific content. P4 has one optional German-level sentence controlled only by an explicit fluent-German requirement in the JD.
 
 ## Fixed vs dynamic
 
@@ -16,7 +16,7 @@ bottom margin. The header, P2, final paragraph and closing are fixed per languag
 | P1 — experience + role + company relevance | fixed opening/source sentence; dynamic role, company, channel, business/product and experience connection |
 | P2 — proof | fixed per language | The complete Manulife, AI workflow and PawHaven paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
 | P3 — technical value | dynamic | what your engineering approach brings to the company |
-| P4 — practical details | fixed | German A2, English, work permit, relocation, notice, interview, thanks |
+| P4 — practical details | fixed, with one JD-triggered sentence | Work permit, 30-day notice, relocation to Germany, interview closing and thanks are fixed. Mention German A2 only when the JD explicitly requires fluent German. Never mention English proficiency. |
 
 ## Paragraph formulas
 
@@ -115,7 +115,7 @@ These are reference patterns, not fixed choices. Select and adapt the relevance 
 - P2 → P3: P3 starts with the technical-value sentence (`I would bring to …` /
   `Ich bringe … mit`), moving from the fixed professional background to the
   value you would contribute to this company.
-- P3 → P4: the fixed practical paragraph starts with the language/visa details.
+- P3 → P4: the fixed practical paragraph starts with work authorization; it contains no language statement unless the JD explicitly requires fluent German.
 
 The four paragraphs must read as one argument: motivation → proof → value →
 logistics. A paragraph that works after swapping the company name is too generic.
