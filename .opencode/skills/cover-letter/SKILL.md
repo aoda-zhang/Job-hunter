@@ -1,6 +1,6 @@
 ---
 name: cover-letter
-description: Fill the fixed four-paragraph cover-letter template from a small JSON file, in the JD's language (English or German), using a JD analysis and evidence bank. Personal facts stay fixed; only company/JD fields change.
+description: Fill the fixed four-paragraph cover-letter template from a small JSON file, in the JD's language (English or German), using a fixed P2 and JD-specific P1/P3 content. Personal facts stay fixed; only company/JD fields change.
 ---
 
 # Cover Letter
@@ -37,7 +37,7 @@ This file is the index. Read only the reference the current step needs.
    `company_city`, `core_tech`, `source`, `company_business_or_product`,
    `relevance_to_my_experience`,
    `contribution`, `jd_requirements`, `salutation`.
-   P2 has no input fields; it is supplied entirely by the renderer.
+   P2 is supplied entirely by the renderer and must never be generated or modified per application.
    Every free-text value is written in `language`: for `de` the
    `company_business_or_product`, `relevance_to_my_experience` and
    `contribution` are German, not English
@@ -151,5 +151,5 @@ sentence and an English letter no German one; the checker enforces this.
   for the letter's own language: German collocations, separable verbs, anglicisms
   and English leaks; English agreement slips, clichés and jargon.
 - `scripts/alignment.py` — JD ↔ letter relevance: grounded requirements, verbatim
-  JD quotes, requirement ↔ evidence mapping, core stack and `company_business_or_product`
+  requirement grounding, core stack and `company_business_or_product`
   grounding.
