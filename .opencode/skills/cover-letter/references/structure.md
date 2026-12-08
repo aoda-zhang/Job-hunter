@@ -48,9 +48,9 @@ application statement, or a list of technologies.
 
 The renderer selects the Manulife proof and quality sentence by angle, then
 always appends the fixed PawHaven paragraph. PawHaven must remain in every
-letter: it demonstrates independent delivery from product concept through
-frontend and backend implementation, and communicates genuine personal
-motivation. Do not remove it or make it conditional.
+letter: it demonstrates independent product delivery with React, TypeScript and
+NestJS, including frontend, backend services, APIs and real user workflows. Do
+not remove it or make it conditional.
 
 **P3 (5–7 lines, 65–90 words) — why this company and what you bring**
 
@@ -85,8 +85,8 @@ overall experience in software engineering.
 > Bei Manulife {proof 1} {proof 2 / quality statement} {fixed PawHaven paragraph}
 
 The renderer always appends the fixed PawHaven paragraph in German. It must
-describe independent frontend/backend delivery and the personal motivation
-behind the animal-rescue project.
+show the actual product, its React/TypeScript/NestJS implementation, and the
+animal-reporting, volunteer-coordination and adoption workflows it supports.
 
 **P3 (5–7 lines, 65–90 words) — warum dieses Unternehmen und Ihr Beitrag**
 
@@ -116,7 +116,7 @@ Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
   PawHaven. PawHaven is always included and is not mapped to a JD requirement.
 - The fixed PawHaven wording must state that the candidate independently took
   the animal-rescue product from concept through frontend and backend delivery,
-  and briefly convey why the project matters personally.
+  and name the technologies and concrete product workflows it supports.
 - P3 is the only paragraph for the company's specific motivation and the
   candidate's forward-looking contribution. It must contain company-specific
   facts and explain a credible connection to the candidate's experience.
