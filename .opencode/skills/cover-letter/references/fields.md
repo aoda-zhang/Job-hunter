@@ -45,7 +45,7 @@ that language — the renderer assembles, it does not translate.
 }
 ```
 
-For an English JD use `"language": "en"`, `"jd_language": "English"` and English dynamic values; P2 is still inserted from `angle`. The three English reference patterns for healthcare, internet/SaaS and financial technology are documented in `structure.md`. Adapt them to the actual employer and the candidate's evidence; do not select an industry pattern mechanically.
+For an English JD use `"language": "en"`, `"jd_language": "English"` and English dynamic values; P2 is still inserted from `angle`. The three English reference patterns for healthcare, internet/SaaS and financial technology are documented in `structure.md`. Adapt them to the actual employer and the candidate's broad experience; do not select an industry pattern mechanically. P1 must not contain project details, metrics, quantified outcomes or named technologies.
 
 ## Fields
 
@@ -58,7 +58,7 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `role` | yes | dynamic | gender suffixes removed automatically |
 | `company_street` | no | dynamic | only when known |
 | `company_city` | yes | dynamic | city only, never `Hannover region` |
-| `core_tech` | yes | dynamic | 2–4 named technologies, mentioned once in P1 |
+| `core_tech` | yes | dynamic | 2–4 named technologies grounded in the JD; use in P3 only when they support the company-specific technical contribution; never insert them into P1 |
 | `source` | yes | dynamic | where you found the role (LinkedIn, referral) |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
