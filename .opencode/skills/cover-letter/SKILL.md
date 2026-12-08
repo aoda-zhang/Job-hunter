@@ -69,8 +69,9 @@ This file is the index. Read only the reference the current step needs.
 | P4 — practical details | fixed per language, with one JD-triggered German-level sentence |
 
 The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
-`P4`, `SUBJECT`, `CLOSING`). A German letter must contain no English fixed
-sentence and an English letter no German one; the checker enforces this.
+`P4`, `SUBJECT`, `CLOSING`). P4's A2 sentence is included only when the JD explicitly
+requires fluent German. A German letter must contain no English fixed sentence and
+an English letter no German one; the checker enforces this.
 
 ## Hard rules
 
