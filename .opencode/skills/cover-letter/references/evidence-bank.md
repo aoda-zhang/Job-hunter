@@ -3,8 +3,10 @@
 Canonical data lives in `scripts/render.py` (`EVIDENCE_EN` / `EVIDENCE_DE`). This
 file is the human view; keep both in sync.
 
-Only three facts are still used. P2 is fixed by angle, so M3 (Trade Document),
-M4 (Playwright) and the dynamic PawHaven proofs are retired.
+Only three Manulife facts are selected dynamically by angle. P2 also contains a
+fixed PawHaven paragraph in every letter; PawHaven is not an evidence-bank ID.
+M3 (Trade Document), M4 (Playwright) and the old dynamic PawHaven proof variants
+are retired.
 
 | ID | Company | Clause | Outcomes | Used by |
 |---|---|---|---|---|
