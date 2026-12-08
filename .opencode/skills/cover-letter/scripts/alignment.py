@@ -119,7 +119,6 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
             "letter (or set 'jd_file'/'jd_text') so relevance can be checked"
         ]
 
-    jd_norm = normalize(jd_text).lower()
     jd_tokens = content_tokens(jd_text)
 
     requirements = [normalize(r) for r in (data.get("jd_requirements") or []) if normalize(r)]
