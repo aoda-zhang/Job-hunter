@@ -45,7 +45,7 @@ def render_text(path: Path) -> str:
         payload["__input_stem"] = work.stem
         out = Letter(payload, load_config()).render()
         doc = fitz.open(out)
-        text = "\\n".join(page.get_text() for page in doc)
+        text = "\n".join(page.get_text() for page in doc)
         doc.close()
         return text
 
