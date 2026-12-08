@@ -39,7 +39,7 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 **P4 (fixed; add the German sentence only when the JD explicitly requires fluent German)**
 
-> I have a valid work permit for Germany and do not require visa sponsorship. My notice period is 30 days, and I am willing to relocate to Germany. I look forward to discussing the opportunity with you in an interview. Thank you for your time and consideration.
+> I have a valid work permit for Germany and do not require visa sponsorship. My notice period is 30 days, and I am willing to relocate to {relocation_city}. I look forward to discussing the opportunity with you in an interview. Thank you for your time and consideration.
 
 Optional sentence, included only when `jd_requires_fluent_german` is `true`: `My German is currently at A2 level, and I am actively improving it.`
 
@@ -62,7 +62,7 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 **P4 (fixed; add the German sentence only when the JD explicitly requires fluent German)**
 
-> Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und benötige kein Visum-Sponsoring. Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach Deutschland umzuziehen. Ich freue mich darauf, die Möglichkeit in einem Vorstellungsgespräch mit Ihnen zu besprechen. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung.
+> Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und benötige kein Visum-Sponsoring. Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach {relocation_city} umzuziehen. Ich freue mich darauf, die Möglichkeit in einem Vorstellungsgespräch mit Ihnen zu besprechen. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung.
 
 Optional sentence, included only when `jd_requires_fluent_german` is `true`: `Meine Deutschkenntnisse liegen derzeit auf A2-Niveau, und ich verbessere sie aktiv.`
 
