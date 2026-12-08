@@ -21,7 +21,7 @@ This file is the index. Read only the reference the current step needs.
 1. **Read the JD** → `references/jd-analysis.md`
    Capture the complete JD (responsibilities, must-have/nice-to-have technical,
    non-technical, domain, conditions, gaps), then rank it. Do not draft before
-   this; only the one-page letter is limited to 3 selected requirements.
+   this; the one-page letter selects exactly 2 evidence-backed requirements.
    Record the JD's dominant language as `English` / `German` / `Other` /
    `Unknown` and copy it from the report row. Save the posting text to
    `<letter dir>/jd.txt` — the alignment gate compares the letter against it.
@@ -96,7 +96,7 @@ sentence and an English letter no German one; the checker enforces this.
 - **Language = JD language.** `language` is `en` or `de` and must equal
   `jd_language` (`English` → `en`, `German` → `de`). Render and check both fail on
   a mismatch. Never send an English letter to a German JD or the reverse.
-- **Evidence follows the angle.** `fullstack` → **M1** (`designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets`); `frontend` → **M2** (frontend onboarding migration + Node.js API, 1,000+ customers/month); `ai` → **M1 + M5** (multi-agent Copilot workflow, 3 teams). P2 is fixed in `render.py` and ends with the fixed PawHaven sentence. Never write the proof text, never 3 Manulife, no Newegg/Hucai.
+- **Evidence follows the angle.** `fullstack` → **M1** (`designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets`); `frontend` → **M2** (frontend onboarding migration + Node.js API, 1,000+ customers/month); `ai` → **M1 + M5** (multi-agent Copilot workflow, 3 teams). P2 is fixed in `render.py` and ends with the fixed PawHaven paragraph. Never write the proof text, never 3 Manulife, no Newegg/Hucai.
 - **P2 structure.** The renderer inserts the angle's sentences in order, then the
   fixed PawHaven paragraph. English P2 starts with `At Manulife, I …`; German
   starts with `Bei Manulife entwickelte ich …`. PawHaven remains in every letter
@@ -175,5 +175,4 @@ sentence and an English letter no German one; the checker enforces this.
   for the letter's own language: German collocations, separable verbs, anglicisms
   and English leaks; English agreement slips, clichés and jargon.
 - `scripts/alignment.py` — JD ↔ letter relevance: grounded requirements, verbatim
-  JD quotes, requirement ↔ evidence mapping, core stack and `company_model`
-  grounding.
+  JD quotes, requirement ↔ evidence mapping, core stack, role-fit opening and company-motivation grounding.
