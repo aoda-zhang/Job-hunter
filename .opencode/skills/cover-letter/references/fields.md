@@ -56,8 +56,8 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `jd_file` | yes | local | path to the saved posting, default `jd.txt` next to the letter; the alignment gate fails without it |
 | `gap` | no | review only | unsupported JD requirement, never printed |
 
-Fixed outside the JSON: header, date, DIN 5008 margins, P4, closing, signature —
-once per language in `scripts/render.py`.
+Fixed outside the JSON: header, date, DIN 5008 margins, P4 base text, closing, signature —
+once per language in `scripts/render.py`. `jd_requires_fluent_german` controls the optional A2 sentence.
 
 `jd.txt` holds the full posting text (not a summary). `alignment.py` uses it to
 check that the selected `jd_requirements`, `core_tech`, and
