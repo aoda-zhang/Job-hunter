@@ -28,7 +28,7 @@ that language — the renderer assembles, it does not translate.
 }
 ```
 
-For an English JD use `"language": "en"`, `"jd_language": "English"` and English dynamic values. P2 is inserted as a fixed paragraph and is independent of the JD. The three English reference patterns for healthcare, internet/SaaS and financial technology are documented in `structure.md`. Adapt them to the actual employer and the candidate's broad experience; do not select an industry pattern mechanically. P1 uses the fixed professional-positioning wording in `render.py`, with only the role, company name and job source varying.
+For an English JD use `"language": "en"`, `"jd_language": "English"` and English dynamic values. P1 uses the fixed professional-positioning wording in `render.py`, with only the role, company name and job source varying. P2 is inserted as a fixed paragraph and is independent of the JD.
 
 ## Fields
 
