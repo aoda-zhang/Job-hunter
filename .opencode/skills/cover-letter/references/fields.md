@@ -45,7 +45,7 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `company_city` | yes | dynamic | city only, never `Hannover region` |
 | `core_tech` | yes | dynamic | 2–4 named technologies grounded in the JD; use in P3 only when they support the company-specific technical contribution; never insert them into P1 |
 | `source` | yes | dynamic | where you found the role (LinkedIn, referral) |
-| `jd_requires_fluent_german` | no | derived from JD | `true` only when the JD explicitly requires fluent German or an equivalent level; otherwise `false`. Controls the optional A2 sentence in P4. |
+| `jd_requires_fluent_german` | no | derived from JD | `true` only for an explicit fluent-German requirement; controls the optional A2 sentence in P4. |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
 | `company_business_or_product` | yes | dynamic | concise description of the company's actual product, service or business area; aim for 3–8 words, grounded in the JD |
@@ -57,8 +57,7 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `jd_file` | yes | local | path to the saved posting, default `jd.txt` next to the letter; the alignment gate fails without it |
 | `gap` | no | review only | unsupported JD requirement, never printed |
 
-Fixed outside the JSON: header, date, DIN 5008 margins, P4 base text, closing, signature —
-once per language in `scripts/render.py`. `jd_requires_fluent_german` controls the optional A2 sentence.
+Fixed outside the JSON: header, date, margins, P4 template, closing and signature — once per language in `scripts/render.py`.
 
 `jd.txt` holds the full posting text (not a summary). `alignment.py` uses it to
 check that the selected `jd_requirements`, `core_tech`, and
