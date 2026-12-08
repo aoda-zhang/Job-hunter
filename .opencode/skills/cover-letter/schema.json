@@ -77,6 +77,11 @@
       "type": "string",
       "description": "Where the role was found (LinkedIn, referral)."
     },
+    "jd_requires_fluent_german": {
+      "type": "boolean",
+      "default": false,
+      "description": "True only when the JD explicitly requires fluent German or an equivalent level (e.g. fluent German, fließende Deutschkenntnisse, verhandlungssicheres Deutsch). Controls whether the candidate's A2 German level is mentioned in P4."
+    },
     "company_model": {
       "type": "string",
       "description": "The JD phrase for how the company works, written in `language`. German: noun phrase ending before the dash, no trailing comma."
