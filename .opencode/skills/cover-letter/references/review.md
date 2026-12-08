@@ -13,11 +13,9 @@ It checks: `language` valid and equal to `jd_language`, required fields, role
 suffix anywhere in the title, `jd_requirements` count and JD grounding, one
 page, the language's word limit
 (German 250–300 recommended / 220–350 allowed; English 200–280 recommended / 200–300 allowed), **grammar**, banned phrases, no fixed sentence from
-the other language, no Newegg/Hucai, repeated five-word phrases, proof points not
-copied from the CV, P1 opens with the first name and contains the confident
-sentence, personalised salutation, **P3 names the company**, **P3 uses at least
-two JD-specific terms**, and that the proof points, contribution and
-city appear in the PDF.
+the other language, no Newegg/Hucai, repeated five-word phrases, P1 content,
+personalised salutation, **P3 names the company**, **P3 uses at least two
+JD-specific terms**, and that the contribution and city appear in the PDF.
 
 For a batch, run `scripts/check_batch.py <run-folder>` as well: it fails when two
 letters in the same run share the same P3.
@@ -93,7 +91,6 @@ company-specific content; P3's `contribution` is checked for JD relevance.
 | Location | `company_city` is a city, never a region |
 | Freshness | the PDF is newer than the JSON |
 | No repetition | P1/P2/P3 do not repeat the same phrase or stack list |
-| Not copied | proof points are rewritten, not CV bullets |
 | Transitions | P1→P2→P3→P4 read as one argument |
 
 ## Red flags
