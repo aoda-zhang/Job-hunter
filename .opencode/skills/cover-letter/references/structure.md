@@ -74,7 +74,7 @@ P1 establishes the candidate's broad professional background and the initial con
 - metrics, customer counts, platform scale or quantified outcomes;
 - named technologies, frameworks, libraries or a technology-stack list.
 
-Do not insert `core_tech` into P1. Those details belong in the evidence paragraph (P2) or the company-specific technical-value paragraph (P3), where they serve a clear purpose. Broad experience areas such as scalable web applications, user-focused digital products or financial technology platforms are acceptable when they genuinely describe the candidate's experience; do not turn them into project claims.
+Do not insert `core_tech` into P1 or P2. P2 is fixed; use those technologies in P3 only when they support the company-specific technical contribution. Broad experience areas such as scalable web applications, user-focused digital products or financial technology platforms are acceptable when they genuinely describe the candidate's experience; do not turn them into project claims.
 
 ### Both languages
 
