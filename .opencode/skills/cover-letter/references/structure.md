@@ -13,7 +13,7 @@ allowed. English: 200–280 words recommended, 200–300 allowed. The layout, no
 | Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
 | P1 — role + professional positioning | fixed wording; only role, company and job source are dynamic |
 | P2 — proof | fixed per language | The complete Manulife, AI workflow and PawHaven paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
-| P3 — technical value | dynamic | what your engineering approach brings to the company |
+| P3 — company-specific interest and potential contribution | dynamic | researched company context, why it interests you, and the broad value you could contribute |
 | P4 — practical details | fixed except for relocation city | The A2 sentence is included only when fluent German is explicitly required. |
 
 ## Paragraph formulas
@@ -31,7 +31,7 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 > Over the past five years, I have contributed to the end-to-end delivery of core investment transaction capabilities, designing and developing reusable modules across React frontends and Node.js backends for a platform serving millions of investors and advisers across 5 markets. I also built a multi-agent AI engineering workflow powered by GitHub Copilot, integrating AI into the software development lifecycle from requirements analysis to feature delivery. The workflow was subsequently adopted by 3 engineering teams. Outside of work, I independently designed and built PawHaven, an open-source animal rescue platform, applying end-to-end design and AI-assisted full-stack development. It reinforced my belief in software engineering beyond coding: problem-solving, systems thinking, and continuous improvement. You can explore the project on GitHub: https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS
 
-**P3 (5–6 lines, 60–80 words)**
+**P3 (5–6 lines, 60–80 words; see `p3-guidance.md`)**
 
 > {contribution}
 
@@ -54,7 +54,7 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 > In den vergangenen fünf Jahren habe ich zur End-to-End-Bereitstellung zentraler Investment-Transaktionsfunktionen beigetragen und wiederverwendbare Module für React-Frontends und Node.js-Backends einer Plattform entwickelt, die Millionen von Anlegern und Beratern in 5 Märkten bedient. Außerdem habe ich einen Multi-Agenten-Workflow für KI-gestütztes Engineering mit GitHub Copilot aufgebaut, der KI in den Softwareentwicklungszyklus integriert – von der Anforderungsanalyse bis zur Bereitstellung von Features. Der Workflow wurde anschließend von 3 Engineering-Teams übernommen. Neben meiner Arbeit habe ich PawHaven, eine Open-Source-Tierschutzplattform, eigenständig konzipiert und entwickelt und dabei End-to-End-Design sowie KI-gestützte Full-Stack-Entwicklung umgesetzt. Diese Erfahrung hat meine Überzeugung bestärkt, dass Softwareentwicklung über das Programmieren hinausgeht und Problemlösung, systemisches Denken und kontinuierliche Verbesserung umfasst. Das Projekt finden Sie auf GitHub: https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS
 
-**P3 (5–6 lines, 65–85 words)**
+**P3 (5–6 lines, 65–85 words; see `p3-guidance.md`)**
 
 > {contribution}
 
@@ -81,11 +81,13 @@ Do not add company-specific business claims, project evidence, metrics or extra 
 - P2 is immutable: do not select, score, map, rewrite, shorten, omit or tailor
   any part of it based on the JD. The renderer inserts the complete language-
   specific paragraph verbatim. It is not part of JD-alignment evaluation.
-- P3 is one technical-value paragraph: your end-to-end engineering approach and
-  how it helps the company's client projects. It must name the company and at
-  least two JD-specific business/domain facts; a paragraph that still works
-  after replacing the company name fails the check. No company encyclopedia
-  (experts, cities, founding year); no repeated numbers from P2.
+- P3 is one company-specific paragraph following Company Context →
+  Company-specific Interest → Potential Contribution. Use official company
+  sources to establish what the company does, what it offers and whom it serves;
+  use the JD to understand the role context. Do not consult the CV, list
+  technologies, repeat P2 evidence or invent company pain points. Name the
+  company and include a concrete detail that would not survive a company-name
+  swap. See `p3-guidance.md` for source hierarchy and examples.
 
 ## Transitions
 
@@ -96,8 +98,7 @@ Do not add company-specific business claims, project evidence, metrics or extra 
   value you would contribute to this company.
 - P3 → P4: P4 contains the fixed practical details.
 
-The four paragraphs must read as one argument: motivation → proof → value →
-logistics. A paragraph that works after swapping the company name is too generic.
+The four paragraphs must read as one argument: positioning → fixed proof → company-specific interest/value → logistics. A paragraph that works after swapping the company name is too generic.
 
 ## Page geometry (DIN 5008 Form B)
 
