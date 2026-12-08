@@ -141,7 +141,6 @@
     "requireNoAccount": true,
     "requireExternalRedirect": true,
     "maxPerRun": null,
-    "coverLetterMode": "required-only",
     "screening": {
       "yearsOfExperience": "",
       "reactYears": "",

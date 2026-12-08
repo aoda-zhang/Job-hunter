@@ -76,25 +76,32 @@ if [ ${#CONTRADICTIONS[@]} -gt 0 ]; then
   exit 1
 fi
 
-# The mandatory post-fill verification, the China phone rule and the literal
-# cover-letter requirement are safety gates, not optional prose. Fail when any
-# of them disappears from job-apply.
+# The mandatory post-fill verification, China phone rule and per-vacancy
+# cover-letter upload/identity rules are safety gates, not optional prose.
 APPLY_DOC="$REPO/.opencode/skills/job-apply/SKILL.md"
 for required in \
   "## 4c. Mandatory post-fill verification" \
   "Phone country is always China" \
-  'Cover-letter "required" is literal' \
-  "fail: required cover letter missing" \
+  "whenever the application form exposes **any** cover-letter field" \
+  "Never fall back to another vacancy's PDF." \
+  "A generic or cross-vacancy letter is a verification failure and there is no Submit." \
   "Every eligible JD is attempted; no inference-based skipping." \
   "Third-party errors are per job, never per run." \
   "A run may end early only for an explicit reason." \
   ".opencode/scripts/check-apply-coverage.sh"; do
   if ! grep -qF -- "$required" "$APPLY_DOC"; then
     print -u2 -- "apply-policy: job-apply is missing the required safety gate: $required"
-    print -u2 -- "apply-policy: FAIL — restore the post-fill verification / China phone / required-cover-letter gate before applying"
+    print -u2 -- "apply-policy: FAIL — restore post-fill verification, China phone and JD-specific cover-letter upload rules before applying"
     exit 1
   fi
 done
+
+# Reject the obsolete instruction that explicitly prohibited cover-letter upload.
+DISCOVERY_DOC="$REPO/.opencode/skills/job-discovery/references/step-3-jd-review.md"
+if grep -nF -- "Never upload or submit it." "$DISCOVERY_DOC"; then
+  print -u2 -- "apply-policy: FAIL — obsolete cover-letter no-upload instruction remains in step-3-jd-review.md"
+  exit 1
+fi
 
 # The primary agent must keep the per-vacancy rule: every matched JD is
 # attempted, and a third-party ATS error never stops the pass.
