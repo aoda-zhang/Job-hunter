@@ -4,7 +4,7 @@ One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
 language: English or German. German: 250–300 words recommended, 220–350
 allowed. English: 200–280 words recommended, 200–300 allowed. The layout, not the word
 count, is the hard limit: closing and signature must stay inside the 2.0 cm
-bottom margin. The header, P2, P4 base paragraph and closing are fixed per language. P2 is identical across all applications in the same language; only P1 and P3 contain company- and JD-specific content. P4 has one optional German-level sentence controlled only by an explicit fluent-German requirement in the JD.
+bottom margin. The header, P2, P4 and closing are fixed per language. P2 is identical across applications; only P1 and P3 are company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
 
 ## Fixed vs dynamic
 
@@ -16,7 +16,7 @@ bottom margin. The header, P2, P4 base paragraph and closing are fixed per langu
 | P1 — experience + role + company relevance | fixed opening/source sentence; dynamic role, company, channel, business/product and experience connection |
 | P2 — proof | fixed per language | The complete Manulife, AI workflow and PawHaven paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
 | P3 — technical value | dynamic | what your engineering approach brings to the company |
-| P4 — practical details | fixed, with one JD-triggered sentence | Work permit, 30-day notice, relocation to Germany, interview closing and thanks are fixed. Mention German A2 only when the JD explicitly requires fluent German. Never mention English proficiency. |
+| P4 — practical details | fixed except for relocation city | The A2 sentence is included only when fluent German is explicitly required. |
 
 ## Paragraph formulas
 
@@ -37,11 +37,11 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 > {contribution}
 
-**P4 (fixed; add the German sentence only when the JD explicitly requires fluent German)**
+**P4 (fixed; relocation city is dynamic)**
 
 > I have a valid work permit for Germany and do not require visa sponsorship. My notice period is 30 days, and I am willing to relocate to {relocation_city}. I look forward to discussing the opportunity with you in an interview. Thank you for your time and consideration.
 
-Optional sentence, included only when `jd_requires_fluent_german` is `true`: `My German is currently at A2 level, and I am actively improving it.`
+Optional A2 sentence: `My German is currently at A2 level, and I am actively improving it.`
 
 Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 `Kind regards` · date `6 December 2026`.
@@ -64,7 +64,7 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 > Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und benötige kein Visum-Sponsoring. Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach {relocation_city} umzuziehen. Ich freue mich darauf, die Möglichkeit in einem Vorstellungsgespräch mit Ihnen zu besprechen. Vielen Dank für Ihre Zeit und die Berücksichtigung meiner Bewerbung.
 
-Optional sentence, included only when `jd_requires_fluent_german` is `true`: `Meine Deutschkenntnisse liegen derzeit auf A2-Niveau, und ich verbessere sie aktiv.`
+Optional A2 sentence: `Meine Deutschkenntnisse liegen derzeit auf A2-Niveau, und ich verbessere sie aktiv.`
 
 Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
 `Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date `6. Dezember 2026`.
@@ -119,7 +119,7 @@ These are reference patterns, not fixed choices. Select and adapt the relevance 
 - P2 → P3: P3 starts with the technical-value sentence (`I would bring to …` /
   `Ich bringe … mit`), moving from the fixed professional background to the
   value you would contribute to this company.
-- P3 → P4: the fixed practical paragraph starts with work authorization; it contains no language statement unless the JD explicitly requires fluent German.
+- P3 → P4: P4 contains the fixed practical details.
 
 The four paragraphs must read as one argument: motivation → proof → value →
 logistics. A paragraph that works after swapping the company name is too generic.
