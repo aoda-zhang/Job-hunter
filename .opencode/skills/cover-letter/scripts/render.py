@@ -110,14 +110,14 @@ P4 = {
     "en": (
         "I have a valid work permit for Germany and do not require visa sponsorship. "
         "{german_level_sentence}"
-        "My notice period is 30 days, and I am willing to relocate to Germany. "
+        My notice period is 30 days, and I am willing to relocate to {relocation_city}. "
         "I look forward to discussing the opportunity with you in an interview. "
         "Thank you for your time and consideration."
     ),
     "de": (
         "Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und benötige "
         "kein Visum-Sponsoring. {german_level_sentence}"
-        "Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach Deutschland "
+        Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach {relocation_city} 
         "umzuziehen. Ich freue mich darauf, die Möglichkeit in einem Vorstellungsgespräch "
         "mit Ihnen zu besprechen. Vielen Dank für Ihre Zeit und die Berücksichtigung "
         "meiner Bewerbung."
@@ -305,7 +305,7 @@ class Letter:
         fields.setdefault("date", format_date(today, self.lang))
         fields.setdefault("closing", CLOSING[self.lang])
         fields.setdefault("salutation", DEFAULT_SALUTATION[self.lang])
-        fields.setdefault("relocation_city", (clean(fields.get("company_city")).split(",")[0] or "").strip())
+        fields.setdefault("relocation_city", (clean(fields.get("company_city")).split(",")[0] or "").strip() or ("Germany" if self.lang == "en" else "Deutschland"))
         # Mention A2 only when the JD explicitly requires fluent German.
         requires_fluent_german = fields.get("jd_requires_fluent_german") is True
         fields["german_level_sentence"] = (
