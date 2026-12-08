@@ -194,7 +194,7 @@ A Cloudflare-style verification page, `verify you are human`, `unusual activity`
 | LinkedIn | `applicant.linkedinUrl` | empty → leave blank |
 | Website / Portfolio | `applicant.portfolioUrl` | empty → leave blank |
 | Resume / CV upload | `applicant.cvPath` | required |
-| Cover letter | generated template | per `coverLetterMode`, in the JD's language (German JD → German letter, CV unchanged); "required" means the field's required marker **or** an explicit page/JD instruction (`make sure to upload your cover letter`, `Anschreiben beifügen`), recorded with its evidence text; a `Message to the Hiring Team` / `Message to the team` box uses the shortened text version in that language |
+| Cover letter | this vacancy's JD-specific generated template | whenever any cover-letter field is present, required or optional; upload only the PDF rendered from this vacancy's own `cover-letter.json` + `jd.txt`, in the JD's language; a `Message to the Hiring Team` / `Message to the team` box uses this vacancy's shortened text version; `coverLetterRequired` records required status only and never gates completion |
 | Privacy / data-processing / talent-pool / contact / interview-recording consent | — | always agree when filling; record `agreed` |
 | Legally authorized to work in Germany | `applications.screening.workAuthorization` | never guess |
 | Require visa sponsorship | `applications.screening.requiresSponsorship` | `null` + required → blocked |
