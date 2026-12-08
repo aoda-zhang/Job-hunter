@@ -53,80 +53,38 @@ SIGNATURE_GAP = 32.0
 ENCLOSURES_GAP = 13.9
 LINE_BOX = 14.5  # text line box from baseline area, used for margin math
 
-EVIDENCE_EN = {
-    "M1": ("Manulife", "designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets"),
-    "M2": ("Manulife", "led the frontend design and migration of a specialized investment account onboarding flow, while contributing to Node.js backend API development, supporting 1,000+ new customers each month"),
-    "M5": ("Manulife", "designed a multi-agent AI engineering workflow with GitHub Copilot, covering requirements analysis, implementation, testing, code review, documentation, and architecture validation, later adopted by 3 engineering teams"),
-}
-EVIDENCE_DE = {
-    "M1": ("Manulife", "entwickelte wiederverwendbare Module für Investmenttransaktionen über Frontend und Backend für eine Plattform mit 3,6 Mio. Investoren und über 5.000 Beratern in 5 Märkten"),
-    "M2": ("Manulife", "leitete die Frontend-Konzeption und Migration eines spezialisierten Onboarding-Prozesses für Investmentkonten und trug zur Node.js-Backend-API bei, die monatlich über 1.000 neue Kundinnen und Kunden unterstützt"),
-    "M5": ("Manulife", "entwarf mit GitHub Copilot einen Multi-Agenten-Workflow für KI-gestütztes Engineering über Anforderungsanalyse, Implementierung, Tests, Code-Review, Dokumentation und Architektur-Validierung, der später von 3 Engineering-Teams übernommen wurde"),
-}
-EVIDENCE = EVIDENCE_EN
-EVIDENCE_BY_LANG = {"en": EVIDENCE_EN, "de": EVIDENCE_DE}
-
-# P2 is assembled from fixed, CV-grounded sentences selected by evidence id.
-# The model never supplies this text: it picks evidence_ids for the JD, and the
-# renderer inserts the same canonical sentence every time.
-EVIDENCE_LEAD = {
-    "en": {
-        "M1": "I designed and developed reusable investment transaction modules across frontend and backend for a platform serving 3.6M investors and 5,000+ advisers across 5 markets.",
-        "M2": "I led the frontend design and migration of a specialized investment account onboarding flow, while contributing to Node.js backend API development, supporting 1,000+ new customers each month.",
-    },
-    "de": {
-        "M1": "entwickelte ich wiederverwendbare Transaktionsmodule für Frontend und Backend einer Plattform, die 3,6 Mio. Anleger und über 5.000 Berater in 5 Märkten bedient.",
-        "M2": "leitete ich die Frontend-Konzeption und Migration eines spezialisierten Onboarding-Prozesses für Investmentkonten und trug zur Node.js-Backend-API bei, die monatlich über 1.000 neue Kundinnen und Kunden unterstützt.",
-    },
-}
-EVIDENCE_FULL = {
-    "en": EVIDENCE_LEAD["en"],
-    "de": {
-        "M1": "Ich entwickelte wiederverwendbare Transaktionsmodule für Frontend und Backend einer Plattform, die 3,6 Mio. Anleger und über 5.000 Berater in 5 Märkten bedient.",
-        "M2": "Ich leitete die Frontend-Konzeption und Migration eines spezialisierten Onboarding-Prozesses für Investmentkonten und trug zur Node.js-Backend-API bei, die monatlich über 1.000 neue Kundinnen und Kunden unterstützt.",
-    },
-}
-
-# P2 is fixed by the JD focus. Only three focuses exist; the model picks one
-# and never writes the proof sentences.
-QUALITY_EN = "I value code quality throughout the development lifecycle, using code reviews, automated testing, and consistent engineering practices to maintain reliable software."
-QUALITY_DE = "Ich lege Wert auf Codequalität über den gesamten Entwicklungszyklus – mit Code-Reviews, automatisierten Tests und konsistenten Engineering-Praktiken für zuverlässige Software."
-AI_EN = "I also built a multi-agent AI workflow with GitHub Copilot, covering the development lifecycle from requirements analysis to architecture validation, adopted by 3 engineering teams."
-AI_DE_FULL = "Außerdem baute ich mit GitHub Copilot einen Multi-Agenten-Workflow für KI, der den Entwicklungszyklus von der Anforderungsanalyse bis zur Architektur-Validierung abdeckt und von 3 Engineering-Teams übernommen wurde."
-
-ANGLE_P2 = {
-    "en": {
-        "fullstack": [EVIDENCE_LEAD["en"]["M1"], QUALITY_EN],
-        "frontend": [EVIDENCE_LEAD["en"]["M2"], QUALITY_EN],
-        "ai": [EVIDENCE_LEAD["en"]["M1"], AI_EN, QUALITY_EN],
-    },
-    "de": {
-        "fullstack": [EVIDENCE_LEAD["de"]["M1"], QUALITY_DE],
-        "frontend": [EVIDENCE_LEAD["de"]["M2"], QUALITY_DE],
-        "ai": [EVIDENCE_LEAD["de"]["M1"], AI_DE_FULL, QUALITY_DE],
-    },
-}
-ANGLE_EVIDENCE = {"fullstack": ["M1"], "frontend": ["M2"], "ai": ["M1", "M5"]}
-
-# Fixed closing of P2. The dynamic PawHaven proof is retired: every letter ends
-# P2 with this sentence in the letter language, so the paragraph stays
-# company-specific in P3 while the personal project is always framed the same way.
+# P2 is immutable across all applications. Only the language-specific version changes.
+# It is never selected, rewritten, scored, or mapped against an individual JD.
 PAWHAVEN_URL = "https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS"
 
-PAWHAVEN_FIXED = {
+P2_FIXED = {
     "en": (
-        "Outside of work, I independently designed and built PawHaven, an open-source "
-        "animal rescue platform, covering end-to-end system design and full-stack "
-        "development with AI-assisted engineering. This experience reinforced my belief "
-        "that software engineering goes beyond coding to include problem-solving, systems "
-        "thinking, and continuous improvement."
+        "At Manulife, I have contributed to the end-to-end delivery of core investment "
+        "transaction capabilities, designing and developing reusable modules across "
+        "React frontends and Node.js backends for a platform serving millions of investors "
+        "and advisers across 5 markets. I also built a multi-agent AI engineering workflow "
+        "powered by GitHub Copilot, integrating AI into the software development lifecycle "
+        "from requirements analysis to feature delivery. The workflow was subsequently "
+        "adopted by 3 engineering teams. Outside of work, I independently designed and "
+        "built PawHaven, an open-source animal rescue platform, applying end-to-end design "
+        "and AI-assisted full-stack development. It reinforced my belief in software "
+        "engineering beyond coding: problem-solving, systems thinking, and continuous "
+        "improvement. You can explore the project on GitHub: " + PAWHAVEN_URL
     ),
     "de": (
-        "Neben meiner Arbeit habe ich PawHaven als Open-Source-Plattform für Tierrettung "
-        "unabhängig konzipiert und gebaut – mit End-to-End-Systemdesign, "
-        "Full-Stack-Entwicklung und KI-gestütztem Engineering. Das bestärkte meine "
-        "Überzeugung, dass Softwareentwicklung mehr umfasst als Programmieren: "
-        "Problemlösung, Systemdenken und kontinuierliche Verbesserung."
+        "Bei Manulife habe ich zur End-to-End-Bereitstellung zentraler Investment-"
+        "Transaktionsfunktionen beigetragen und wiederverwendbare Module für React-"
+        "Frontends und Node.js-Backends einer Plattform entwickelt, die Millionen von "
+        "Anlegern und Beratern in 5 Märkten bedient. Außerdem habe ich einen Multi-Agenten-"
+        "Workflow für KI-gestütztes Engineering mit GitHub Copilot aufgebaut, der KI in "
+        "den Softwareentwicklungszyklus integriert – von der Anforderungsanalyse bis zur "
+        "Bereitstellung von Features. Der Workflow wurde anschließend von 3 Engineering-"
+        "Teams übernommen. Neben meiner Arbeit habe ich PawHaven, eine Open-Source-"
+        "Tierschutzplattform, eigenständig konzipiert und entwickelt und dabei End-to-End-"
+        "Design sowie KI-gestützte Full-Stack-Entwicklung umgesetzt. Diese Erfahrung hat "
+        "meine Überzeugung bestärkt, dass Softwareentwicklung über das Programmieren "
+        "hinausgeht und Problemlösung, systemisches Denken und kontinuierliche "
+        "Verbesserung umfasst. Sie können das Projekt auf GitHub erkunden: " + PAWHAVEN_URL
     ),
 }
 
@@ -367,14 +325,6 @@ class Letter:
                 )
         self.reg = fitz.Font(fontfile=str(FONT_REG))
         self.bold = fitz.Font(fontfile=str(FONT_BOLD))
-        self.evidence_ids = [clean(x) for x in (data.get("evidence_ids") or []) if clean(x)]
-        self.angle = clean(data.get("angle"))
-        if self.angle and self.angle not in ANGLE_P2["en"]:
-            raise ValueError(
-                "unknown angle " + repr(self.angle) + "; use fullstack, frontend or ai"
-            )
-        if self.angle:
-            self.evidence_ids = list(ANGLE_EVIDENCE[self.angle])
         self.fill_header = bool(data.get("fill_header", True))
         self.highlight_fields = list(data.get("highlight_fields", []))
         self.doc = fitz.open()
@@ -494,31 +444,8 @@ class Letter:
 
         # Fixed template body; only the placeholder fields change.
         self.y = BODY_Y
-        expected = 2 if not self.angle else len(ANGLE_EVIDENCE[self.angle])
-        if len(self.evidence_ids) != expected:
-            raise ValueError(
-                f"evidence_ids must contain {expected} Manulife id(s) for angle {self.angle or 'legacy'}"
-            )
-        if any(not e.startswith("M") for e in self.evidence_ids):
-            raise ValueError("evidence_ids must be Manulife ids (M1–M5)")
-        unknown = [e for e in self.evidence_ids if e not in EVIDENCE]
-        if unknown:
-            raise ValueError("unknown evidence ids: " + ", ".join(unknown))
-        # P2 text is fixed: 1-2 bullets by angle, then the PawHaven sentence.
-        # Legacy files without an angle still use their evidence ids.
-        if self.angle:
-            sentences = list(ANGLE_P2[self.lang][self.angle])
-        else:
-            sentences = [
-                EVIDENCE_LEAD[self.lang][self.evidence_ids[0]],
-                EVIDENCE_FULL[self.lang][self.evidence_ids[1]],
-            ]
-        p2 = (
-            P2_LEAD[self.lang]
-            + " ".join(sentences)
-            + " "
-            + PAWHAVEN_FIXED[self.lang]
-        )
+        # P2 is inserted verbatim from the language-specific fixed template.
+        p2 = P2_FIXED[self.lang]
         p3 = self.f["contribution"]
         body_texts = [
             P1[self.lang].format(**self.f),
@@ -596,6 +523,7 @@ class Letter:
                 (self.f.get("email", ""), f"mailto:{self.f.get('email', '')}"),
                 (self.f.get("linkedin", ""), self.f.get("linkedin", "")),
                 ("PawHaven", PAWHAVEN_URL),
+                (PAWHAVEN_URL, PAWHAVEN_URL),
             ]:
                 if not needle or not uri:
                     continue
