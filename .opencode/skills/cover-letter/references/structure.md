@@ -29,7 +29,7 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 **P1 (3–4 lines, 50–70 words)**
 
-> My name is {first_name}. I am a {job_title} with over {years_experience} years of experience developing scalable enterprise software projects with {core_tech}. I am applying for the {role} role at {company_short}, which I found on {source}. {company_model} is exactly where I can contribute. I have done this work for many years, most recently at {current_company}, and I am confident that I can offer the same {value_offer} to your teams.
+> With over {years_experience} years of experience in software engineering, including full-stack development in my current role, I bring a strong background in building enterprise applications. I came across the {role} opening at {company_short} on {source}. Your work on {company_business_or_product} particularly interests me because {relevance_to_my_experience}.
 
 **P2 (5–6 lines, 70–90 words)**
 
@@ -50,7 +50,7 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 **P1 (3–4 lines, 55–75 words)**
 
-> Ich bin {first_name}, {job_title} mit über {years_experience} Jahren Erfahrung in der Entwicklung skalierbarer Enterprise-Software mit {core_tech}. Ich bewerbe mich um die Stelle als {role} bei {company_short}; ich habe sie auf {source} gefunden. {company_model}, entspricht genau meiner Arbeitsweise. Diese Arbeit mache ich seit vielen Jahren, zuletzt bei {current_company}, und ich bin überzeugt, dass ich {value_offer} auch in Ihren Teams übernehmen kann.
+> Mit über {years_experience} Jahren Erfahrung in der Softwareentwicklung, einschließlich Full-Stack-Entwicklung in meiner aktuellen Position, bringe ich fundierte Erfahrung in der Entwicklung von Enterprise-Anwendungen mit. Ich bin auf die Stelle als {role} bei {company_short} auf {source} aufmerksam geworden. Ihre Arbeit an {company_business_or_product} interessiert mich besonders, weil {relevance_to_my_experience}.
 
 **P2 (5–6 lines, 75–95 words)**
 
@@ -74,10 +74,10 @@ Kundenproblem von der ersten Idee bis zum stabilen Betrieb zu begleiten`.
 
 ### Both languages
 
-- `company_model` is the JD phrase describing how the company works (English:
+- `company_business_or_product` names the company's product, service or business area based on the JD (English:
   “Your model of taking a client problem from the first requirement to
   production”; German: the same phrase in German).
-- `value_offer` is what you bring (e.g. “end-to-end ownership” / “End-to-End-Verantwortung”).
+- `relevance_to_my_experience` explains the authentic connection between that work and the candidate's actual experience. It must adapt to the company and role; never hardcode financial technology for non-fintech companies.
 - No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
   want next”.
 - P2: 2 Manulife proof points, each with a result, then the fixed PawHaven
