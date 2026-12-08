@@ -93,16 +93,16 @@ P2_FIXED = {
 P1 = {
     "en": (
         "I came across the {role} opening at {company_short} on {source}. "
-        "I currently work as a Senior Software Engineer, specializing in full-stack development "
-        "and building scalable applications with React, TypeScript, and Node.js. "
+        "I currently work as a Senior Software Engineer with over 9 years of experience, "
+        "specializing in full-stack development with React, TypeScript, and Node.js. "
         "I value maintainable architecture and thoughtful engineering decisions that improve "
         "product quality and user experience."
     ),
     "de": (
         "Ich bin auf die Stelle als {role} bei {company_short} auf {source} aufmerksam geworden. "
-        "Derzeit arbeite ich als Senior Software Engineer und spezialisiere mich auf "
-        "Full-Stack-Entwicklung und die Entwicklung skalierbarer Anwendungen mit React, "
-        "TypeScript und Node.js. Ich lege Wert auf wartbare Architekturen und durchdachte "
+        "Derzeit arbeite ich als Senior Software Engineer mit über 9 Jahren Berufserfahrung "
+        "und spezialisiere mich auf Full-Stack-Entwicklung mit React, TypeScript und Node.js. "
+        "Ich lege Wert auf wartbare Architekturen und durchdachte "
         "technische Entscheidungen, die Produktqualität und Nutzererfahrung verbessern."
     ),
 }
