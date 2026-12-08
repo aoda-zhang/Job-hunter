@@ -137,8 +137,8 @@ P1 = {
         "{opening} I came across the {role} opening at {company_short} on {source}."
     ),
     "de": (
-        "{opening} Ich bin auf die Ausschreibung für die Position als {role} bei {company_short} "
-        "über {source} aufmerksam geworden."
+        "{opening} Ich bin über {source} auf die Ausschreibung für die Position als "
+        "{role} bei {company_short} aufmerksam geworden."
     ),
 }
 P2_LEAD = {
