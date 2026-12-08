@@ -19,7 +19,6 @@ statement, in the JD's own structure:
 | Conditions | seniority, language level, location/remote, visa, salary if stated |
 | Hidden signals | repeated words, what the team stresses, what the role is really judged on |
 | Language | the JD's dominant language: `English` / `German` / `Other` / `Unknown` — it decides the letter language |
-| German proficiency | whether fluent German is explicitly required |
 
 Keep this as notes or a table. A 15-item list is fine; the letter will not use
 all of it.
