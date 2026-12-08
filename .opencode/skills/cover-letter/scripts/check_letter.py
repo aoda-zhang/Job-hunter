@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mechanical check for one cover-letter JSON built from the evidence bank.
+"""Mechanical check for a cover letter with immutable P2 and JD-specific P1/P3 content.
 
 The letter language always follows the JD language: `language` is `en` or `de`
 and must match `jd_language` (`English` / `German`). Everything below is checked
