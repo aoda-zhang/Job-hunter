@@ -21,7 +21,7 @@ This file is the index. Read only the reference the current step needs.
 1. **Read the JD** → `references/jd-analysis.md`
    Capture the complete JD (responsibilities, must-have/nice-to-have technical,
    non-technical, domain, conditions, gaps), then rank it. Do not draft before
-   this; only the one-page letter is limited to 3 selected requirements.
+   this; select 2 requirements to guide P3, while P2 remains fixed.
    Record the JD's dominant language as `English` / `German` / `Other` /
    `Unknown` and copy it from the report row. Save the posting text to
    `<letter dir>/jd.txt` — the alignment gate compares the letter against it.
