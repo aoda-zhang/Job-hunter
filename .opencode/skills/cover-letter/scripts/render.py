@@ -106,10 +106,6 @@ P1 = {
         "interessiert mich besonders, weil {relevance_to_my_experience}."
     ),
 }
-P2_LEAD = {
-    "en": "During the past five years, ",
-    "de": "In den vergangenen fünf Jahren ",
-}
 P4 = {
     "en": (
         "English is my working language, and I am currently improving my German (A2 level). "
