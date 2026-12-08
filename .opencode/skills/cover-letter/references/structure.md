@@ -25,7 +25,7 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 **P1 (fixed wording; role, company and source are dynamic)**
 
-> I came across the {role} opening at {company_short} on {source}. I currently work as a Senior Software Engineer, specializing in full-stack development and building scalable applications with React, TypeScript, and Node.js. I value maintainable architecture and thoughtful engineering decisions that improve product quality and user experience.
+> I came across the {role} opening at {company_short} on {source}. I currently work as a Senior Software Engineer with over 9 years of experience, specializing in full-stack development with React, TypeScript, and Node.js. I value maintainable architecture and thoughtful engineering decisions that improve product quality and user experience.
 
 **P2 (fixed, approximately 115 words)**
 
@@ -48,7 +48,7 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 **P1 (fixed wording; role, company and source are dynamic)**
 
-> Ich bin auf die Stelle als {role} bei {company_short} auf {source} aufmerksam geworden. Derzeit arbeite ich als Senior Software Engineer und spezialisiere mich auf Full-Stack-Entwicklung und die Entwicklung skalierbarer Anwendungen mit React, TypeScript und Node.js. Ich lege Wert auf wartbare Architekturen und durchdachte technische Entscheidungen, die Produktqualität und Nutzererfahrung verbessern.
+> Ich bin auf die Stelle als {role} bei {company_short} auf {source} aufmerksam geworden. Derzeit arbeite ich als Senior Software Engineer mit über 9 Jahren Berufserfahrung und spezialisiere mich auf Full-Stack-Entwicklung mit React, TypeScript und Node.js. Ich lege Wert auf wartbare Architekturen und durchdachte technische Entscheidungen, die Produktqualität und Nutzererfahrung verbessern.
 
 **P2 (fixed, German equivalent)**
 
@@ -72,10 +72,10 @@ Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
 P1 uses the same fixed professional-positioning message for every application. Only `role`, `company_short` and `source` vary. It has three functions:
 
 1. identify the specific vacancy and where it was found;
-2. establish the candidate's current Senior Software Engineer role and full-stack focus, including React, TypeScript and Node.js;
+2. establish the candidate's current Senior Software Engineer role, 9+ years of experience and full-stack focus, including React, TypeScript and Node.js;
 3. communicate a consistent engineering philosophy: maintainable architecture and thoughtful decisions that improve product quality and user experience.
 
-Do not add company-specific business claims, project evidence, metrics or extra sentences to P1. Company-specific motivation and value belong in P3. P1 names the approved core technologies, so do not add another stack list to it.
+Do not add company-specific business claims, project evidence, metrics or extra sentences to P1. Company-specific motivation and value belong in P3. P1 states 9+ years of experience and names the approved core technologies; do not add another stack list to it.
 - No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
   want next”.
 - P2 is immutable: do not select, score, map, rewrite, shorten, omit or tailor
