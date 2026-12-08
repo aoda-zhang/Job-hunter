@@ -100,8 +100,8 @@ sentence and an English letter no German one; the checker enforces this.
 - **P2 structure.** The renderer inserts the angle's sentences in order, then the
   fixed PawHaven paragraph. English P2 starts with `At Manulife, I …`; German
   starts with `Bei Manulife entwickelte ich …`. PawHaven remains in every letter
-  and must describe independent end-to-end frontend/backend delivery plus the
-  motivation behind the rescue project.
+  and must describe the actual product, technologies, frontend/backend implementation,
+  and user workflows it supports. Avoid generic motivation statements.
 - **Fullstack means React + TypeScript + Node.js.** When the JD or the role title
   says fullstack / full-stack, `core_tech` must name all three, even if the posting
   lists only some of them; the alignment gate exempts those three from JD grounding
