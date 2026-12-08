@@ -83,7 +83,7 @@ sentence and an English letter no German one; the checker enforces this.
   (≥70% of its content words) and its `jd_quote` is verbatim; the mapped
   evidence clause actually shows the requirement; the mapping is one-to-one and
   uses the angle's 1–2 Manulife ids; `core_tech` appears in the JD; `opening` connects to a selected requirement;
-  `company_motivation` is grounded in company/JD facts; and `contribution`
+  `company_motivation` is grounded in saved JD facts; and `contribution`
   reuses requirement vocabulary. A missing
   `jd.txt` fails the letter.
 - **The letter is machine-checked, not hand-checked.** `check_letter.py` runs
@@ -121,7 +121,7 @@ sentence and an English letter no German one; the checker enforces this.
   `duplicate_of`; never apply to a `duplicate_of` letter.
 - **P3 is company-specific.** `company_motivation` must explain why the company's
   actual product, business model or engineering problem is interesting, using at
-  least two grounded JD/company facts. `contribution` then explains how the
+  least two facts grounded in the saved JD. `contribution` then explains how the
   candidate's engineering experience can help; do not repeat P2 achievements.
   The combined P3 must not work unchanged after swapping the company name.
 - **No invented facts.** No PostgreSQL, Java, Python, ML research, formal
@@ -135,7 +135,7 @@ sentence and an English letter no German one; the checker enforces this.
   match or the JD explicitly values experience length; describe it as overall
   software-engineering experience, never as years in a specific stack/domain
   unless the CV supports that. Follow with the concise source sentence:
-  `I came across the {role} opening at {company} on {source}.`
+  `I came across the {role} opening at {company_short} on {source}.`
 - **Never guess gender.** English: `Dear Simon Meyer,` (full JD name, no title).
   German: `Guten Tag Simon Meyer,` (full JD name, never `Herr`/`Frau`/`Dr.`),
   or `Sehr geehrte Damen und Herren,` when the JD names nobody.
