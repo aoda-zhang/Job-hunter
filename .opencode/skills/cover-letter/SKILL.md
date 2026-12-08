@@ -1,6 +1,6 @@
 ---
 name: cover-letter
-description: Fill the fixed four-paragraph cover-letter template from a small JSON file, in the JD's language (English or German), using a fixed P2 and JD-specific P1/P3 content. Personal facts stay fixed; only company/JD fields change.
+description: Fill the fixed four-paragraph cover-letter template from a small JSON file, in the JD's language (English or German), using fixed P1, P2 and P4 wording with JD-specific P3 content.
 ---
 
 # Cover Letter
@@ -34,14 +34,11 @@ This file is the index. Read only the reference the current step needs.
    on the JD. Do not rewrite, score, map, shorten or omit any part of P2.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
-   `company_city`, `core_tech`, `source`, `jd_requires_fluent_german`, `company_business_or_product`,
-   `relevance_to_my_experience`,
+   `company_city`, `core_tech`, `source`, `jd_requires_fluent_german`,
    `contribution`, `jd_requirements`, `salutation`.
    P2 is supplied entirely by the renderer and must never be generated or modified per application.
-   Every free-text value is written in `language`: for `de` the
-   `company_business_or_product`, `relevance_to_my_experience` and
-   `contribution` are German, not English
-   translated by the renderer.
+   Every free-text value is written in `language`: for `de`, `contribution`
+   is German, not English translated by the renderer.
 5. **Render** → `references/structure.md` for paragraph formulas and transitions
    ```bash
    python3 .opencode/skills/cover-letter/scripts/render.py <cover-letter.json>
@@ -63,12 +60,12 @@ This file is the index. Read only the reference the current step needs.
 |---|---|
 | Header, date, signature, closing | fixed per language |
 | Company, short name, role, city | dynamic |
-| P1 — experience + role + company relevance | fixed opening/source sentence; dynamic role, company, channel, business/product and experience connection |
+| P1 — role + professional positioning | fixed wording; only role, company and job source are dynamic |
 | P2 — proof | fixed per language |
 | P3 — technical value | dynamic (`contribution`) |
 | P4 — practical details | fixed except for the relocation city; A2 sentence is conditional |
 
-The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
+P1 uses fixed professional-positioning wording; only the role, company and source are dynamic. The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
 `P4`, `SUBJECT`, `CLOSING`). The A2 sentence is controlled by
 `jd_requires_fluent_german`. The checker enforces language consistency.
 
@@ -76,8 +73,8 @@ The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FI
 
 - **JD alignment is a checked step, not a claim.** The gate
   (`scripts/alignment.py`) checks that the 2 `jd_requirements` are grounded in
-  `jd.txt`, `core_tech` and `company_business_or_product` are grounded in the
-  posting, and P3's `contribution` reflects the selected requirements. P2 is
+  `jd.txt`, `core_tech` is grounded in the posting, and P3's `contribution`
+  reflects the selected requirements. P2 is
   explicitly excluded from JD-alignment checks. A missing `jd.txt` fails the letter.
 - **The letter is machine-checked, not hand-checked.** `check_letter.py` runs
   LanguageTool (de-DE for German, en-US for English) and the matching
@@ -114,21 +111,19 @@ The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FI
 - **P3 is company-specific, not a generic value statement.** `contribution` must name the company (`company_short`) and use at least two JD-specific business/domain terms (for example `Multibanking`, `Instandhaltungssoftware`, `Shopify-Themes`, `subcontractor management`). A P3 that still works after swapping the company name fails `check_letter.py`.
 - **No invented facts.** No PostgreSQL, Java, Python, ML research, formal
   mentoring or consulting claims the CV does not support.
-- **P1 opening**: state overall software-engineering experience and full-stack development in the current role without naming the current employer. Keep the source sentence concise. Generate the company business/product and its connection to the candidate's actual experience dynamically. Use the three healthcare, internet/SaaS and financial-technology examples in `references/structure.md` as reference patterns, not fixed choices. Aim for 3–8 words for `company_business_or_product` and 12–25 words for `relevance_to_my_experience`; the latter is a guideline, not a hard limit. Do not default to financial technology or invent industry experience. **P1 is not a proof paragraph:** do not add named projects/employers, specific project responsibilities, implementation details, metrics, quantified outcomes, named technologies, frameworks or stack lists. Keep the connection at the level of broad professional experience and company business relevance. Leave concrete proof to P2 and the company-specific technical contribution to P3.
+- **P1 professional positioning is fixed**: use the approved three-sentence wording in `references/structure.md`. Only `role`, `company_short` and `source` are dynamic. Do not generate company-specific motivation or add project details, metrics or extra claims to P1; company-specific motivation and value belong in P3.
 - **Never guess gender.** English: `Dear Simon Meyer,` (full JD name, no title).
   German: `Guten Tag Simon Meyer,` (full JD name, never `Herr`/`Frau`/`Dr.`),
   or `Sehr geehrte Damen und Herren,` when the JD names nobody.
 - **German letter shell**: subject `Bewerbung als {role}`, closing
   `Mit freundlichen Grüßen`, date `6. Dezember 2026`, no English leftovers.
-- **No repetition.** P2 is fixed and does not change by application; P3 is the
-  technical value for the company. Do not repeat the same stack list in P1/P2/P3.
+- **No unnecessary repetition.** P1 uses the approved React, TypeScript and Node.js positioning. Do not add another stack list to P3; mention individual technologies there only when they directly support the company-specific contribution.
 - **Transitions are required**: P1→P2 uses the fixed Manulife opening in P2;
   P2→P3 uses the company-specific technical-value sentence; P3→P4 uses the
   fixed practical paragraph.
 - **No encyclopedia sentences** (`X is a European consulting company`).
 - Personal facts live in the Git-ignored `cover-letter-personal.json`; never
-  rewrite them per application. Company content comes from `company_business_or_product` and
-  `relevance_to_my_experience` in the job JSON, not from a per-company override.
+  rewrite them per application. Company-specific content is researched and expressed in P3's `contribution`.
 - One vacancy = one PDF: `Qi_Zhang_Cover_Letter.pdf` next to the JSON, unless the
   JD dictates a filename.
 
@@ -151,6 +146,5 @@ The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FI
 - `scripts/grammar.py` — LanguageTool (de-DE / en-US) plus high-precision rules
   for the letter's own language: German collocations, separable verbs, anglicisms
   and English leaks; English agreement slips, clichés and jargon.
-- `scripts/alignment.py` — JD ↔ letter relevance: grounded requirements, verbatim
-  requirement grounding, core stack and `company_business_or_product`
-  grounding.
+- `scripts/alignment.py` — JD ↔ letter relevance: grounded requirements,
+  requirement grounding and core stack.
