@@ -95,22 +95,20 @@ company facts and contribution to the evidence found for each employer.
 
 ### Example A — Vestlane: business and workflow value
 
-> Vestlane’s focus on digital-native onboarding, compliance, and private fund operations resonates with my background in financial technology and large-scale investor platforms. I enjoy working on systems that reduce manual processes and enable clear, compliant workflows, and I would be excited to support your mission with my experience in building user-focused software products.
+> Vestlane brings digital-native onboarding, compliance, and private fund operations together in a focused offering. This combination particularly interests me because it addresses important operational needs in private markets. I would welcome the opportunity to contribute to clear, dependable workflows that support this work.
 
-**Why it works:** it identifies Vestlane's business context (digital onboarding,
-compliance and private fund operations), explains the relevance of that domain,
-then states a business-level contribution (less manual work and clearer,
-compliant workflows). It does not need a technology list.
+**Why it works:** it identifies Vestlane's offering, explains what is
+interesting about the private-markets context, and states a broad contribution.
+It makes no claims about the candidate's background or past achievements.
 
 ### Example B — Findr: engineering organisation and customer-delivery value
 
-> I really like how Findr focuses on secure, scalable technology teams in complex environments. My FinTech and e-commerce background, together with my interest in AI-assisted engineering, aligns well with that focus. I enjoy contributing to better developer experience and product quality, and I would be excited to support your clients working in financial and security-conscious domains.
+> Findr focuses on building secure, scalable technology teams for complex environments. I find this model interesting because it connects engineering delivery with the specific needs of client organisations. I would welcome the opportunity to contribute to dependable delivery and strong product quality across these environments.
 
-**Why it works:** it focuses on Findr's engineering/team and client-delivery
-context, connects that context to broad domain familiarity and interest, then
-states the value direction (developer experience, product quality and client
-delivery). It avoids naming specific tools or claiming a particular technical
-specialism.
+**Why it works:** it focuses on Findr's operating model and client-delivery
+context, explains why that model is interesting, and states a broad value
+direction without relying on the candidate's CV, past experience or technology
+claims.
 
 ## 5. Sector-specific value directions
 
