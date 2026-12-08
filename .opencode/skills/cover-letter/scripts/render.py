@@ -110,14 +110,14 @@ P4 = {
     "en": (
         "I have a valid work permit for Germany and do not require visa sponsorship. "
         "{german_level_sentence}"
-        My notice period is 30 days, and I am willing to relocate to {relocation_city}. "
+        "My notice period is 30 days, and I am willing to relocate to {relocation_city}. "
         "I look forward to discussing the opportunity with you in an interview. "
         "Thank you for your time and consideration."
     ),
     "de": (
         "Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und benötige "
         "kein Visum-Sponsoring. {german_level_sentence}"
-        Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach {relocation_city} 
+        "Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach {relocation_city} "
         "umzuziehen. Ich freue mich darauf, die Möglichkeit in einem Vorstellungsgespräch "
         "mit Ihnen zu besprechen. Vielen Dank für Ihre Zeit und die Berücksichtigung "
         "meiner Bewerbung."
