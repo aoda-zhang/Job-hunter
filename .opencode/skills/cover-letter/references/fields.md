@@ -65,7 +65,7 @@ by the renderer.
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
 | `opening` | yes | dynamic | one evidence-backed sentence showing the strongest match between candidate experience and the role; mention 9+ years only when it strengthens the seniority match |
-| `company_motivation` | yes | dynamic | one company-specific reason for interest, grounded in the JD or verified company information; appears in P3 |
+| `company_motivation` | yes | dynamic | one company-specific reason for interest, grounded in the saved JD; appears in P3 |
 | `contribution` | yes | dynamic | technical value the candidate can bring; follows company motivation in P3 and does not repeat P2 |
 | `jd_requirements` | yes | dynamic | exactly 2 selected requirements, not the whole JD; written in the letter language |
 | `approved` | no | local | `true` once the user has accepted the letter; batch runs must not overwrite it |
