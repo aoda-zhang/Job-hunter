@@ -96,10 +96,11 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
   paragraph from `P2_FIXED`. The same language version is used for every
   application. P2 is never selected, scored, mapped to JD requirements, rewritten,
   shortened or tailored. Do not add per-JD proof points or P2 fields to the JSON.
-- **Fullstack means React + TypeScript + Node.js.** When the JD or the role title
-  says fullstack / full-stack, `core_tech` must name all three for P3 technical
-  context, even if the posting lists only some of them; the alignment gate exempts
-  those three from JD grounding in that case.
+- **`core_tech` is alignment metadata only.** When the JD or role title says
+  fullstack / full-stack, keep React, TypeScript and Node.js in `core_tech` for
+  the existing alignment gate, even if the posting lists only some of them.
+  This field must never be used as a P3 writing input or appear as a technology
+  list in P3.
 - **JD source.** Save the posting to `jd.txt`. If the page cannot be fetched,
   reuse another city's JD only when the company and role are confirmed identical;
   otherwise set `jd_unverified` and do not generate.
