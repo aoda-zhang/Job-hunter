@@ -32,8 +32,8 @@ This file is the index. Read only the reference the current step needs.
 3. **P2 evidence is controlled** → `references/evidence-bank.md`
    The script inserts the angle's Manulife evidence, the fixed quality statement,
    and the fixed PawHaven paragraph. PawHaven is intentionally retained in every
-   letter because it demonstrates independent frontend/backend delivery and
-   personal motivation. Do not write the fixed proof sentences.
+   letter because it demonstrates independent full-stack product delivery with
+   React, TypeScript, NestJS, backend services, APIs and real user workflows. Do not write the fixed proof sentences.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
    `company_city`, `core_tech`, `source`, `opening`, `company_motivation`,
@@ -126,8 +126,9 @@ sentence and an English letter no German one; the checker enforces this.
   The combined P3 must not work unchanged after swapping the company name.
 - **No invented facts.** No PostgreSQL, Java, Python, ML research, formal
   mentoring or consulting claims the CV does not support.
-- PawHaven is fixed and must not be removed or made conditional: it is a personal
-  full-stack delivery example and a genuine motivation signal.
+- PawHaven is fixed and must not be removed or made conditional: it is concrete
+  evidence of independent product delivery across React, TypeScript, NestJS,
+  frontend workflows, backend services and APIs. Avoid generic motivation claims.
 - **P1 is JD-driven.** Start with one evidence-backed sentence explaining the
   strongest match between the candidate's real experience and the role's most
   important requirement. Do not force `My name is …`, `I am applying for …`,
