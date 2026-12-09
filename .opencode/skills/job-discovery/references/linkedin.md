@@ -91,7 +91,7 @@ Record these while the job page is open; they never affect classification.
 
 ## 9. Saving matched postings
 
-Only when `common.saveMatchedJobs` is `true`, and only for a vacancy the run has just classified `matched` (normal or confirmed agency/third-party). One save per vacancy, on the job detail page, right after classification and **before** clicking Apply — an external Apply leaves the page.
+Only when `common.saveMatchedJobs` is `true`, and only for a vacancy the run has just classified `matched` . One save per vacancy, on the job detail page, right after classification and **before** clicking Apply — an external Apply leaves the page.
 
 - The control sits in the top card of the job detail page: a `Save` button (`aria-label` like `Save the job`, `Save <job title>`) or `Save` inside the `…` overflow menu. Localized labels: `Speichern`, `Gespeichert`, `收藏`, `已收藏`.
 - The card state is authoritative: `Save` = not saved, `Saved` / filled bookmark = already saved. A job already in `Saved` state is never clicked and is recorded as `already saved`.
