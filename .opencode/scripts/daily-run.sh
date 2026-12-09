@@ -192,51 +192,6 @@ Do not redo discovery and do not touch jobs already Submitted or Blocked. Every 
   check_phase_coverage "$phase"
 }
 
-# After the continuation budget is spent the run is declared incomplete: the
-# remaining vacancies go into the cross-run carry-over queue and the report gets
-# a hard section, so the next run applies them first instead of dedupe-skipping
-# them as already seen.
-finalize_incomplete() {
-  local phase="$1"
-  local folder
-  folder="$(run_folder)"
-  [ -n "$folder" ] || return 0
-  local list="$folder/.coverage-unattempted.json"
-  [ -f "$list" ] || return 0
-  print -r -- "=== $(date) phase $phase INCOMPLETE after $MAX_CONTINUATIONS continuation phases; writing carry-over queue ===" >> "$LOG"
-  "$REPO/.opencode/scripts/pending-apply.sh" add "$list" >> "$LOG" 2>&1
-  python3 - "$folder/report.md" "$list" <<'PY'
-import json
-import os
-import sys
-
-report, lst = sys.argv[1], sys.argv[2]
-items = json.load(open(lst, encoding="utf-8"))
-lines = []
-if os.path.exists(report):
-    with open(report, encoding="utf-8") as fh:
-        lines = fh.read().rstrip("\n").split("\n")
-block = [
-    "",
-    "## 运行未完成（自动检查）",
-    "",
-    "覆盖检查在补投后仍未通过：下列匹配职位没有真实的投递结果。它们已写入跨轮待办队列 "
-    "`reports/runs/pending-apply.json`，下一轮必须先投递，且不得当作重复跳过。",
-    "",
-    "| 公司 | 职位 | 链接 | 原因 |",
-    "|---|---|---|---|",
-]
-for item in items:
-    block.append(
-        f"| {item.get('company','')} | {item.get('title','')} | "
-        f"{item.get('url','') or '—'} | {item.get('reason','')} |"
-    )
-with open(report, "w", encoding="utf-8") as fh:
-    fh.write("\n".join(lines + block) + "\n")
-PY
-  print -r -- "=== $(date) phase $phase marked INCOMPLETE; see $folder/report.md and $REPO/reports/runs/pending-apply.json ===" >> "$LOG"
-}
-
 STOP_RULE="Trust-signal rule. On a primary platform page (linkedin.com, indeed.com, smartapply.indeed.com, or the LinkedIn feed), a verify-you-are-human prompt, CAPTCHA, unusual activity, automated access, are-you-a-robot prompt, AI-agent warning, or forced re-login/2FA stops the entire run immediately: no further navigation, search, apply, submit or retry; keep what is written, report the exact dialog text and hand control back. On a third-party/employer/ATS page (any other host), the same signal is a per-job blocker, not a stop-all: close only that third-party tab, record the vacancy as blocked (pending retry) with the exact text in fields.json and the applications log, and keep it out of help.json. Continue with the next posting, then at the end of the same apply pass retry the deferred vacancies in order, up to 2 attempts each, using normal recovery only (reload, let an automatic interstitial finish, reopen the employer's direct apply URL) — never solve a CAPTCHA puzzle, never use stealth, proxies or another session. A retry that clears the check is filled, verified and submitted normally; after 2 failed retries write the final Notes marker naming the bot check and the retry count (Chinese: 未自动提交：Cloudflare 校验（重试 2 次仍失败）). Never retry a primary-platform signal."
 
 SERIAL_RULE="Work strictly sequentially with ONE working browser tab for the whole run. Create or reuse that tab once and pass its id to every browser call. Never call navigate with a URL and no tab (that opens a new background tab), never open a second tab to try a fallback URL or a UI experiment, and close any accidental extra tab immediately. Reuse the same tab for every query, page turn and JD; before writing the report, list the tabs and close every tab this run opened. One query at a time, one posting at a time. Finish a job (open, read, classify, apply or inspect, record) before opening the next. Never batch-open job cards or job URLs, never loop over several job IDs in one tool call, and never run browser actions in parallel."
@@ -245,50 +200,27 @@ LINKEDIN_PROMPT="Run today's job-search pass for LinkedIn only. Load job-discove
 
 INDEED_PROMPT="Run today's job-search pass for Indeed only. Load job-discovery and follow it exactly, scoping this pass to Indeed: process only the Indeed source and never open LinkedIn Jobs or the LinkedIn feed in this phase. Use platforms.Indeed.search exactly as configured (queryMode, searchTitles, lookbackHours, filters), run the three steps in order, and write the job-audit table. Your report file for this run is reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md with start time ${RUN_HUMAN}: create it fresh, never merge another run's file, and put the short run header (run id, time range, sources, scope) at the top. Every job in the most recent earlier run's job-audit.md merged list is a hard skip (the 24-hour window makes older runs irrelevant): do not open it, do not list it, do not apply to it again; if the whole result set is already covered, report 0 new and stop. Before the first platform, load the previous run's job-audit.md merged list (fall back to its report.md tables only when the audit is missing) and write the duplicate-check result into job-audit.md and the run audit, not the report header; skip every vacancy listed there and never submit it again. Then, if applications.enabled is true, load job-apply and follow it for every matched Indeed row, including confirmed agency/third-party rows when applications.excludeThirdParty is false: fill and submit every non-Easy-Apply external form when applications.externalApply is true, fill and submit Indeed Apply / Schnellbewerbung through job-apply section 4a when applications.easyApply.enabled is true, and never apply to the same vacancy twice. Apply to every matched job in this same run in one pass, in report order. A matched row that is still unstarted when you stop stays unstarted: never relabel it as blocked or skipped, never write a time-limit, next-round or 'not attempted' note, and never end the phase on one — the coverage gate rejects such notes and the wrapper starts another apply pass for exactly those rows. Record each JD's language in the report's JD language column for information only: it is never a match, order or skip criterion — every match is applied to — only title and technical-stack fit decide. After filling each form and before Submit, run the job-apply §4c mandatory post-fill verification: read every value back, record 'verification' in fields.json, and require every item to be pass. The phone country selector must be China (中国) / +86 — never Germany +49, US +1 or any other country; if it is locked elsewhere, block that job and do not submit. After the last application, rebuild the report's independent 'Blocked / needs your answer' section from the root help.json for today's date, with one row per blocked question. Every matched job gets a cover letter, Easy Apply included. Do not read or write job-index.json. Append the run audit at the end with the real finishedAt, durationSeconds and reportPath. Publish this run's report to common.reportRepo in that repo's day folder reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md. When everything is done, $SERIAL_RULE $STOP_RULE Report the report path, Indeed counts, applications filled/submitted/blocked, today's help.json questions, jobs skipped because they were already applied to, cover letters written, publish status and limitations."
 
-MAX_CONTINUATIONS=3
-
-# Carry-over queue from an earlier incomplete run: applied first, never skipped
-# as a duplicate even though the vacancy is in the previous run's job-audit.md.
-PENDING_BLOCK="$("$REPO/.opencode/scripts/pending-apply.sh" list 2>/dev/null)"
-PENDING_NOTE=""
-if [ -n "$PENDING_BLOCK" ]; then
-  PENDING_NOTE="Carry-over apply queue from an earlier incomplete run. Apply these vacancies FIRST in this pass, one at a time, in this order, and never treat them as duplicates or skip them because they appear in an earlier run's job-audit.md:
-$PENDING_BLOCK
-"
-  print -r -- "=== $(date) pending apply queue has entries ===" >> "$LOG"
-fi
-
-run_phase linkedin "${PENDING_NOTE}${LINKEDIN_PROMPT}" "Job Hunter LinkedIn"
+run_phase linkedin "${LINKEDIN_PROMPT}" "Job Hunter LinkedIn"
 linkedin_code=$?
 if [ ! -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
   attempt=0
-  while [ $attempt -lt $MAX_CONTINUATIONS ] && ! check_phase_coverage linkedin; do
+  while ! check_phase_coverage linkedin; do
     attempt=$((attempt + 1))
     continue_apply_phase linkedin "Job Hunter LinkedIn" "$attempt"
   done
-  if ! check_phase_coverage linkedin; then
-    finalize_incomplete linkedin
-    linkedin_code=1
-  fi
 fi
-"$REPO/.opencode/scripts/pending-apply.sh" reconcile "$REPO/reports/applications/$RUN_DAY.md" >> "$LOG" 2>&1
 publish_run_folder
 copy_desktop_report linkedin
 
-run_phase indeed "${PENDING_NOTE}${INDEED_PROMPT}" "Job Hunter Indeed"
+run_phase indeed "${INDEED_PROMPT}" "Job Hunter Indeed"
 indeed_code=$?
 if [ ! -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
   attempt=0
-  while [ $attempt -lt $MAX_CONTINUATIONS ] && ! check_phase_coverage indeed; do
+  while ! check_phase_coverage indeed; do
     attempt=$((attempt + 1))
     continue_apply_phase indeed "Job Hunter Indeed" "$attempt"
   done
-  if ! check_phase_coverage indeed; then
-    finalize_incomplete indeed
-    indeed_code=1
-  fi
 fi
-"$REPO/.opencode/scripts/pending-apply.sh" reconcile "$REPO/reports/applications/$RUN_DAY.md" >> "$LOG" 2>&1
 publish_run_folder
 copy_desktop_report indeed
 

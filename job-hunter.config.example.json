@@ -133,14 +133,12 @@
     "enabled": false,
     "externalApply": false,
     "easyApply": {
-      "enabled": false,
-      "maxPerRun": null
+      "enabled": false
     },
     "scope": "matched",
     "excludeThirdParty": true,
     "requireNoAccount": true,
     "requireExternalRedirect": true,
-    "maxPerRun": null,
     "screening": {
       "yearsOfExperience": "",
       "reactYears": "",
