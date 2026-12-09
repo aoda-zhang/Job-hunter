@@ -75,7 +75,7 @@ Record these while the job page is open; they never affect classification.
 
 **Apply type:** `easy_apply` / `external` / `unknown` from the same button.
 
-**Easy Apply form:** when `applications.easyApply.enabled` is `true`, record only `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`. Otherwise open the modal once, read-only, record every visible field into `<run>/<Company>-<JobTitle>/fields.json`, close it. In both cases discovery never fills, uploads or submits.
+**Easy Apply form:** record `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`. Discovery never fills, uploads or submits.
 
 **External form:** click Apply once, confirm the destination is not `linkedin.com`, then inspect read-only: ATS, host, final `applyUrl`, blockers and every field. `job-apply` files it after the report; an unanswered field/question becomes `blocked: <reason>` in `fields.json` plus one `help.json` entry, while objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) go only to `fields.json` and the applications log. Draft the cover letter when the form asks for one.
 
@@ -91,7 +91,7 @@ Record these while the job page is open; they never affect classification.
 
 ## 9. Saving matched postings
 
-Only when `common.saveMatchedJobs` is `true`, and only for a vacancy the run has just classified `matched` (normal or confirmed agency/third-party). One save per vacancy, on the job detail page, right after classification and **before** clicking Apply — an external Apply leaves the page.
+Only when `common.saveMatchedJobs` is `true`, and only for a vacancy the run has just classified `matched` . One save per vacancy, on the job detail page, right after classification and **before** clicking Apply — an external Apply leaves the page.
 
 - The control sits in the top card of the job detail page: a `Save` button (`aria-label` like `Save the job`, `Save <job title>`) or `Save` inside the `…` overflow menu. Localized labels: `Speichern`, `Gespeichert`, `收藏`, `已收藏`.
 - The card state is authoritative: `Save` = not saved, `Saved` / filled bookmark = already saved. A job already in `Saved` state is never clicked and is recorded as `already saved`.

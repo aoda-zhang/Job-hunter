@@ -104,7 +104,7 @@ Record while the job is open; these are informational and never affect match/rev
 
 **Cover letter** — `Yes` when the page or JD explicitly requires one, including an explicit instruction such as "make sure to upload your cover letter" or "Anschreiben beifügen"; `No` when explicitly optional or absent; `Unknown` when unstated. Record the instruction wording when it is the only evidence.
 
-**Quick application form** — when `applications.easyApply.enabled` is `true`, record only `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`; otherwise open it once, read-only, and record every visible field into `<run>/<Company>-<JobTitle>/fields.json`, then close it. Discovery never fills, uploads or submits it in either mode; in manual mode the row stays with the user.
+**Quick application form** — record `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`. Discovery never fills, uploads or submits it.
 
 **External form** — click `Continue to the application` once, record the ATS, host, final `applyUrl` and every field read-only. `job-apply` files it after the report; an unanswered field/question becomes `blocked: <reason>` in `fields.json` plus one `help.json` entry, while objective blockers go only to `fields.json` and the applications log.
 
@@ -128,7 +128,7 @@ Keep the query count low and do not reload pages in a loop; a burst of navigatio
 
 ## 10. Saving matched postings
 
-Only when `common.saveMatchedJobs` is `true`, and only for a vacancy just classified `matched` (normal or confirmed agency/third-party). One save per vacancy, on the job detail pane, right after classification and **before** `Continue to the application` — that control leaves Indeed.
+Only when `common.saveMatchedJobs` is `true`, and only for a vacancy just classified `matched` . One save per vacancy, on the job detail pane, right after classification and **before** `Continue to the application` — that control leaves Indeed.
 
 - The control is `Save job` / `Job speichern` in the detail pane (often `Gespeichert` / `Saved` when already saved). A saved state is never clicked; record `already saved`.
 - Indeed usually requires a signed-in account to save. If `Save job` opens a sign-in prompt, closes without changing state, or is absent, record `not saved: login required` / `not saved: no save control`, close the prompt and continue. Never sign in or create an account to save.

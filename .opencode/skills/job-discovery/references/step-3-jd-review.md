@@ -5,7 +5,7 @@ Read this file after step 2. Open the `sent to JD review` rows one at a time, in
 ## 1. Open once
 
 1. Open the canonical URL, prefer the canonical URL, and confirm the posting is still open.
-2. In that same visit extract: title, company, company size, city, work mode, employment type, posted age, technical keywords, poster type, business, `easyApply`, `applyType`, cover-letter hint, top-applicant marker. Note the JD's language only as context; it is never a check.
+2. In that same visit extract: title, company, company size, city, work mode, employment type, posted age, technical keywords, business, `easyApply`, `applyType`, cover-letter hint, top-applicant marker. Note the JD's language only as context; it is never a check.
 3. Never reopen a JD for a missing report field — write `Not stated` / `unknown` / `review` instead.
 4. Reuse the single working tab from step 1: navigate it to each canonical URL. Do not open a second tab, not even for a fallback URL or a re-check — the merged list in `job-audit.md` is the search record, so the search page does not need to stay open. An apply-form tab (external ATS) is the only allowed second tab and is closed immediately after its row is written; a `fill`-mode tab the user must submit stays open and is reported. Close the working tab when the last row is written.
 
@@ -18,7 +18,7 @@ Strictly sequential: one posting, one tab, one row at a time.
    - `Entwickler`/`Entwicklerin`/`Entwicklung` → `Developer`; `Ingenieur` → `Engineer`; `Softwareentwickler` → `Software Engineer`; `Frontend-Entwickler` → `Frontend Developer`; `Webentwickler` → `Web Developer`; `Fullstack-Entwickler` → `Fullstack Developer`; `Anwendungsentwickler` → `Application Developer`.
    - `Developer` = `Engineer`; `TS` → `TypeScript`, `JS` → `JavaScript`, `Dev` → `Developer`, `Sr.` → `Senior`, `Jr.` → `Junior`.
    - A title containing any `jobTitles.excludeWords` word is a confirmed mismatch even when a configured title also appears. Never widen the family for "frontend focus" or "fullstack".
-2. **Poster type** — `direct`, `third_party` or `unknown`. `third_party` = staffing firm, headhunter, agency portal, "our client", "on behalf of", `im Auftrag`, `für unseren Kunden`, `Arbeitnehmerüberlassung`. A consultancy hiring for its own projects is `direct`. Unclear → `unknown`. With `thirdPartyPostings: exclude`, a confirmed `third_party` stops here as `not_matched`; with `separate` or `include`, continue — poster type is never a bypass.
+
 3. **JD language — record only, never a check.** Record the dominant language of the description as `English`, `German`, `Other` or `Unknown` for the report's `JD language` column. It never excludes, defers, reorders or down-ranks a job and never sends it to review. A German JD that requires German is still a normal match.
 3b. **Non-development role (pure QA / pure DevOps) — only after the full JD is read.** Apply this check only when the page title names pure testing (`QA`, `Quality Assurance`, `Tester`, `Testmanager`, `Softwaretester`) or pure operations (`DevOps`, `SRE`, `System Administrator`, `Infrastructure Engineer`, `Betriebsingenieur`). Confirm `not_matched` only when **all** of these hold, with the JD as evidence:
    - the responsibilities contain no design, development, implementation, coding, or feature/service/API work, and no writing of automation code or tooling;
@@ -43,13 +43,13 @@ Disabled checks are skipped. Confirmed mismatch → `not_matched`, stop. Any `un
 - A C#/.NET role whose JD lists Angular → `matched` (Angular).
 - A Java/Spring role whose JD says only "REST APIs, Microservices, Kubernetes, CI/CD" → `not_matched` (`technical stack: 0 CV terms after full JD`); generic terms do not count alone.
 
-**Third-party gate.** Only a `third_party` posting matched on every active dimension enters the agency/third-party section. A confirmed mismatch goes to Excluded with that reason; an `unknown` goes to review. Never assume full-time, English JD, work mode or seniority from the poster type.
+
 
 ## 3. Save matched postings
 
 Active only when `common.saveMatchedJobs` is `true`. Skipped entirely when it is `false` or absent.
 
-1. Immediately after a vacancy is classified `matched` — normal or confirmed agency/third-party — and **before** touching any Apply control, click that page's Save/bookmark control once.
+1. Immediately after a vacancy is classified `matched` — and **before** touching any Apply control, click that page's Save/bookmark control once.
 2. Save is unconditional: it does not depend on `applications.enabled`, on the apply form being fillable, on the form being submitted, or on the user ever applying. `review`, `excluded`, expired and skipped rows are never saved. A save controlled from the search-result card is never used.
 3. One click per vacancy. If the page already shows the saved state (`Saved` / `Gespeichert`, a filled bookmark icon), do not click — record `already saved`; never toggle an existing save off.
 4. Verify after the click: the control must read `Saved` (localized `Gespeichert`, `收藏` etc.). Only then record `saved`. If the click left the page unchanged, record `not saved: control did not respond`.
@@ -60,7 +60,7 @@ Active only when `common.saveMatchedJobs` is `true`. Skipped entirely when it is
 
 Record `easyApply` (`yes` / `no` / `unknown`), `applyType` (`easy_apply` / `external` / `unknown`) and `coverLetter` (`yes` / `no` / `unknown`) for every inspected vacancy. They never affect classification.
 
-- `easy_apply` — when `applications.easyApply.enabled` is `true`, only record `easyApply: Yes` and `applyType: easy_apply`; the modal belongs to `job-apply`. Otherwise open the one-click form once, read-only, record every visible field (label, type, required, options, mapped value) into `<run>/<Company>-<JobTitle>/fields.json`, close it. **Discovery never types, uploads or submits in either mode.**
+- `easy_apply` — always record the channel and leave all form interaction to `job-apply`, which fills and submits the one-click form. **Discovery never types, uploads or submits.**
 - `external` — click Apply once, confirm the destination leaves the platform, and inspect the employer form read-only: ATS, host, final `applyUrl`, blockers and every field into `fields.json`. `job-apply` files it after the report; an unanswered field/question is written by `job-apply` as `blocked: <reason>` in `fields.json` plus one `help.json` entry (`kind: "field"`, `status: "open"`), while objective blockers go only to `fields.json` and the applications log.
 - `email` — when the JD explicitly says to apply by email (e.g. `schick uns eine Mail an …`, `send your CV to …`, `apply via email`), record `applyEmail: <address>` and the exact instruction in `fields.json`, and put **`可直接邮件申请：<email>（<what to send>）`** in the daily report Notes, e.g. `可直接邮件申请：hr@simpl.de（附 CV、项目说明和岗位匹配说明）`. This is an extra note: it does not change the apply decision or replace the normal apply control/channel.
 - `unknown` — do not click; record it and leave the row for the user.
@@ -69,7 +69,7 @@ The daily report carries only the short `Apply form` status, never a field table
 
 ## 5. Cover letters
 
-Draft a cover letter for **every matched vacancy** — Easy Apply, external and every agency/third-party row — whenever `common.isNeededCover` is `true`, whether or not the form exposes a field. Every matched row is applied to in the same run, so every matched row gets its letter.
+Draft a cover letter for **every matched vacancy** — Easy Apply, external and every matched row — whenever `common.isNeededCover` is `true`, whether or not the form exposes a field. Every matched row is applied to in the same run, so every matched row gets its letter.
 
 - When an application form is opened, `job-apply` fills every visible cover-letter field, required or optional; `applications.coverLetterMode` does not gate upload.
 - "Required" is literal: a form's required marker **or** an explicit page/JD instruction ("make sure to upload your cover letter", "Anschreiben beifügen") both count. Copy the instruction wording into `fields.json` so `job-apply` cannot treat it as optional.
@@ -86,7 +86,7 @@ Draft a cover letter for **every matched vacancy** — Easy Apply, external and 
 - `matched` and `review` rows go to the report tables; `not_matched` goes to the excluded table. Every row that was inspected is recorded in this run's report and audit only.
 - An email option (`applyEmail`) is recorded in the report Notes (`可直接邮件申请：<email>（<what to send>）`); it does not change the apply decision. The normal apply control/channel is still used.
 - Record `jdLanguage` (`English` / `German` / `Other` / `Unknown`) for every inspected vacancy. It never changes the match verdict or the application order, but it does decide the cover letter language.
-- Record `posterType` for every inspected vacancy; record `business` only from an explicit JD statement. For `third_party`, the client goes in Notes.
+- Record `business` only from an explicit JD statement.
 - Record the `saved` state (`saved` / `already saved` / `not saved: <reason>`) for every matched row in the report's `Saved` column; review and excluded rows are never saved.
 - Read the top-applicant marker only when the platform reference defines it and the config enables it (LinkedIn: `platforms.LinkedIn.premium`). It orders rows and is never a check.
 - Never score fit, never filter on years, salary, visa, industry, architecture or company size. Record only page facts.

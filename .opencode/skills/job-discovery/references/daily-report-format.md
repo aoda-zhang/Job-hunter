@@ -37,9 +37,9 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 - The file is a flat object: one key per field the application requires, value = the answer to fill. Key = the form label in `snake_case`, value = the configured answer, or `""` when the answer is unknown, unconfigured or unanswered (never `null`, never invented).
 - `note` and `verification` are the only non-field keys. `note` is `apply DONE` when this run submitted the application automatically, otherwise `blocked: <concrete blocker>` or `not applied: <reason>`. `verification` is the mandatory post-fill check from `job-apply` §4c: `pass` or `fail: <what>` for `phone`, `identity`, `dates`, `answers`, `files`, `form`. It is written after the form is filled and before Submit; a missing or failed verification means no submission.
 - No job metadata inside the file (`jobId`, `company`, `ats`, `applyUrl`, …): the folder name identifies the vacancy, the report row carries the link and status.
-- Easy Apply: with `applications.easyApply.enabled: true`, record only the label during discovery and let `job-apply` fill one modal at a time; otherwise open the apply modal read-only once, record the fields it shows, close it — **discovery never fills or submits it**.
+- Easy Apply: record the channel during discovery and let `job-apply` fill and submit the modal one vacancy at a time — **discovery never fills or submits it**.
 - Folder name = company + published job title, spaces → hyphens, umlauts transliterated (`ä`→`ae`, `ö`→`oe`, `ü`→`ue`, `ß`→`ss`) and gender markers dropped: `AboutYou-Senior-TypeScript-Developer`, `Wolt-Senior-Software-Engineer`. Never use ids or dates in the name.
-- The folder exists for every matched row that has an apply control: when Easy Apply automation is off, Easy Apply rows get a read-only field map; external rows get theirs plus the fill/blocker note. Third-party rows are included only when `common.thirdPartyPostings` is not `exclude`.
+- The folder exists for every matched row that has an apply control and stores form details and any blocker evidence.
 - `report.md` never contains field tables; its `Apply form` cell carries only the short status.
 - Two runs that start in the same minute: append `-2`, `-3`, … (`2026-11-20-2101-2/`). Never merge them.
 - A second run on the same day gets its own new folder. **Never merge across runs, never append today's results to an earlier run's folder, and never rewrite an earlier run's report.**
@@ -69,7 +69,6 @@ Translate `Daily Job Findings`; keep ` — YYYY-MM-DD HH:MM` (the run's start ti
 - Run header (mandatory, short): run id, time range, sources processed in this run, scope
 - Run summary
 - Matched jobs — one section per source, in `sources` order (LinkedIn first, then Indeed)
-- `Agency / third-party postings` — only with confirmed third-party postings that passed every other check
 - Feed-sourced jobs — only with matching feed hiring posts
 - `Submitted` — only when at least one application was submitted
 - `Blocked / needs your answer` — an independent section listing today's `help.json` questions, written even when no job table exists
@@ -179,7 +178,7 @@ After the table, write one line: `唯一职位合计：N。` Use the merged uniq
 
 ## 4. Matched jobs
 
-Do not group rows by city. Put the page location in the `City` column. Confirmed third-party postings go to section 5, not this table.
+Do not group rows by city. Put the page location in the `City` column. 
 
 ### 4.1 Source sections
 
@@ -200,7 +199,7 @@ When `common.report.splitBySource` is `true` (default):
 
 Write every matched job of the source section in **one table**. Never split it into `Easy Apply` / `No Easy Apply` subheadings or parts. The `Apply form`, `Notes` and ATS link identify the channel; presentation never creates, removes or reclassifies a match. Submitted rows leave this table for the global `Submitted` section (4.3).
 
-- One-click rows are filled and submitted by `job-apply` one at a time when `applications.easyApply.enabled` is `true`; otherwise the form is recorded read-only and the user applies manually.
+- One-click rows are always filled and submitted by `job-apply` one at a time; there is no manual-only config mode.
 - External rows are inspected, recorded in `fields.json`, and filed by `job-apply` (fill/submit per `applications.externalApply`); when they cannot be filed, an unanswered field/question goes to `help.json`; objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) stay in the job's Apply form/Notes and the applications log.
 - An `Unknown` row is allowed only with `external redirect not verified` in Notes.
 
@@ -226,7 +225,7 @@ Columns:
 | # | Sequential in final display order |
 | Company | Company on the page; if poster ≠ employer, put the poster here and the employer in Notes |
 | Notes | Verifiable facts only: stack, level, contract, poster/employer mismatch, conflicts; ≤ about 90 characters; no fit language. **Write the whole cell in the report language.** **Email option:** when the JD explicitly says to apply by email, put `可直接邮件申请：<email>（<what to send>）` in the Notes (translated to the report language), e.g. `可直接邮件申请：hr@simpl.de（附 CV、项目说明和岗位匹配说明）`. This is informational; it does not change the apply status. Every row that was not submitted — an external row or a one-click row the agent handled — ends with the not-submitted marker in the report language (`Not auto-submitted: <reason>` is the marker only; Chinese: `未自动提交：<原因>`), naming the concrete cause: login or account creation, a required field the config cannot answer, rejected value, CAPTCHA, expired posting, browser/relay failure, or a policy skip |
-| Apply form | `Inspected` (fields in the vacancy folder's `fields.json`), `Blocked` (the form really cannot be completed: missing required answer, login, CAPTCHA, upload restriction), `Skipped: <reason>` (a policy decision: third party excluded, account creation required, one-click apply), `Unconfirmed` (a submit was clicked but no confirmation page appeared), `Submitted`, or `Not external` |
+| Apply form | `Inspected` (fields in the vacancy folder's `fields.json`), `Blocked` (the form really cannot be completed: missing required answer, login, CAPTCHA, upload restriction), `Skipped: <reason>` (a policy decision such as an account-creation requirement), `Unconfirmed` (a submit was clicked but no confirmation page appeared), `Submitted`, or `Not external` |
 | Link | `[Open](canonical URL)` actually visited in this run |
 | Business (localized heading in other report languages) | One short phrase, only when the JD explicitly states the company's product, market or industry, e.g. `B2B logistics SaaS`; `Not stated` when absent; never infer from the company name, domain or another page; ≤ about 40 characters |
 | Title | As published, including `(m/f/d)` and `(all genders)`; replace `|` with `·` |
@@ -254,20 +253,6 @@ A single top-level section, always immediately before the excluded table (sectio
 - When an application is submitted, move the row out of its source section into this section and renumber the source section's `#`.
 - These rows still count as matched in the run summary and in cross-day dedupe.
 
-## 5. Agency / third-party postings
-
-Only with at least one confirmed third-party posting that passed every active check. Never write an empty section.
-
-- Heading: `Agency / third-party postings` (translated in the report language).
-- Same columns, evidence rules, keyword matching and ordering as Matched jobs; one merged table, no Easy Apply / No Easy Apply subheadings. A submitted row leaves this section for the global `Submitted` section. Number `#` from 1 inside this section.
-- Rows from different sources keep `sources` order.
-- `common.thirdPartyPostings` decides placement: `separate` = this section, `include` = normal matched rows, `exclude` = excluded table.
-- Confirm the poster is a staffing firm, headhunter, agency or platform posting for a client. "Clearly" means the JD states the relation; unclear goes to review.
-- `Company`: the posting company (the agency or platform). Notes start with `Third party: <client>` or `Third party: client not stated` (translated in the report language, e.g. Chinese `代招：<客户>` / `代招：未注明客户`), then one verifiable fact.
-- `Business`: the client employer's product, market or industry when the JD states it; `Not stated` otherwise.
-- Gate: a third-party posting must match every active filter exactly like a direct posting. A confirmed mismatch in title, keywords, work mode, employment type or seniority goes to Excluded with that reason, never here. An `unknown` on any active filter goes to Needs manual review, never here.
-- Never infer full-time, on-site/hybrid or a seniority level from the poster type; read it from the posting. JD language is never a gate.
-- These rows count as matched in the summary, cross-day repeats and possible-duplicate checks.
 
 ## 6. Feed-sourced jobs
 
@@ -305,8 +290,7 @@ Always the last job table.
 ```
 
 - `City`: page location; translate `Not specified` into the report language.
-- `Exclusion reason`: name the dimension (title / keywords / work mode / employment type / seniority / poster type) plus one short evidence fragment. **Write the whole reason in `common.preferredReportLanguage`** — dimension name and evidence prefix included; the quoted JD evidence may stay in its original language. JD language is never an exclusion reason.
-- `poster type` is a valid reason only when `common.thirdPartyPostings` is `exclude`; in `separate` or `include` mode a third-party posting is judged on the other dimensions.
+- `Exclusion reason`: name the dimension (title / keywords / work mode / employment type / seniority) plus one short evidence fragment. **Write the whole reason in `common.preferredReportLanguage`** — dimension name and evidence prefix included; the quoted JD evidence may stay in its original language. JD language is never an exclusion reason.
 - Group similar reasons. Do not paste long JD passages.
 - Duplicate relationships may be noted; never double-count.
 - A top-applicant job that failed a check lists only the failed dimension.
@@ -345,8 +329,8 @@ Only on a failed, interrupted or largely unusable run; always at the end. Cover 
 ## 11. Evidence and consistency
 
 - Use only facts visible on the page or verified in the browser.
-- Mark `matched` only when every active dimension is confirmed. `matched` includes confirmed third-party rows listed in `Agency / third-party postings`.
-- A confirmed third-party posting appears once: in `Agency / third-party postings` when every other check passes, otherwise in the excluded table. Never both.
+- Mark `matched` only when every active dimension is confirmed. `matched` means every active dimension is confirmed.
+- 
 - Write `Not specified` for missing fields; never infer location, mode, type, date or company business.
 - Keep URLs exactly as found; never assemble one.
 - One job appears at most once in a report; a match and an exclusion never both count.
@@ -381,6 +365,6 @@ With `common.dedupe.previousRunOnly` (`true` by default) no older run is read �
 
 Only the current run's own file may be updated, and only by this run's later step (`job-apply`). Feed hiring posts belong to the separate feed pass. Never reopen or edit another run's report, and never merge two runs into one file.
 
-Keep existing entries and evidence inside that file. Preserve `Agency / third-party postings` and `Feed-sourced jobs` sections and their rows. Add or correct only with new evidence. Never silently rewrite an old conclusion; state the reason when new config changes a decision. When the header's time range becomes outdated, update that line.
+Keep existing entries and evidence inside that file. Preserve `Feed-sourced jobs` sections and their rows. Add or correct only with new evidence. Never silently rewrite an old conclusion; state the reason when new config changes a decision. When the header's time range becomes outdated, update that line.
 
-When a config change reclassifies a job (for example a previously excluded third-party posting now passes and belongs in `Agency / third-party postings`), move the row to the correct table, keep its evidence and counts consistent, and state the reason in Notes. Never leave the same job in two tables.
+When a config change reclassifies a job, move the row to the correct table, keep its evidence and counts consistent, and state the reason in Notes. Never leave the same job in two tables.
