@@ -45,7 +45,7 @@ Candidate vacancies:
 4. Route by the live Apply control. A LinkedIn Easy Apply / Indeed Quick application / `Schnellbewerbung` control, including a modal that stays on the platform, goes to §4a. An external Apply control is followed to the employer/ATS form and handled by the external-form workflow. An uncertain destination is a navigation/inspection failure to recover on this vacancy, not a reason to infer that the job is ineligible or leave it unattempted.
 5. Skip any job with `appliedOn` set or `applyStatus` in `filled`, `submitted`, `blocked` or `failed`, unless the user explicitly asks to retry that job.
 6. Skip any job whose normalized `company + title + city` matches an applied entry (index or applications log) from **another** platform when `common.dedupe.skipApplied` is `true`. Record `skipped: applied on <source>`. The user's rule: one vacancy is applied to once, on whichever platform saw it first.
-7. Do not classify or filter vacancies by poster type. Direct-employer, staffing-agency, recruiter and client-representative postings are all eligible when they are in the matched list.
+7. Apply the same eligibility and form-completion workflow to every row in the matched list.
 
 Always apply through a platform one-click apply flow using §4a when that is the available Apply channel. Never apply to a job that is not in this run's report/index.
 
