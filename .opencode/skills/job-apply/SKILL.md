@@ -122,7 +122,7 @@ Run when `applications.enabled: true` and no daily halt file. This path is uncon
 
 ## 4b. Inspect mode (`applications.externalApply: false` / `inspect`)
 
-1. Open the canonical job URL, click Apply once and confirm the destination leaves the platform (`linkedin.com`, `indeed.com`, `smartapply.indeed.com`); if it does not, record `skipped: easy apply` and stop.
+1. Open the canonical job URL and confirm the posting is still open and the external Apply control is available. Platform one-click controls must use §4a, never this inspect-only path.
 2. Record the ATS name, host, final `applyUrl`, and any login / account-creation / CAPTCHA / file blocker.
 3. Record every visible form field: label, type, required flag, options, and the value that would be filled from section 5. Unknown or unconfigured values become `needs confirmation (<config key>)`; legal declarations always become `needs confirmation`; privacy/data/talent-pool/contact/interview-recording consents become `agreed`.
 4. If the form shows a cover-letter field, required or optional, draft it from `cover-letter-template.md` and save `<run>/<Company>-<JobTitle>/cover-letter.md`; also export `cover-letter.pdf` when the form expects an upload. Record the path. The draft and PDF must be generated from this vacancy's own `jd.txt` and `cover-letter.json`, never from a generic template output or another vacancy's folder.
