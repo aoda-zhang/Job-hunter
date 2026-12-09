@@ -128,7 +128,7 @@ Keep the query count low and do not reload pages in a loop; a burst of navigatio
 
 ## 10. Saving matched postings
 
-Only when `common.saveMatchedJobs` is `true`, and only for a vacancy just classified `matched` (normal or confirmed agency/third-party). One save per vacancy, on the job detail pane, right after classification and **before** `Continue to the application` — that control leaves Indeed.
+Only when `common.saveMatchedJobs` is `true`, and only for a vacancy just classified `matched` . One save per vacancy, on the job detail pane, right after classification and **before** `Continue to the application` — that control leaves Indeed.
 
 - The control is `Save job` / `Job speichern` in the detail pane (often `Gespeichert` / `Saved` when already saved). A saved state is never clicked; record `already saved`.
 - Indeed usually requires a signed-in account to save. If `Save job` opens a sign-in prompt, closes without changing state, or is absent, record `not saved: login required` / `not saved: no save control`, close the prompt and continue. Never sign in or create an account to save.
