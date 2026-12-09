@@ -109,14 +109,13 @@ The file has three layers: `sources` (run order), `common` (shared preferences),
 | `common.technicalKeywords.supportingOnly` | no | Terms that never trigger a match alone (REST APIs, Microservices, Microfrontend, Responsive Web Design, Azure, Docker, Kubernetes, GitHub Actions, CI/CD, DevOps, Git, GitHub, Figma, Jira, Confluence, Agile/Scrum). They only add context after a concrete CV term is present. |
 | `common.technicalKeywords.matchMode` | yes | `any` = any configured CV term may count, but at least `minMatches` distinct terms are required; `all` = every keyword must appear. |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | no | Optional matching filters. Listing all values or leaving the list empty = filter off. |
-| `common.thirdPartyPostings` | no | `separate` (default) keeps confirmed staffing-agency postings that hire for a third-party client in a dedicated `Agency / third-party postings` section; `include` lists them with normal matches; `exclude` drops them. Unclear cases go to review. |
 | `common.skipPreviousReport` | no | Default `true`. Skips every vacancy in the previous **job-search** run's `job-audit.md` merged list, whatever status it ended with (matched, review, excluded, shallow-filtered or skipped). A feed-only run writes no `job-audit.md` and is never the previous run. Falls back to that run's report tables only when the audit is missing, and records the fallback. |
 | `common.dedupe.crossSource` | no | Default `true`. Treats the same normalized company + title + city on LinkedIn and Indeed as one vacancy and annotates the second one. |
 | `common.dedupe.skipApplied` | no | Default `true`. Once a vacancy is applied to on one platform, it is skipped on every other platform and never applied to again. |
 | `common.report.splitBySource` | no | Default `true`. Writes the daily report as one matched section per platform, in `sources` order, each with one merged table. |
 | `common.report.desktopCopy` | no | Default off. When `enabled` is `true` and the job search started at or after `afterHour` (default `18`), copies the run's report artifacts to `<directory>/JobHunter-<YYYY-MM-DD-HHMM>` (default `~/Desktop`). Hidden scratch files, `reports/runs/` and `reports/applications/` are never copied. |
 | `common.isNeededCover` | no | When `true`, a job kept in the report (`matched` or `review`) whose JD requires a cover letter gets one. The agent drafts it from the JD and CV and can render a PDF with the `cover-letter` skill (`python3 .opencode/skills/cover-letter/scripts/render.py <json>`). Default `false`. |
-| `common.saveMatchedJobs` | no | Default `false`. When `true`, every vacancy that ends as `matched` (normal and confirmed agency/third-party, including rows later submitted) gets one verified Save/bookmark click on its source platform page, right after classification. It happens whether or not you apply and whatever the apply outcome. Review, excluded, expired and skipped rows are never saved; an existing save is never toggled off, and a missing control or sign-in wall is only recorded as `not saved: <reason>`. |
+| `common.saveMatchedJobs` | no | Default `false`. When `true`, every vacancy that ends as `matched` (all matched vacancies, including rows later submitted) gets one verified Save/bookmark click on its source platform page, right after classification. It happens whether or not you apply and whatever the apply outcome. Review, excluded, expired and skipped rows are never saved; an existing save is never toggled off, and a missing control or sign-in wall is only recorded as `not saved: <reason>`. |
 | `common.reportRepo` | no | Optional Git URL. When set, the day's report is committed and pushed there after each run. |
 | `common.reportExpiryHours` | no | Default `0` (off). With `common.reportRepo` set, a pushed report is removed from that repo once its publishing commit is older than this many hours. The local report is never deleted. Expiry is armed per publish as a one-shot launchd job (`reportExpiryCheckMinutes` is ignored); `common.reportExpiryMode` is `purge-history` (default: rewrite the branch to one empty root commit) or `delete-repo`. |
 | `common.sortBy` / `common.sortDirection` | no | Ordering inside the merged table, after prompted rows; submitted rows use the global Submitted section order. `companySize` with `asc` or `desc`; omit for discovery order. |
@@ -145,7 +144,7 @@ Notes:
 - Scope vs filter: country, city and posting date decide *what to search*. Only the dimensions above decide whether a vacancy *matches*.
 - Cross-platform order: when several platforms are due, run them in `sources` order. A vacancy already applied to on LinkedIn is not opened on Indeed, not listed again and never applied to twice (`common.dedupe.skipApplied`).
 - Current search shape: LinkedIn uses a **24-hour** window (`common.lookbackHours: 24`); Indeed uses **7 days** (`platforms.Indeed.search.lookbackHours: 168`). Both judge the JD itself — Indeed gets short keyword queries, applies the `Date` and `Full-time` filters, and reads work mode and keywords from each posting (`filters.language: false`, `filters.remote: false`); JD language is never a filter.
-- Application policy: **one-click apply is agent-driven only when `applications.easyApply.enabled` is `true`** (LinkedIn Easy Apply, Indeed Quick application / Schnellbewerbung), always one vacancy at a time and never in parallel tabs; otherwise those rows stay yours. Every external, non-one-click match is filled and, with `externalApply: true`, submitted once by `job-apply`; with `false` it only inspects the fields. A vacancy already applied to on the other platform is skipped, so nothing is submitted twice. Remember `applicant` and `applications.screening` must be filled for the agent to submit; a missing required answer blocks that job instead of guessing.
+- Application policy: **one-click apply is always agent-driven** (LinkedIn Easy Apply, Indeed Quick application / Schnellbewerbung), one vacancy at a time and never in parallel tabs. Every external, non-one-click match is filled and, with `externalApply: true`, submitted once by `job-apply`; with `false` it only inspects the fields. A vacancy already applied to on the other platform is skipped, so nothing is submitted twice. Remember `applicant` and `applications.screening` must be filled for the agent to submit; a missing required answer blocks that job instead of guessing.
 
 The daily job runs as **two separate OpenCode sessions in a fixed order** — LinkedIn first (discovery + external applications), then Indeed — so neither session has to hold both platforms at once. Feed hiring-post search is not part of a job-search run; it runs only in the separate feed pass (currently disabled). `JOB_HUNTER_PHASES=linkedin zsh .opencode/scripts/daily-run.sh` runs a single phase; the default is `linkedin,indeed`. Each phase merges into the same daily report and index, and Indeed skips anything already applied to on LinkedIn.
 
@@ -159,7 +158,7 @@ Checks run in this order and stop at the first confirmed mismatch:
 
 1. Posting validity — 404, redirect away from the job, "no longer accepting applications".
 2. Job title — same role family as `jobTitles.include`.
-3. Poster type — record direct, third-party or unclear; a confirmed third-party posting passes and is listed in the separate section (or is excluded when configured).
+3. Poster type is not evaluated and never affects matching or report placement.
 4. Technical keywords — following `matchMode`; at least `technicalKeywords.minMatches` (default `1`) distinct concrete CV terms from the Frontend Development and Backend Development sections must appear. Generic `supportingOnly` terms (REST, microservices, Kubernetes, DevOps, CI/CD, …) never count alone.
 5. Work mode — only when `workModes` is a real subset.
 6. Employment type — only when `employmentTypes` is a real subset.
@@ -169,7 +168,7 @@ JD language is recorded in the report's `JD language` column for information onl
 
 | Result | Meaning | Where it appears |
 |---|---|---|
-| `matched` | every active dimension is confirmed on the page | main table; confirmed third-party postings in `Agency / third-party postings` |
+| `matched` | every active dimension is confirmed on the page | main matched table |
 | `review` | the page does not prove match or mismatch (short, missing, truncated, unreadable) | review table |
 | `not_matched` | at least one active dimension clearly fails | excluded table with the exact reason |
 
