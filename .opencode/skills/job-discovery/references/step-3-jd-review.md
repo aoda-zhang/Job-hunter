@@ -49,7 +49,7 @@ Disabled checks are skipped. Confirmed mismatch → `not_matched`, stop. Any `un
 
 Active only when `common.saveMatchedJobs` is `true`. Skipped entirely when it is `false` or absent.
 
-1. Immediately after a vacancy is classified `matched` — any poster type — and **before** touching any Apply control, click that page's Save/bookmark control once.
+1. Immediately after a vacancy is classified `matched` — and **before** touching any Apply control, click that page's Save/bookmark control once.
 2. Save is unconditional: it does not depend on `applications.enabled`, on the apply form being fillable, on the form being submitted, or on the user ever applying. `review`, `excluded`, expired and skipped rows are never saved. A save controlled from the search-result card is never used.
 3. One click per vacancy. If the page already shows the saved state (`Saved` / `Gespeichert`, a filled bookmark icon), do not click — record `already saved`; never toggle an existing save off.
 4. Verify after the click: the control must read `Saved` (localized `Gespeichert`, `收藏` etc.). Only then record `saved`. If the click left the page unchanged, record `not saved: control did not respond`.
@@ -86,7 +86,7 @@ Draft a cover letter for **every matched vacancy** — Easy Apply, external and 
 - `matched` and `review` rows go to the report tables; `not_matched` goes to the excluded table. Every row that was inspected is recorded in this run's report and audit only.
 - An email option (`applyEmail`) is recorded in the report Notes (`可直接邮件申请：<email>（<what to send>）`); it does not change the apply decision. The normal apply control/channel is still used.
 - Record `jdLanguage` (`English` / `German` / `Other` / `Unknown`) for every inspected vacancy. It never changes the match verdict or the application order, but it does decide the cover letter language.
-- Record `business` only from an explicit JD statement. Do not classify or record poster type.
+- Record `business` only from an explicit JD statement.
 - Record the `saved` state (`saved` / `already saved` / `not saved: <reason>`) for every matched row in the report's `Saved` column; review and excluded rows are never saved.
 - Read the top-applicant marker only when the platform reference defines it and the config enables it (LinkedIn: `platforms.LinkedIn.premium`). It orders rows and is never a check.
 - Never score fit, never filter on years, salary, visa, industry, architecture or company size. Record only page facts.
