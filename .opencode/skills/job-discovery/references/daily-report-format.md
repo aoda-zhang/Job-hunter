@@ -178,7 +178,7 @@ After the table, write one line: `唯一职位合计：N。` Use the merged uniq
 
 ## 4. Matched jobs
 
-Do not group rows by city. Put the page location in the `City` column. All poster types belong in this same matched table when they pass the active matching checks.
+Do not group rows by city. Put the page location in the `City` column. 
 
 ### 4.1 Source sections
 
@@ -290,8 +290,7 @@ Always the last job table.
 ```
 
 - `City`: page location; translate `Not specified` into the report language.
-- `Exclusion reason`: name the dimension (title / keywords / work mode / employment type / seniority / poster type) plus one short evidence fragment. **Write the whole reason in `common.preferredReportLanguage`** — dimension name and evidence prefix included; the quoted JD evidence may stay in its original language. JD language is never an exclusion reason.
-- Poster type is never an exclusion reason.
+- `Exclusion reason`: name the dimension (title / keywords / work mode / employment type / seniority) plus one short evidence fragment. **Write the whole reason in `common.preferredReportLanguage`** — dimension name and evidence prefix included; the quoted JD evidence may stay in its original language. JD language is never an exclusion reason.
 - Group similar reasons. Do not paste long JD passages.
 - Duplicate relationships may be noted; never double-count.
 - A top-applicant job that failed a check lists only the failed dimension.
@@ -330,8 +329,8 @@ Only on a failed, interrupted or largely unusable run; always at the end. Cover 
 ## 11. Evidence and consistency
 
 - Use only facts visible on the page or verified in the browser.
-- Mark `matched` only when every active dimension is confirmed. All poster types can be `matched` when every active dimension is confirmed.
-- Poster type does not affect classification or report placement.
+- Mark `matched` only when every active dimension is confirmed. `matched` means every active dimension is confirmed.
+- 
 - Write `Not specified` for missing fields; never infer location, mode, type, date or company business.
 - Keep URLs exactly as found; never assemble one.
 - One job appears at most once in a report; a match and an exclusion never both count.
@@ -368,4 +367,4 @@ Only the current run's own file may be updated, and only by this run's later ste
 
 Keep existing entries and evidence inside that file. Preserve `Feed-sourced jobs` sections and their rows. Add or correct only with new evidence. Never silently rewrite an old conclusion; state the reason when new config changes a decision. When the header's time range becomes outdated, update that line.
 
-When a config change reclassifies a job (for example a previously excluded third-party posting now passes and belongs in `Agency / third-party postings`), move the row to the correct table, keep its evidence and counts consistent, and state the reason in Notes. Never leave the same job in two tables.
+When a config change reclassifies a job, move the row to the correct table, keep its evidence and counts consistent, and state the reason in Notes. Never leave the same job in two tables.
