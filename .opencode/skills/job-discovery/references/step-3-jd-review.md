@@ -43,7 +43,7 @@ Disabled checks are skipped. Confirmed mismatch → `not_matched`, stop. Any `un
 - A C#/.NET role whose JD lists Angular → `matched` (Angular).
 - A Java/Spring role whose JD says only "REST APIs, Microservices, Kubernetes, CI/CD" → `not_matched` (`technical stack: 0 CV terms after full JD`); generic terms do not count alone.
 
-**No poster-type gate.** Do not create an agency/third-party section. All vacancies that pass the active matching dimensions enter the same matched table, regardless of who posted them.
+
 
 ## 3. Save matched postings
 
