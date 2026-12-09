@@ -158,7 +158,7 @@ Checks run in this order and stop at the first confirmed mismatch:
 
 1. Posting validity — 404, redirect away from the job, "no longer accepting applications".
 2. Job title — same role family as `jobTitles.include`.
-3. Poster type is not evaluated and never affects matching or report placement.
+3. Poster type is not evaluated or used to filter vacancies.
 4. Technical keywords — following `matchMode`; at least `technicalKeywords.minMatches` (default `1`) distinct concrete CV terms from the Frontend Development and Backend Development sections must appear. Generic `supportingOnly` terms (REST, microservices, Kubernetes, DevOps, CI/CD, …) never count alone.
 5. Work mode — only when `workModes` is a real subset.
 6. Employment type — only when `employmentTypes` is a real subset.
