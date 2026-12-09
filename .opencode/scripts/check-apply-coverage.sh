@@ -12,15 +12,21 @@
 #   - 已提交 / Submitted -> reports/applications/YYYY-MM-DD.md row with status
 #     Submitted, or fields.json applyStatus=submitted + applyAttemptedAt
 #   - 受阻 / Blocked     -> log row Blocked/Failed with a concrete note, or
-#     fields.json applyStatus=blocked + attemptEvidence
+#     fields.json applyStatus=blocked + attemptEvidence, AND a non-empty
+#     attempts[] trail in fields.json
 #   - 跳过 / Skipped     -> log/fields Skipped with a concrete reason
-#   - 已填写 / Filled    -> log/fields Filled
+#   - 已填写 / Filled    -> log/fields Filled + attempts[]
 #
-# "未开始", an empty cell, a claimed status with no evidence, or an evidence
-# note that only says the run ran out of time / continues next round counts as
-# UNATTEMPTED. The exact list is written to <run>/.coverage-unattempted.json
-# and the script exits 1, so a phase cannot finish while matched vacancies were
-# never opened.
+# Attempt depth is gated, not assumed: a blocked row whose note claims there was
+# no application form / an empty page must carry the §4e discovery scan in
+# attempts[] (applyControls: 0 and formFields: 0). This is the 2026-12-09 defect,
+# where 8 of 21 "blocked" vacancies had a normal guest form one click away.
+#
+# "未开始", an empty cell, a claimed status with no evidence, a same-ATS
+# generalisation, or an evidence note that only says the run ran out of time /
+# continues next round counts as UNATTEMPTED. The exact list is written to
+# <run>/.coverage-unattempted.json and the script exits 1, so a phase cannot
+# finish while matched vacancies were never opened or were never really tried.
 set -u
 setopt NULL_GLOB
 
@@ -53,7 +59,20 @@ ALLOWED = {"submitted", "blocked", "failed", "skipped", "filled"}
 EXCUSE = re.compile(
     r"时间限制|时间不够|时间不足|没时间|来不及|列表太长|本轮未尝试|未尝试|"
     r"下一轮|待办队列|time limit|out of time|ran out|not attempted|"
-    r"next round|too many jobs|too long|volume of jobs|queue for next",
+    r"next round|too many jobs|too long|volume of jobs|queue for next|"
+    r"\bsame ats\b|\bsame portal\b|\bsame form\b|\bsame as above\b|"
+    r"\bidentical to\b|\bby analogy\b|同上|同样",
+    re.I,
+)
+
+# A blocker that asserts the page has no form must carry the discovery scan
+# from job-apply §4e. Without applyControls/formFields numbers it is
+# indistinguishable from a one-snapshot glance at a page that did have a form.
+ABSENCE = re.compile(
+    r"no (application )?form|no apply (control|button|form)|"
+    r"without (an )?(application )?form|blank page|empty page|"
+    r"renders? (empty|nothing)|nothing to show|"
+    r"无申请|没有申请|无表单|无申请控件|空白页|页面空白|页面为空",
     re.I,
 )
 
@@ -109,7 +128,7 @@ def log_status(company, title):
     c, t = norm(company), norm(title)
     best = None
     for row in log_rows:
-        company_ok = not c or not row["company"] or c in row["company"] or row["company"] in c
+        company_ok = not c or not row["company"] or c == row["company"] or c in row["company"] or row["company"] in c
         title_ok = (
             not t or not row["title"] or t == row["title"]
             or t.startswith(row["title"] + " ") or row["title"].startswith(t + " ")
@@ -221,6 +240,38 @@ def field_ok(info, wanted):
     return True
 
 
+def attempts_of(info):
+    if not info:
+        return []
+    value = info["fields"].get("attempts")
+    return value if isinstance(value, list) else []
+
+
+def attempts_ok(info):
+    """Non-empty append-only attempts[] trail with a time, a target and no excuse."""
+    entries = attempts_of(info)
+    if not entries:
+        return False
+    for entry in entries:
+        if not isinstance(entry, dict):
+            return False
+        if not entry.get("at") or not (entry.get("url") or entry.get("action")):
+            return False
+        if EXCUSE.search(str(entry.get("result") or "")):
+            return False
+    return True
+
+
+def absence_scan_ok(info):
+    """The §4e discovery scan: applyControls == 0 AND formFields == 0."""
+    for entry in attempts_of(info):
+        if not isinstance(entry, dict):
+            continue
+        if entry.get("applyControls") == 0 and entry.get("formFields") == 0:
+            return True
+    return False
+
+
 # ---------------------------------------------------------------- report rows
 SKIP_SECTION = re.compile(
     r"^(受阻|blocked|需要你回答|说明|notes|limitations|"
@@ -316,7 +367,26 @@ for row in report_rows:
 
     wanted = FORM_TO_STATUS[kind]
     logged = log_status(company, title)
-    if logged in wanted or field_ok(info, wanted):
+    evidence_ok = logged in wanted or field_ok(info, wanted)
+
+    if evidence_ok and kind in {"blocked", "failed", "filled"}:
+        if not attempts_ok(info):
+            unattempted.append({
+                "company": company, "title": title, "url": row["url"],
+                "reason": "status claimed without an attempts[] trail (attempt depth not evidenced)",
+                "folder": info and next((n for n, i in folders.items() if i is info), ""),
+            })
+            continue
+        claimed = " ".join([row["notes"] or "", (info or {}).get("evidence") or ""])
+        if ABSENCE.search(claimed) and not absence_scan_ok(info):
+            unattempted.append({
+                "company": company, "title": title, "url": row["url"],
+                "reason": "claims no form/empty page without the §4e scan (applyControls=0, formFields=0)",
+                "folder": info and next((n for n, i in folders.items() if i is info), ""),
+            })
+            continue
+
+    if evidence_ok:
         if not info or not info["has_jd"]:
             # Attempted, but the JD was never archived under the vacancy folder.
             unattempted.append({
@@ -351,7 +421,10 @@ for name, info in folders.items():
     if info["role"] and any(title_match_loose(info["role"], role) for role in used_roles):
         continue
     extra_total += 1
-    if field_ok(info, ALLOWED) or log_status(info["company"], info["role"]):
+    extra_ok = bool(field_ok(info, ALLOWED) or log_status(info["company"], info["role"]))
+    if extra_ok and info["status"] in {"blocked", "failed", "filled"} and not attempts_ok(info):
+        extra_ok = False
+    if extra_ok:
         attempted += 1
     else:
         unattempted.append({

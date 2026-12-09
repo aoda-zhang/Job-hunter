@@ -64,11 +64,14 @@ run_phase() {
   local phase="$1"
   local prompt="$2"
   local title="$3"
+  local role="${4:-$phase}"
   if [[ ",$PHASES," != *",$phase,"* ]]; then
-    print -r -- "=== $(date) phase $phase skipped (JOB_HUNTER_PHASES=$PHASES) ===" >> "$LOG"
+    print -r -- "=== $(date) phase $phase/$role skipped (JOB_HUNTER_PHASES=$PHASES) ===" >> "$LOG"
     return 0
   fi
-  print -r -- "=== $(date) phase $phase start ===" >> "$LOG"
+  print -r -- "=== $(date) phase $phase/$role start ===" >> "$LOG"
+  # The agent branches on this: a discovery session must stop before applying.
+  export JOB_HUNTER_PHASE="$role"
   opencode run \
     --agent job-hunter \
     --model "$MODEL" \
@@ -78,7 +81,8 @@ run_phase() {
     "$prompt" \
     >> "$LOG" 2>&1
   local code=$?
-  print -r -- "=== $(date) phase $phase exit $code ===" >> "$LOG"
+  unset JOB_HUNTER_PHASE
+  print -r -- "=== $(date) phase $phase/$role exit $code ===" >> "$LOG"
   return $code
 }
 
@@ -135,6 +139,12 @@ print("true" if apps.get("enabled") is True else "false")
 PY
 )"
 
+# Apply-phase budget. One audit-triggered retry round, then at most one
+# coverage continuation if the audit did not fire. Cost is bounded on purpose:
+# a run that still leaves rows unattempted is reported as incomplete.
+MAX_CONTINUATIONS="${JOB_HUNTER_MAX_CONTINUATIONS:-1}"
+AUDIT_ENABLED="${JOB_HUNTER_AUDIT:-true}"
+
 run_folder() {
   local day="$REPO/reports/daily/$RUN_DAY"
   find "$day" -maxdepth 1 -type d -name "$RUN_STAMP*" 2>/dev/null | sort | tail -n 1
@@ -152,6 +162,105 @@ check_phase_coverage() {
   fi
   print -r -- "=== $(date) phase $phase coverage gate FAILED: matched vacancies without an apply outcome ===" >> "$LOG"
   return 1
+}
+
+run_trace_audit() {
+  local folder="$1"
+  local since="$2"
+  if [ "$AUDIT_ENABLED" != "true" ]; then
+    print -r -- "=== $(date) trace audit disabled (JOB_HUNTER_AUDIT=$AUDIT_ENABLED) ===" >> "$LOG"
+    return 0
+  fi
+  print -r -- "=== $(date) trace audit start ($folder) ===" >> "$LOG"
+  python3 "$REPO/.opencode/scripts/audit-run-trace.py" "$folder" \
+    --since "$since" --until "$(date +%s)" --repo "$REPO" >> "$LOG" 2>&1
+  local code=$?
+  print -r -- "=== $(date) trace audit exit $code ===" >> "$LOG"
+  return $code
+}
+
+audit_triggered() {
+  local file="$1/audit/trace.json"
+  [ -f "$file" ] || return 1
+  python3 - "$file" <<'PY'
+import json
+import sys
+try:
+    data = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception:
+    sys.exit(1)
+print("true" if data.get("triggered") else "false")
+PY
+}
+
+retry_thin_phase() {
+  local phase="$1"
+  local title="$2"
+  local folder
+  folder="$(run_folder)"
+  [ -n "$folder" ] || return 0
+  local list="$folder/audit/retry.json"
+  [ -s "$list" ] || return 0
+  local jobs
+  jobs="$(python3 - "$list" <<'PY'
+import json
+import sys
+for row in json.load(open(sys.argv[1], encoding="utf-8")):
+    print("- %s :: %s :: %s :: %s" % (row.get("company", ""), row.get("title", ""), row.get("url", ""), row.get("reason", "")))
+PY
+)"
+  [ -n "$jobs" ] || return 0
+  print -r -- "=== $(date) phase $phase trace-audit retry (1 round) ===" >> "$LOG"
+  export JOB_HUNTER_PHASE=apply
+  opencode run \
+    --agent job-hunter \
+    --model "$MODEL" \
+    --auto \
+    --archived \
+    --title "$title Audit Retry $(date +%F)" \
+    "The independent trace audit found that these matched vacancies were recorded as blocked without a real attempt on their own page:
+$jobs
+
+This is the single audit retry round. Open each vacancy on its own URL, in this order, and attempt it properly: find the real apply control by waiting for render, scrolling and enumerating every link/button and iframe (job-apply §4e), then fill and submit when applications.externalApply is true. Do not treat the earlier blocked note as evidence and do not borrow another vacancy's outcome. If the page truly has no application form or is a real wall, record the §4e scan numbers in that vacancy's fields.json attempts[] (applyControls, formFields, waitedMs) and keep it blocked with the exact on-screen text. Do not touch rows already submitted and do not search for new jobs. Update this run's report and reports/applications/$RUN_DAY.md, then run $REPO/.opencode/scripts/check-apply-coverage.sh $folder and report its exact result." \
+    >> "$LOG" 2>&1
+  local code=$?
+  unset JOB_HUNTER_PHASE
+  print -r -- "=== $(date) phase $phase trace-audit retry exit $code ===" >> "$LOG"
+  return $code
+}
+
+mark_incomplete() {
+  local folder="$1"
+  local phase="$2"
+  local list="$folder/.coverage-unattempted.json"
+  [ -f "$list" ] || return 0
+  python3 - "$folder/report.md" "$list" "$REPO/job-hunter.config.json" "$phase" <<'PY'
+import json
+import sys
+
+report, lst, cfg, phase = sys.argv[1:5]
+try:
+    lang = (json.load(open(cfg, encoding="utf-8")).get("common") or {}).get("preferredReportLanguage") or "English"
+except Exception:
+    lang = "English"
+try:
+    rows = json.load(open(lst, encoding="utf-8"))
+except Exception:
+    rows = []
+if not rows or not report:
+    sys.exit(0)
+chinese = lang.lower().startswith("ch")
+title = "## 运行未完成（自动检查）" if chinese else "## Run incomplete (automated check)"
+intro = (
+    "以下匹配岗位在本轮结束时仍没有真实投递结果（覆盖检查，%s 阶段）：" % phase
+    if chinese
+    else "These matched vacancies had no real apply outcome when the %s phase ended (coverage check):" % phase
+)
+with open(report, "a", encoding="utf-8") as fh:
+    fh.write("\n" + title + "\n\n" + intro + "\n\n")
+    for row in rows:
+        fh.write("- %s :: %s :: %s :: %s\n" % (row.get("company", ""), row.get("title", ""), row.get("url", ""), row.get("reason", "")))
+PY
 }
 
 unattempted_list() {
@@ -178,6 +287,7 @@ continue_apply_phase() {
   local jobs
   jobs="$(unattempted_list "$folder")"
   print -r -- "=== $(date) phase $phase coverage gate failed; continuation $attempt for $folder ===" >> "$LOG"
+  export JOB_HUNTER_PHASE=apply
   opencode run \
     --agent job-hunter \
     --model "$MODEL" \
@@ -189,6 +299,7 @@ $jobs
 
 Do not redo discovery and do not touch jobs already Submitted or Blocked. Every vacancy above needs its own real attempt: open its Apply control, fill and submit when applications.externalApply is true, and record the outcome in reports/applications/$RUN_DAY.md and the vacancy's fields.json. A third-party/ATS error blocks only its own vacancy and is never a reason to stop or skip another; keep going to the last one on the list. Never write a time-limit, next-round or 'not attempted' justification: an unattempted matched row fails the gate and the phase is marked incomplete. When the pass ends, run $REPO/.opencode/scripts/check-apply-coverage.sh $folder and report its exact result." \
     >> "$LOG" 2>&1
+  unset JOB_HUNTER_PHASE
   check_phase_coverage "$phase"
 }
 
@@ -196,30 +307,93 @@ STOP_RULE="Trust-signal rule. On a primary platform page (linkedin.com, indeed.c
 
 SERIAL_RULE="Work strictly sequentially with ONE working browser tab for the whole run. Create or reuse that tab once and pass its id to every browser call. Never call navigate with a URL and no tab (that opens a new background tab), never open a second tab to try a fallback URL or a UI experiment, and close any accidental extra tab immediately. Reuse the same tab for every query, page turn and JD; before writing the report, list the tabs and close every tab this run opened. One query at a time, one posting at a time. Finish a job (open, read, classify, apply or inspect, record) before opening the next. Never batch-open job cards or job URLs, never loop over several job IDs in one tool call, and never run browser actions in parallel."
 
-LINKEDIN_PROMPT="Run today's job-search pass for LinkedIn only. Load job-discovery and follow it exactly, scoping this pass to LinkedIn: process only the LinkedIn source, mark Indeed as 'skipped (not in this pass)', and never open Indeed in this phase. Submit one query per common.searchTitles entry, one at a time, and run the three steps in order: step 1 collect cards only and write the job-audit table, step 2 merge and apply the shallow title filter, step 3 open one JD at a time, expand the full JD before counting technical keywords, and classify it. Your report file for this run is reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md with start time ${RUN_HUMAN}: create it fresh, never merge another run's file, and put the short run header (run id, time range, sources, scope) at the top. Every job in the most recent earlier run's job-audit.md merged list is a hard skip (the 24-hour window makes older runs irrelevant): do not open it, do not list it, do not apply to it again; if the whole result set is already covered, report 0 new and stop. Before the first platform, rebuild the applied set from the previous run's job-audit.md merged list and today's reports/applications/YYYY-MM-DD.md and write the result into job-audit.md and the run audit, not the report header; reports/job-index.json is legacy and is never read or written. Then, if applications.enabled is true, load job-apply and follow it for every matched LinkedIn row, including confirmed agency/third-party rows when applications.excludeThirdParty is false: fill and submit every non-Easy-Apply external form when applications.externalApply is true, fill and submit a platform one-click apply through job-apply section 4a when applications.easyApply.enabled is true, and never apply to the same vacancy twice across platforms. Apply to every matched job in this same run in one pass, in report order. A matched row that is still unstarted when you stop stays unstarted: never relabel it as blocked or skipped, never write a time-limit, next-round or 'not attempted' note, and never end the phase on one — the coverage gate rejects such notes and the wrapper starts another apply pass for exactly those rows. Record each JD's language in the report's JD language column for information only: it is never a match, order or skip criterion — every match is applied to — only title and technical-stack fit decide. After filling each form and before Submit, run the job-apply §4c mandatory post-fill verification: read every value back, record 'verification' in fields.json, and require every item to be pass. The phone country selector must be China (中国) / +86 — never Germany +49, US +1 or any other country; if it is locked elsewhere, block that job and do not submit. After the last application, rebuild the report's independent 'Blocked / needs your answer' section from the root help.json for today's date, with one row per blocked question. Do not load linkedin-feed-jobs and do not open the LinkedIn feed in this pass: feed hiring posts are searched only by the separate feed pass (feed-review-run.sh). Every matched job gets a cover letter, Easy Apply included. Do not read or write job-index.json. Append the run audit at the end with the real finishedAt, durationSeconds and reportPath. Publish this run's report to common.reportRepo in that repo's day folder reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md. When report, audit and publish are done, $SERIAL_RULE $STOP_RULE Report the report path, LinkedIn counts, applications filled/submitted/blocked, today's help.json questions, cover letters written, publish status and limitations."
+LINKEDIN_DISCOVERY_PROMPT="Run today's LinkedIn DISCOVERY phase only (JOB_HUNTER_PHASE=discovery). Load job-discovery and follow steps 1-3 exactly, scoping this pass to LinkedIn: process only the LinkedIn source, mark Indeed as 'skipped (not in this pass)', and never open Indeed. Submit one query per common.searchTitles entry, one at a time, and run the three steps in order: step 1 collect cards only and write the job-audit table, step 2 merge and apply the shallow title filter, step 3 open one JD at a time, expand the full JD before counting technical keywords, and classify it. Your report file for this run is reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md with start time ${RUN_HUMAN}: create it fresh, never merge another run's file, and put the short run header (run id, time range, sources, scope) at the top. Every job in the most recent earlier run's job-audit.md merged list is a hard skip (the 24-hour window makes older runs irrelevant): do not open it, do not list it, do not apply to it again; if the whole result set is already covered, report 0 new and stop. Before the first platform, rebuild the applied set from the previous run's job-audit.md merged list and today's reports/applications/YYYY-MM-DD.md and write the result into job-audit.md and the run audit, not the report header; reports/job-index.json is legacy and is never read or written. Do NOT apply in this phase: do not load job-apply, do not open any Apply control, do not fill, upload or submit, and do not publish — a separate apply phase follows in a new session with a fresh context, exactly to keep this session small. Still finish the discovery work: when common.saveMatchedJobs is true click Save once on every matched posting and verify it, and give every matched job its own JD-specific cover letter in the JD's language. Record each JD's language in the report's JD language column for information only: it is never a match or exclusion criterion — only title and technical-stack fit decide. Do not load linkedin-feed-jobs and do not open the LinkedIn feed in this pass. Append a run audit entry with phase 'discovery', the real finishedAt, durationSeconds, matched count and reportPath, then stop. $SERIAL_RULE $STOP_RULE Report the report path, LinkedIn counts, matched count, cover letters written and limitations."
+LINKEDIN_APPLY_PROMPT="Run today's LinkedIn APPLY phase only (JOB_HUNTER_PHASE=apply). Do not search and do not run discovery: do not load job-discovery, do not open LinkedIn search results, and do not create a new report. The run folder is reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP} and its report.md already contains this run's matched tables. Read that report and today's reports/applications/YYYY-MM-DD.md, then load job-apply and follow it for every matched LinkedIn row, including confirmed agency/third-party rows when applications.excludeThirdParty is false, in report order: fill and submit every external form when applications.externalApply is true, fill and submit a platform one-click apply through job-apply section 4a when applications.easyApply.enabled is true, and never apply to the same vacancy twice across platforms. Skip a row already applied to on another platform. Apply to every matched job in one pass; a matched row that is still unstarted when you stop stays unstarted: never relabel it as blocked or skipped, never write a time-limit, next-round or 'not attempted' note — the coverage gate rejects such notes and the wrapper starts another apply pass for exactly those rows. Every matched job already has its cover letter from the discovery phase: use only that vacancy's own JD-verified PDF, never a generic or another vacancy's letter. Do not click Save: discovery already saved the matched postings. After filling each form and before Submit, run the job-apply §4c mandatory post-fill verification: read every value back, record 'verification' in fields.json, and require every item to be pass. The phone country selector must be China (中国) / +86 — never Germany +49, US +1 or any other country; if it is locked elsewhere, block that job and do not submit. After the last application, update the report: move every submitted row to the Submitted section, renumber the remaining rows, refresh the summary counts, set the report's Time line to the real end, and rebuild the independent 'Blocked / needs your answer' section from the root help.json. Append a run audit entry with phase 'apply', the real finishedAt, durationSeconds and reportPath. Publish this run's report to common.reportRepo in that repo's day folder reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md. When everything is done, $SERIAL_RULE $STOP_RULE Report the report path, LinkedIn counts, applications filled/submitted/blocked, today's help.json questions, publish status and limitations."
 
-INDEED_PROMPT="Run today's job-search pass for Indeed only. Load job-discovery and follow it exactly, scoping this pass to Indeed: process only the Indeed source and never open LinkedIn Jobs or the LinkedIn feed in this phase. Use platforms.Indeed.search exactly as configured (queryMode, searchTitles, lookbackHours, filters), run the three steps in order, and write the job-audit table. Your report file for this run is reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md with start time ${RUN_HUMAN}: create it fresh, never merge another run's file, and put the short run header (run id, time range, sources, scope) at the top. Every job in the most recent earlier run's job-audit.md merged list is a hard skip (the 24-hour window makes older runs irrelevant): do not open it, do not list it, do not apply to it again; if the whole result set is already covered, report 0 new and stop. Before the first platform, load the previous run's job-audit.md merged list (fall back to its report.md tables only when the audit is missing) and write the duplicate-check result into job-audit.md and the run audit, not the report header; skip every vacancy listed there and never submit it again. Then, if applications.enabled is true, load job-apply and follow it for every matched Indeed row, including confirmed agency/third-party rows when applications.excludeThirdParty is false: fill and submit every non-Easy-Apply external form when applications.externalApply is true, fill and submit Indeed Apply / Schnellbewerbung through job-apply section 4a when applications.easyApply.enabled is true, and never apply to the same vacancy twice. Apply to every matched job in this same run in one pass, in report order. A matched row that is still unstarted when you stop stays unstarted: never relabel it as blocked or skipped, never write a time-limit, next-round or 'not attempted' note, and never end the phase on one — the coverage gate rejects such notes and the wrapper starts another apply pass for exactly those rows. Record each JD's language in the report's JD language column for information only: it is never a match, order or skip criterion — every match is applied to — only title and technical-stack fit decide. After filling each form and before Submit, run the job-apply §4c mandatory post-fill verification: read every value back, record 'verification' in fields.json, and require every item to be pass. The phone country selector must be China (中国) / +86 — never Germany +49, US +1 or any other country; if it is locked elsewhere, block that job and do not submit. After the last application, rebuild the report's independent 'Blocked / needs your answer' section from the root help.json for today's date, with one row per blocked question. Every matched job gets a cover letter, Easy Apply included. Do not read or write job-index.json. Append the run audit at the end with the real finishedAt, durationSeconds and reportPath. Publish this run's report to common.reportRepo in that repo's day folder reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md. When everything is done, $SERIAL_RULE $STOP_RULE Report the report path, Indeed counts, applications filled/submitted/blocked, today's help.json questions, jobs skipped because they were already applied to, cover letters written, publish status and limitations."
+INDEED_DISCOVERY_PROMPT="Run today's Indeed DISCOVERY phase only (JOB_HUNTER_PHASE=discovery). Load job-discovery and follow steps 1-3 exactly, scoping this pass to Indeed: process only the Indeed source and never open LinkedIn Jobs or the LinkedIn feed in this phase. Use platforms.Indeed.search exactly as configured (queryMode, searchTitles, lookbackHours, filters), run the three steps in order, and write the job-audit table. Your report file for this run is reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md with start time ${RUN_HUMAN}: create it fresh, never merge another run's file, and put the short run header (run id, time range, sources, scope) at the top. Every job in the most recent earlier run's job-audit.md merged list is a hard skip (the 24-hour window makes older runs irrelevant): do not open it, do not list it, do not apply to it again; if the whole result set is already covered, report 0 new and stop. Before the first platform, load the previous run's job-audit.md merged list (fall back to its report.md tables only when the audit is missing) and write the duplicate-check result into job-audit.md and the run audit, not the report header; skip every vacancy listed there and never submit it again. Do NOT apply in this phase: do not load job-apply, do not open any Apply control, do not fill, upload or submit, and do not publish — a separate apply phase follows in a new session with a fresh context. Still finish the discovery work: click Save once on every matched posting when common.saveMatchedJobs is true, and give every matched job its own JD-specific cover letter in the JD's language. Record each JD's language in the report's JD language column for information only: it is never a match or exclusion criterion. Append a run audit entry with phase 'discovery', the real finishedAt, durationSeconds, matched count and reportPath, then stop. $SERIAL_RULE $STOP_RULE Report the report path, Indeed counts, matched count, cover letters written and limitations."
+INDEED_APPLY_PROMPT="Run today's Indeed APPLY phase only (JOB_HUNTER_PHASE=apply). Do not search and do not run discovery: do not load job-discovery, do not open Indeed search results, and do not create a new report. The run folder is reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP} and its report.md already contains this run's matched tables. Read that report and today's reports/applications/YYYY-MM-DD.md, then load job-apply and follow it for every matched Indeed row, including confirmed agency/third-party rows when applications.excludeThirdParty is false, in report order: fill and submit every external form when applications.externalApply is true, fill and submit Indeed Apply / Schnellbewerbung through job-apply section 4a when applications.easyApply.enabled is true, and never apply to the same vacancy twice across platforms. Skip a row already applied to on another platform. Apply to every matched job in one pass; a matched row that is still unstarted when you stop stays unstarted: never relabel it as blocked or skipped, never write a time-limit, next-round or 'not attempted' note — the coverage gate rejects such notes and the wrapper starts another apply pass for exactly those rows. Every matched job already has its cover letter from the discovery phase: use only that vacancy's own JD-verified PDF. Do not click Save: discovery already saved the matched postings. After filling each form and before Submit, run the job-apply §4c mandatory post-fill verification: read every value back, record 'verification' in fields.json, and require every item to be pass. The phone country selector must be China (中国) / +86 — never Germany +49, US +1 or any other country; if it is locked elsewhere, block that job and do not submit. After the last application, update the report: move every submitted row to the Submitted section, renumber the remaining rows, refresh the summary counts, set the report's Time line to the real end, and rebuild the independent 'Blocked / needs your answer' section from the root help.json. Append a run audit entry with phase 'apply', the real finishedAt, durationSeconds and reportPath. Publish this run's report to common.reportRepo in that repo's day folder reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md. When everything is done, $SERIAL_RULE $STOP_RULE Report the report path, Indeed counts, applications filled/submitted/blocked, today's help.json questions, jobs skipped because they were already applied to, publish status and limitations."
 
-run_phase linkedin "${LINKEDIN_PROMPT}" "Job Hunter LinkedIn"
+report_matched() {
+  local folder="$1"
+  local report="$folder/report.md"
+  [ -f "$report" ] || { print -r -- 0; return; }
+  python3 - "$report" <<'PY'
+import re
+import sys
+text = open(sys.argv[1], encoding="utf-8").read()
+m = re.search(r"\|\s*(?:匹配|Matched|Matches)\s*\|\s*(\d+)\s*\|", text)
+print(m.group(1) if m else 0)
+PY
+}
+
+run_phase linkedin "${LINKEDIN_DISCOVERY_PROMPT}" "Job Hunter LinkedIn Discovery" discovery
 linkedin_code=$?
-if [ ! -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
-  attempt=0
-  while ! check_phase_coverage linkedin; do
-    attempt=$((attempt + 1))
-    continue_apply_phase linkedin "Job Hunter LinkedIn" "$attempt"
-  done
+if [ -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
+  print -r -- "=== $(date) phase linkedin/apply skipped: halt file present ===" >> "$LOG"
+elif [ "$APPLICATIONS_ENABLED" != "true" ]; then
+  print -r -- "=== $(date) phase linkedin/apply skipped: applications.enabled is false ===" >> "$LOG"
+else
+  folder="$(run_folder)"
+  matched="$(report_matched "$folder")"
+  print -r -- "=== $(date) phase linkedin discovery matched=${matched:-0} ===" >> "$LOG"
+  if [ "${matched:-0}" -gt 0 ] 2>/dev/null; then
+    apply_start="$(date +%s)"
+    run_phase linkedin "${LINKEDIN_APPLY_PROMPT}" "Job Hunter LinkedIn Apply" apply
+    apply_code=$?
+    [ "$apply_code" -ne 0 ] && linkedin_code="$apply_code"
+    folder="$(run_folder)"
+    run_trace_audit "$folder" "$apply_start" || true
+    attempt=0
+    if [ -n "$folder" ] && [ "$(audit_triggered "$folder")" = "true" ]; then
+      retry_thin_phase linkedin "Job Hunter LinkedIn"
+      attempt=1
+    fi
+    while [ "$attempt" -lt "$MAX_CONTINUATIONS" ] && ! check_phase_coverage linkedin; do
+      attempt=$((attempt + 1))
+      continue_apply_phase linkedin "Job Hunter LinkedIn" "$attempt"
+    done
+    if ! check_phase_coverage linkedin; then
+      print -r -- "=== $(date) phase linkedin incomplete: coverage gate still failing after $attempt continuation(s) ===" >> "$LOG"
+      mark_incomplete "$folder" linkedin
+      linkedin_code=1
+    fi
+  fi
 fi
 publish_run_folder
 copy_desktop_report linkedin
 
-run_phase indeed "${INDEED_PROMPT}" "Job Hunter Indeed"
+run_phase indeed "${INDEED_DISCOVERY_PROMPT}" "Job Hunter Indeed Discovery" discovery
 indeed_code=$?
-if [ ! -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
-  attempt=0
-  while ! check_phase_coverage indeed; do
-    attempt=$((attempt + 1))
-    continue_apply_phase indeed "Job Hunter Indeed" "$attempt"
-  done
+if [ -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
+  print -r -- "=== $(date) phase indeed/apply skipped: halt file present ===" >> "$LOG"
+elif [ "$APPLICATIONS_ENABLED" != "true" ]; then
+  print -r -- "=== $(date) phase indeed/apply skipped: applications.enabled is false ===" >> "$LOG"
+else
+  folder="$(run_folder)"
+  matched="$(report_matched "$folder")"
+  print -r -- "=== $(date) phase indeed discovery matched=${matched:-0} ===" >> "$LOG"
+  if [ "${matched:-0}" -gt 0 ] 2>/dev/null; then
+    apply_start="$(date +%s)"
+    run_phase indeed "${INDEED_APPLY_PROMPT}" "Job Hunter Indeed Apply" apply
+    apply_code=$?
+    [ "$apply_code" -ne 0 ] && indeed_code="$apply_code"
+    folder="$(run_folder)"
+    run_trace_audit "$folder" "$apply_start" || true
+    attempt=0
+    if [ -n "$folder" ] && [ "$(audit_triggered "$folder")" = "true" ]; then
+      retry_thin_phase indeed "Job Hunter Indeed"
+      attempt=1
+    fi
+    while [ "$attempt" -lt "$MAX_CONTINUATIONS" ] && ! check_phase_coverage indeed; do
+      attempt=$((attempt + 1))
+      continue_apply_phase indeed "Job Hunter Indeed" "$attempt"
+    done
+    if ! check_phase_coverage indeed; then
+      print -r -- "=== $(date) phase indeed incomplete: coverage gate still failing after $attempt continuation(s) ===" >> "$LOG"
+      mark_incomplete "$folder" indeed
+      indeed_code=1
+    fi
+  fi
 fi
 publish_run_folder
 copy_desktop_report indeed

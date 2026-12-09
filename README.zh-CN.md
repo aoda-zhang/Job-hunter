@@ -131,7 +131,7 @@ cp help.example.json help.json
 - 跨平台顺序：按 `sources` 顺序运行。在 LinkedIn 投递过的职位，到 Indeed 不再打开、不再列出、也不会重复投递（`common.dedupe.skipApplied`）。
 - 当前检索形态：LinkedIn 用 **24 小时**窗口（`common.lookbackHours: 24`），Indeed 用 **7 天**（`platforms.Indeed.search.lookbackHours: 168`）。两者都是自己读 JD 判断：Indeed 用短关键词，套 `Date` 和 `Full-time` 两个筛选，工作模式和关键词仍从职位页判断（`filters.language: false`、`filters.remote: false`）；JD 语言不是筛选条件。
 
-每日任务现在是**两个独立的 OpenCode 会话、固定顺序**：先 LinkedIn（检索 + 外部投递），再 Indeed。这样每个会话只持有一个平台，避免一起跑时卡顿。Feed 招聘帖/评论搜索不属于职位检索任务，只在独立的 feed 任务里执行（当前已关闭）。`JOB_HUNTER_PHASES=linkedin zsh .opencode/scripts/daily-run.sh` 可以只跑单个阶段，默认是 `linkedin,indeed`。两个阶段写入同一份日报和索引，Indeed 会跳过 LinkedIn 已投递的职位。
+每日任务现在是**四个独立的 OpenCode 会话、固定顺序**：LinkedIn 检索 → LinkedIn 投递 → Indeed 检索 → Indeed 投递。投递会话从很小的上下文开始，不再背着整份检索记录（这是主要的成本来源）。检索会话写完报告、审计和求职信就停；投递会话只处理报告里的匹配行。每个投递阶段结束后，独立的 trace 审计会用 OpenCode 记录的浏览器调用复核受阻岗位，并且只允许**一轮**补投；它不会回看上一轮。Feed 招聘帖/评论搜索不属于职位检索任务，只在独立的 feed 任务里执行（当前已关闭）。`JOB_HUNTER_PHASES=linkedin zsh .opencode/scripts/daily-run.sh` 只跑一个平台的两个阶段，默认是 `linkedin,indeed`。全部写入同一份日报，Indeed 会跳过 LinkedIn 已投递的职位。
 
 **定时任务。** 只改配置里的 `schedules.linkedinJobSearch` 不会自动改变 launchd。改完 `times`、`weekdays` 或 `timezone` 后，运行 `.opencode/scripts/apply-schedule.sh`（或直接让 Agent 改时间）。launchd 使用 Mac 的本地时间，所以 `timezone` 必须和系统时区一致。`times` 为空数组会卸载并删除 job search 定时任务；填入时间会重新创建。
 
@@ -215,6 +215,7 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 .opencode/skills/job-discovery/references/        linkedin.md、indeed.md、
                                                   _template.md
 .opencode/skills/job-apply/SKILL.md               填写并提交命中岗位的申请表
+.opencode/scripts/audit-run-trace.py             独立核对受阻岗位，并生成一轮补投清单
 .opencode/skills/linkedin-feed-review/SKILL.md    值得评论的话题帖子（关闭）
 .opencode/skills/linkedin-feed-jobs/SKILL.md      feed 招聘帖写入日报（关闭）
 .opencode/skills/company-research/SKILL.md        第二阶段：公司调研与面试准备

@@ -68,6 +68,7 @@ Path: `reports/runs/YYYY-MM-DD.jsonl`. Append one line per run; never overwrite.
   "finishedAt": "2026-11-20T21:51:23+08:00",
   "durationSeconds": "<N>",
   "reportPath": "reports/daily/2026-11-20/2026-11-20-2101/report.md",
+  "phase": "discovery",
   "scope": { "countries": ["Germany"], "locations": [] },
   "sources": ["LinkedIn"],
   "queryVerbatim": true,
@@ -117,6 +118,7 @@ Path: `reports/runs/YYYY-MM-DD.jsonl`. Append one line per run; never overwrite.
 
 Rules:
 
+- `phase` = `discovery` or `apply`. A split run appends one line per phase: the discovery line stops at the report/audit, the apply line carries the final `finishedAt` and `durationSeconds`. The trace audit writes its own summary to `reports/runs/audit-YYYY-MM-DD.jsonl`; never mix it into this file.
 - `runAt` = search start; `finishedAt` = report and audit finished; `durationSeconds` = integer difference.
 - Use local time with UTC offset. Write `null` when unknown; never estimate.
 - **Never write `finishedAt` or `durationSeconds` before the run has actually finished.**
