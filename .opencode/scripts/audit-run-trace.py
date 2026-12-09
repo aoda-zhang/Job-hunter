@@ -57,6 +57,12 @@ EXPIRED = re.compile(
     r"not found|已关闭|过期|职位已下架",
     re.I,
 )
+DENIED = re.compile(
+    r"access denied|403 forbidden|err_too_many_redirects|too many redirects|"
+    r"request blocked|not available in your region|geo.?block|"
+    r"拒绝访问|访问被拒绝|地区限制",
+    re.I,
+)
 WALL_EVIDENCE = re.compile(
     r"password|sign in|log in|create an account|create account|register|"
     r"verification code|security code|one-time code|bewerberkonto|passwort|"
@@ -268,6 +274,8 @@ def claim_of(text):
         return "question"
     if EXPIRED.search(text):
         return "expired"
+    if DENIED.search(text):
+        return "denied"
     if WALL.search(text):
         return "wall"
     if ABSENCE.search(text):
@@ -340,7 +348,7 @@ def main():
         if not r["start"]:
             r["verdict"], r["reasons"] = "thin", ["no browser trace for this vacancy"]
             continue
-        if r["claim"] == "expired":
+        if r["claim"] in {"expired", "denied"}:
             r["verdict"] = "ok"
             continue
         if r["claim"] == "absence":
@@ -379,7 +387,9 @@ def main():
         "thin": sum(1 for r in rows if r["verdict"] == "thin"),
         "fabricated": sum(1 for r in rows if r["verdict"] == "fabricated"),
     }
-    triggered = (ratio > 0.5 and len(thin) >= 1) or len(thin) >= 5
+    # A good day can still hide a handful of give-ups: 2026-12-09 20:30 had a
+    # 35% block rate but 4 shallow attempts. Three is the floor.
+    triggered = (ratio > 0.5 and len(thin) >= 1) or len(thin) >= 3
 
     out = {
         "status": "ok",

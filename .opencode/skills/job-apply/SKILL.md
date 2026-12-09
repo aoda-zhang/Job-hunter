@@ -82,6 +82,8 @@ Any other missing field is not fatal for the whole run: fill what is known, leav
 - Never submit one job twice. Deduplicate by canonical job URL and by `applyUrl`.
 - **One location per company + role.** The same vacancy posted in several cities is one application. Keep the most popular city (Munich, else Berlin, else Hamburg, Frankfurt, Cologne, Stuttgart, Düsseldorf, else the first). A letter whose JSON has `duplicate_of` is never filled or submitted: record `skipped: duplicate location of <folder>`.
 - Never answer a question with a value that is not in the config or the CV. In particular never claim a degree, certification, language level, visa status, salary, start date, security clearance or government affiliation.
+- **University grades are never provided.** Any bachelor/master grade, GPA, `Abschlussnote` or `Durchschnittsnote` field is left empty, even when it is marked required. Click Submit once with it empty; if the empty grade blocks submission, abandon that application, record `blocked: university grade required (policy: leave blank)` in `fields.json` and the applications log, and mirror the same reason in the daily report. Never guess a grade, never open a `help.json` entry for it and never mark the job as filled.
+- **Earliest start date is today + notice period, not a hardcoded month.** Compute it from `applications.screening.noticePeriod` (30 days) with `date -v+30d +%Y-%m-%d` (macOS) — never do the arithmetic mentally; on 2026-12-09 that is `2027-01-08`. A configured `earliestStartDate` / `availableInGermanyFrom` is only a fallback and must be ignored when it is a month-only string (e.g. `January 2027`) or older than today. For a full date field write `YYYY-MM-DD`; never leave the day blank and never write a month alone. For a relative option (`Sofort / 2 Wochen / 1 Monat / 2 Monate / 3 Monate / mehr als 3 Monate`, `Immediately / within 1 month / within 2 months / 3+ months`) pick the **smallest** bucket that contains the computed date: a 30-day notice is `1 Monat` / `within 1 month`, never `2 months` and never `3+ months`.
 - `applicant.governmentEmployee` is `null` until the user sets it. A government-official / public-sector / sanctions question with a `null` value is `blocked`; never default to `false`.
 - Never answer legal declarations (background check, drug test, export control, sanctions, non-compete, criminal record, disability, veteran status, ethnicity, gender) unless the config covers them. Privacy, data-processing, talent-pool, contact and interview-recording consents are not legal declarations: always agree to them when filling and record `agreed`.
 - Nationality and citizenship are facts from `applicant`; a nationality question is never answered from the company, the JD language or the candidate's location. A nationality answer never answers a work-authorization, visa, permit, sponsorship or right-to-work question — those come only from `applications.screening.workAuthorization` / `.workPermitStatus` / `.requiresSponsorship`.
@@ -120,7 +122,7 @@ Run only with `applications.enabled: true`, `applications.easyApply.enabled: tru
 2. Click the control once. Keep every prefilled value that matches the config; fill a missing required field from §5 (phone, city, …). Never overwrite the profile name or email with a different value.
 3. Resume: use the CV already selected; upload `applicant.cvPath` only when the step has no valid resume. Cover letter: apply §4 step 7 exactly. Whenever the one-click form exposes a cover-letter field, whether required or optional, provide the letter belonging to that exact vacancy: upload its own JD-verified PDF to a file field and enter its own shortened 3–5 sentence version in a text/message field. The legacy `applications.coverLetterMode` setting does not suppress this. The letter language follows that vacancy's JD.
 4. Answer every screening question from §5, the config or an `answered` `help.json` entry. Never guess and never invent a project, number, language level, degree or date. A required question with no configured answer: close the modal, record `blocked: unanswerable <exact field>`, append one `help.json` entry, and continue with the next vacancy — never submit a partial form.
-5. Leave `Follow <company>` unchecked and `Mark as top choice` unselected unless the user asked. Never use `Tailor resume with AI` or any other AI-assist control.
+5. Check `Follow <company>` when the review step offers it. Leave `Mark as top choice` unselected unless the user asked. Never use `Tailor resume with AI` or any other AI-assist control.
 6. On the review page run **§4c mandatory post-fill verification** against §5, including the phone country selector = China +86. Record the verification result in `fields.json`. Re-check the daily halt file immediately before Submit; if it appeared, abort without submitting. Only when every verification item is `pass`, submit once. Verify a confirmation state (`Application submitted`, confirmation text or reference). Record `submitted` and the application-log row.
 7. Close the modal and the tab before the next vacancy. A validation error that the config can answer may be fixed once; a repeated error is `failed` with the exact text.
 
@@ -143,8 +145,8 @@ Checklist, in this order:
 
 1. **Phone** — country selector shows China / +86; the full number matches `applicant.phone` (`191 0263 2826`); no other country, no duplicate prefix, no truncation, no missing digits.
 2. **Identity** — first name, last name, email exact; native-script names only where the form asks.
-3. **Dates** — date of birth, earliest start date, notice period exact.
-4. **Answers** — salary, work authorization, sponsorship, language levels, degree, office attendance, every yes/no answer against §5.
+3. **Dates** — date of birth, earliest start date, notice period exact. The start date must equal today + `noticePeriod` (30 days), shown as `YYYY-MM-DD` or the smallest relative bucket that contains it; a month-only value or `3+ months` for a one-month notice is a failure.
+4. **Answers** — salary, work authorization, sponsorship, language levels, degree, office attendance, every yes/no answer against §5. Every university-grade/GPA field is empty by policy; a filled grade is a failure.
 5. **Files** — CV filename/content is the applicant's. If the form exposes any cover-letter field, the completed form must contain this vacancy's own JD-verified cover letter in the corresponding field (PDF attachment and/or text message); required/optional status does not change this. Verify the company, role and canonical job URL/job ID against the sibling `cover-letter.json` and `jd.txt`. A generic or cross-vacancy letter is a verification failure and there is no Submit. If no cover-letter field exists, no cover-letter attachment is expected.
 6. **Form state** — every required field filled, no validation error, no hidden duplicate phone field left with another country.
 
@@ -208,6 +210,7 @@ Check this table before classifying a screen as a blocker. Each line is a screen
 | Typeform multi-select | Custom option rows with a max-N counter | Click the option **label/row**, not the inner checkbox; re-read the counter, then `Next` |
 | GULP `Application without Profile` | Salesforce-embedded guest form | Click it, fill the fields inside the iframe; a `404` project URL is a real expiry |
 | SuccessFactors `/careers?company=...` generic portal after Apply | Usually a redirect that lost the requisition | Reopen the job's own `apply` URL once before recording anything |
+| SuccessFactors talent community: `/talentcommunity/apply/<id>` redirects to the portal home | Opening the apply href directly drops the session; the job page carries a visible `Jetzt bewerben »` / `Apply now »` control (often two hidden duplicates) | Scroll the job page and click the visible control, or wait for the sticky apply bar; do not navigate the apply href directly. If it still redirects, record the scan and keep blocked |
 
 ## 4g. Independent trace audit (one retry round)
 
@@ -251,7 +254,9 @@ It writes `<run>/audit/trace.json`, `<run>/audit/retry.json` and `<run>/audit/tr
 | Privacy / data-processing / talent-pool / contact / interview-recording consent | — | always agree when filling; record `agreed` |
 | Legally authorized to work in Germany | `applications.screening.workAuthorization` | never guess |
 | Require visa sponsorship | `applications.screening.requiresSponsorship` | `null` + required → blocked |
-| Earliest start date | `applications.screening.earliestStartDate`, else `applicant.availableInGermanyFrom` | exact wording from config |
+| Earliest start date / availability | computed as today + `applications.screening.noticePeriod` (30 days) | date fields `YYYY-MM-DD` (2026-12-09 → `2027-01-08`); relative options use the **smallest** bucket containing it (`1 Monat` / `within 1 month`), never `2 months` or `3+ months`; ignore a month-only fallback such as `January 2027` |
+| University grade / GPA / `Abschlussnote` / `Durchschnittsnote` | — | leave blank by policy; if the empty field blocks submission, abandon the job with `blocked: university grade required (policy: leave blank)`; never guess and never add to `help.json` |
+| `Follow <company>` on the Easy Apply review step | — | check it; `Mark as top choice` stays unselected |
 | Notice period | `applications.screening.noticePeriod` | exact |
 | Current employer | `applicant.currentEmployer` | exact; empty + required → blocked |
 | Desired weekly hours / "hours per week" | `applications.screening.weeklyHours` | exact; empty + required → blocked |
@@ -274,7 +279,7 @@ It writes `<run>/audit/trace.json`, `<run>/audit/retry.json` and `<run>/audit/tr
 | "Have you heard of <company> before?" | `applications.screening.heardOfCompanyBefore` | exact (`Yes (via LinkedIn)`); never claim prior knowledge of the product |
 | Remote-work experience | `applications.screening.remoteExperience` | `none` → `This would be my first remote role`; never claim remote years |
 | Cloud / AWS / Kubernetes / production-workload experience | `applications.screening.cloudYears` + `techYears` | exact configured years; missing + required → blocked |
-| Street / house number / postcode / city / mailing address | `applications.screening.postalAddress.{street,postalCode,city,country}` | fill the matching part; if the object is null or the required part is empty → `blocked: no configured address`; never invent a house number. Use the configured German address only for forms that require one, while `applicant.currentCity` stays Chengdu |
+| Street / house number / postcode / city / mailing address | `applications.screening.postalAddress.{street,postalCode,city,country}` | fill the matching part; if the object is null or the required part is empty → `blocked: no configured address`; never invent a house number. Configured address: street/house number `61000`, postal code `610000`, city `Chengdu`, country `China`; `applicant.currentCity` stays `Chengdu` |
 | "Where would you like to work in general?" / work-mode preference | `common.workModes` | check every mode listed there (`Remote`, `Hybrid`, `On-site`); never narrow it to one mode |
 | Government official / public sector | `applicant.governmentEmployee` | `null` → blocked |
 | How did you hear about us | `applications.screening.howDidYouHear` | exact |
@@ -365,6 +370,7 @@ Rules:
 
 - Before filling a form, read `help.json`. `status: "answered"` → use `answer` for that question wherever it appears. `open` → still blocks and is reported again. `fixed` → the value is already in `job-hunter.config.json`.
 - Every distinct unanswered question appends one object: the exact field/question label (required), `kind: "field"`, the concrete reason, `status: "open"`, `answer: null`. No date, company or role.
+- University grades / GPA (`Abschlussnote`, `Durchschnittsnote`) never enter this file: the policy is to leave them blank and abandon a form that blocks on them, not to ask the user.
 - One object per unique question. When the same question reappears for another company, reuse the existing entry; never add a duplicate open object.
 - When the user answers, set `status: "answered"` and write the answer.
 - Once the value is in `job-hunter.config.json` (or the flow is fixed), set `status: "fixed"`.
