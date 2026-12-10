@@ -5,14 +5,8 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 ## 1. File and language
 
 - **One folder per run**: `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/`, containing `report.md` plus one folder per appliable vacancy (`<Company>-<JobTitle>/`). `HHMM` is the run's local start time (24h, `Asia/Shanghai` unless configured otherwise). A run starting 21:01 writes `reports/daily/2026-11-20/2026-11-20-2101/report.md`.
-- Every appliable matched vacancy gets `<run>/<Company>-<JobTitle>/` with:
-
-```text
-<run>/<Company>-<JobTitle>/fields.json                       # every form field, required and optional
-<run>/<Company>-<JobTitle>/cover-letter.json                 # template fields for this vacancy
-<run>/<Company>-<JobTitle>/jd.txt                             # complete About the job text, for cover-letter vacancies only
-<run>/<Company>-<JobTitle>/<First>_<Last>_Cover_Letter.pdf  # the rendered letter
-```
+- Every matched vacancy with an apply control gets `<run>/<Company>-<JobTitle>/fields.json` with the inspected form fields and apply-channel evidence.
+- Add `cover-letter.json`, `jd.txt` and `<First>_<Last>_Cover_Letter.pdf` only when a cover letter is generated. `jd.txt` contains the complete About the job text used to ground that letter.
 
 ```json
 {
@@ -35,8 +29,8 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 ```
 
 - The file is a flat object: one key per field the application requires, value = the answer to fill. Key = the form label in `snake_case`, value = the configured answer, or `""` when the answer is unknown, unconfigured or unanswered (never `null`, never invented).
-- `note` and `verification` are the only non-field keys. `note` is `apply DONE` when this run submitted the application automatically, otherwise `blocked: <concrete blocker>` or `not applied: <reason>`. `verification` is the mandatory post-fill check from `job-apply` §4c: `pass` or `fail: <what>` for `phone`, `identity`, `dates`, `answers`, `files`, `form`. It is written after the form is filled and before Submit; a missing or failed verification means no submission.
-- No candidate-independent vacancy identity fields (`jobId`, company name or published title) belong in this file; the folder name identifies the vacancy. Apply-routing evidence such as `applyType`, `applyChannel`, `applyUrl` and `applyForm` is allowed because `job-apply` uses it to route or audit the form.
+- In addition to the form-field answers, the file carries reserved workflow metadata: `note`, `verification`, `applyStatus`, `applyForm`, `applyType`, `applyChannel`, `applyUrl`, `applyInspectedAt`, `applyAttemptedAt`, `attempts`, `attemptEvidence`, `coverLetterField`, `coverLetterDraft`, `coverLetterRender` and `coverLetterRequired`. `note` is `apply DONE` when this run submitted the application automatically, otherwise `blocked: <concrete blocker>` or `not applied: <reason>`. `verification` is the mandatory post-fill check from `job-apply` §4c: `pass` or `fail: <what>` for `phone`, `identity`, `dates`, `answers`, `files`, `form`. It is written after the form is filled and before Submit; a missing or failed verification means no submission.
+- No candidate-independent vacancy identity fields (`jobId`, company name or published title) belong in this file; the folder name identifies the vacancy. Apply-routing and workflow evidence such as `applyType`, `applyChannel`, `applyUrl`, `applyForm`, `applyInspectedAt` and `applyAttemptedAt` is allowed because `job-apply` and the coverage gate use it to route or audit the form.
 - Easy Apply: with `applications.enabled: true`, record only the label during discovery and let `job-apply` fill one modal at a time; otherwise open the apply modal read-only once, record the fields it shows, close it — **discovery never fills or submits it**.
 - Folder name = company + published job title, spaces → hyphens, umlauts transliterated (`ä`→`ae`, `ö`→`oe`, `ü`→`ue`, `ß`→`ss`) and gender markers dropped: `AboutYou-Senior-TypeScript-Developer`, `Wolt-Senior-Software-Engineer`. Never use ids or dates in the name.
 The folder exists for every matched row that has an apply control. One-click forms are handled by `job-apply`; external forms are inspected read-only during discovery and are filled/submitted only when `applications.externalApply` is true. Confirmed third-party rows follow the same process as direct postings.
