@@ -118,7 +118,7 @@ Die Prüfungen laufen in dieser Reihenfolge und enden beim ersten bestätigten W
 
 1. Gültigkeit – 404, Weiterleitung weg von der Stelle, „keine Bewerbungen mehr möglich“.
 2. Stellentitel – gleiche Rollenfamilie wie `common.jobTitles.include`.
-3. Anbietertyp – direkt, Drittkunde oder unklar erfassen; bestätigte Drittkunden-Stellen laufen durch die übrigen Prüfungen und erscheinen in der eigenen Tabelle (bei `exclude` ausgeschlossen).
+3. Anbietertyp – direkt, Drittkunde oder unklar erfassen; bestätigte Drittkunden-Stellen laufen durch dieselben übrigen Prüfungen wie Direktstellen und erscheinen bei einem Treffer in der eigenen Tabelle. Der Anbietertyp selbst ist kein Ausschlussgrund.
 4. Technische Keywords – gemäß `matchMode`; mindestens `technicalKeywords.minMatches` (Standard `1`) verschiedene konkrete CV-Begriffe aus Frontend Development und Backend Development. Generische `supportingOnly`-Begriffe (REST, Microservices, Kubernetes, DevOps, CI/CD …) zählen nie allein.
 5. Arbeitsmodell – nur wenn `common.workModes` eine echte Teilmenge ist.
 6. Anstellungsart – nur wenn `common.employmentTypes` eine echte Teilmenge ist.
