@@ -11,6 +11,9 @@
     "company_city",
     "core_tech",
     "source",
+    "job_channel",
+    "job_responsibility",
+    "company_business_or_product",
     "company_model",
     "value_offer",
     "contribution",
@@ -73,9 +76,25 @@
       "type": "string",
       "description": "2–4 named technologies grounded in the JD; use only when they support the company-specific technical contribution in P3."
     },
-    "source": {
+    "job_channel": {
       "type": "string",
       "description": "Where the role was found (LinkedIn, referral)."
+    },
+    "job_responsibility": {
+      "type": "string",
+      "enum": [
+        "end-to-end delivery",
+        "backend servers",
+        "frontend applications",
+        "End-to-End-Bereitstellung",
+        "Backend-Server",
+        "Frontend-Anwendungen"
+      ],
+      "description": "Exactly one fixed phrase selected by classifying the JD's primary development responsibilities, not its job title. Microservices are included in backend development; collaboration with the other development side does not make a role full-stack."
+    },
+    "company_business_or_product": {
+      "type": "string",
+      "description": "Verified company business, product or platform context used in P1. For an intermediary, use clients' platforms/products only when the JD explicitly confirms work on client systems."
     },
     "jd_requires_fluent_german": {
       "type": "boolean",
@@ -170,6 +189,10 @@
     "jd_unverified": {
       "type": "string",
       "description": "Reason the JD could not be verified (page blocked, reused template not confirmed). The alignment gate fails when set."
+    },
+    "source": {
+      "type": "string",
+      "description": "Where the role was found (LinkedIn, referral). Retained for compatibility with existing workflows."
     }
   }
 }

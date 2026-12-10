@@ -6,7 +6,7 @@ allowed. English: 200–280 words recommended, 200–306 allowed. The layout, no
 the word count, is the hard limit: closing and signature must stay inside the
 2.0 cm bottom margin, and the fixed German paragraphs are longer than the
 English ones, so German P3 is far shorter (see the per-language P3 budgets
-below). The header, P1, P2, P4 and closing are fixed per language, except for P1's role, company and source fields. P2 is identical across applications. P3 is company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
+below). The header, P1, P2, P4 and closing are fixed per language, with P1's job channel, JD-responsibility classification and company business/product context dynamic. P2 is identical across applications. P3 is company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
 
 ## Fixed vs dynamic
 
@@ -15,7 +15,7 @@ below). The header, P1, P2, P4 and closing are fixed per language, except for P1
 | Header, date, margins, signature | fixed | from `cover-letter-personal.json` and config |
 | Company, short name, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
 | Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
-| P1 — role + professional positioning | fixed wording; only role, company and job source are dynamic |
+| P1 — professional positioning + JD responsibility + company context | fixed structure; job channel, one classified JD responsibility and verified company context are dynamic |
 | P2 — proof | fixed per language | The complete Manulife, AI workflow and PawHaven paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
 | P3 — company-specific interest and potential contribution | dynamic | researched company context, why it interests you, and the broad value you could contribute |
 | P4 — practical details | fixed except for relocation city | The A2 sentence is included only when fluent German is explicitly required. |
@@ -27,9 +27,9 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 ### English (`language: "en"`)
 
-**P1 (fixed wording; role, company and source are dynamic)**
+**P1 (fixed structure; job channel, JD-responsibility category and company context are dynamic)**
 
-> I came across the {role} opening at {company_short} on {source}. I currently work as a Senior Software Engineer with over 9 years of experience, specializing in full-stack development with React, TypeScript, and Node.js. I value maintainable architecture and thoughtful engineering decisions that improve product quality and user experience.
+> I came across the position on {job_channel}. As a Senior Software Engineer with 9 years of experience in full-stack development, I’d like to take care of your {job_responsibility} and contribute to the sustainable success of your {company_business_or_product}.
 
 **P2 (fixed, approximately 115 words)**
 
@@ -50,9 +50,9 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 ### German (`language: "de"`)
 
-**P1 (fixed wording; role, company and source are dynamic)**
+**P1 (fixed structure; job channel, JD-responsibility category and company context are dynamic)**
 
-> Ich bin auf die Stelle als {role} bei {company_short} auf {source} aufmerksam geworden. Derzeit arbeite ich als Senior Software Engineer mit über 9 Jahren Berufserfahrung und spezialisiere mich auf Full-Stack-Entwicklung mit React, TypeScript und Node.js. Ich lege Wert auf wartbare Architekturen und durchdachte technische Entscheidungen, die Produktqualität und Nutzererfahrung verbessern.
+> Ich bin über {job_channel} auf die Stelle aufmerksam geworden. Als Senior Software Engineer mit 9 Jahren Erfahrung in der Full-Stack-Entwicklung möchte ich mich um Ihre {job_responsibility} kümmern und zum nachhaltigen Erfolg Ihrer {company_business_or_product} beitragen.
 
 **P2 (fixed, German equivalent)**
 
@@ -71,15 +71,13 @@ Optional A2 sentence: `Meine Deutschkenntnisse liegen derzeit auf A2-Niveau, und
 Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
 `Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date `6. Dezember 2026`.
 
-### P1 scope — professional positioning
+### P1 scope — JD-based responsibility classification
 
-P1 uses the same fixed professional-positioning message for every application. Only `role`, `company_short` and `source` vary. It has three functions:
+P1 uses a fixed sentence structure. Only the job channel, one responsibility phrase selected from the JD, and the company's business/product context are dynamic. Do not repeat the job title or company name in P1; the role is already shown in the application subject and the company appears in the recipient block.
 
-1. identify the specific vacancy and where it was found;
-2. establish the candidate's current Senior Software Engineer role, 9+ years of experience and full-stack focus, including React, TypeScript and Node.js;
-3. communicate a consistent engineering philosophy: maintainable architecture and thoughtful decisions that improve product quality and user experience.
+Follow the three-category responsibility classification in `references/jd-analysis.md`; do not duplicate those rules here. For `company_business_or_product`, use the verified company business/product context and ensure the German value is grammatically compatible with `Ihrer {company_business_or_product}`.
 
-Do not add company-specific business claims, project evidence, metrics or extra sentences to P1. Company-specific motivation and value belong in P3. P1 states 9+ years of experience and names the approved core technologies; do not add another stack list to it.
+P1 must not include a duplicated job title/company name, technology lists, project evidence, metrics or additional motivation. Keep company-specific interest and detailed value discussion in P3.
 - No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
   want next”.
 - P2 is immutable: do not select, score, map, rewrite, shorten, omit or tailor

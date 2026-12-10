@@ -41,8 +41,8 @@ This file is the index. Read only the reference the current step needs.
    on the JD. Do not rewrite, score, map, shorten or omit any part of P2.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
-   `company_city`, `core_tech`, `source`, `jd_requires_fluent_german`,
-   `contribution`, `jd_requirements`, `salutation`.
+   `company_city`, `core_tech`, `source`, `job_channel`, `job_responsibility`,
+   `company_business_or_product`, `jd_requires_fluent_german`, `contribution`, `jd_requirements`, `salutation`.
    P2 is supplied entirely by the renderer and must never be generated or modified per application.
    Every free-text value is written in `language`: for `de`, `contribution`
    is German, not English translated by the renderer.
@@ -67,12 +67,12 @@ This file is the index. Read only the reference the current step needs.
 |---|---|
 | Header, date, signature, closing | fixed per language |
 | Company, short name, role, city | dynamic |
-| P1 — role + professional positioning | fixed wording; only role, company and job source are dynamic |
+| P1 — professional positioning + JD responsibility + company context | fixed structure; job channel, one classified JD responsibility and verified company context are dynamic |
 | P2 — proof | fixed per language |
 | P3 — company-specific interest and potential contribution | dynamic (`contribution`) |
 | P4 — practical details | fixed except for the relocation city; A2 sentence is conditional |
 
-P1 uses fixed professional-positioning wording; only the role, company and source are dynamic. The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
+P1 uses a fixed sentence structure; job channel, one JD-classified responsibility phrase and verified company business/product context are dynamic. The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
 `P4`, `SUBJECT`, `CLOSING`). The A2 sentence is controlled by
 `jd_requires_fluent_german`. The checker enforces language consistency.
 
@@ -121,7 +121,7 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
   market position, business challenges or candidate capabilities. State only
   company information supported by research and contribution claims that can
   be expressed without inventing personal experience.
-- **P1 professional positioning is fixed**: use the approved three-sentence wording in `references/structure.md`. Only `role`, `company_short` and `source` are dynamic. Do not generate company-specific motivation or add project details, metrics or extra claims to P1; company-specific motivation and value belong in P3.
+- **P1 structure is fixed; dynamic content is constrained**: use the approved wording in `references/structure.md`. Classify `job_responsibility` from the JD's actual development responsibilities and select exactly one fixed phrase; follow the classification rules in `references/jd-analysis.md`. Derive `company_business_or_product` from verified company/product context. Do not repeat the job title or company name in P1.
 - **Never guess gender.** English: `Dear Simon Meyer,` (full JD name, no title).
   German: `Guten Tag Simon Meyer,` (full JD name, never `Herr`/`Frau`/`Dr.`),
   or `Sehr geehrte Damen und Herren,` when the JD names nobody.
