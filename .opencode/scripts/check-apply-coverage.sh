@@ -15,8 +15,7 @@
 #     fields.json applyStatus=blocked + attemptEvidence, AND a non-empty
 #     attempts[] trail in fields.json
 #   - 跳过 / Skipped     -> log/fields Skipped with a concrete reason
-#   - 已填写 / Filled    -> log/fields Filled + attempts[]
-#
+# #
 # Attempt depth is gated, not assumed: a blocked row whose note claims there was
 # no application form / an empty page must carry the §4e discovery scan in
 # attempts[] (applyControls: 0 and formFields: 0). This is the 2026-12-09 defect,
@@ -50,7 +49,7 @@ import re
 import sys
 
 run, applog = sys.argv[1], sys.argv[2]
-ALLOWED = {"submitted", "blocked", "failed", "skipped", "filled"}
+ALLOWED = {"submitted", "blocked", "failed", "skipped"}
 
 # A note that only explains why the run stopped is not evidence that the
 # vacancy was attempted. These phrases are rejected wherever they justify a
@@ -282,7 +281,6 @@ FORM_TO_STATUS = {
     "submitted": {"submitted"},
     "blocked": {"blocked", "failed"},
     "skipped": {"skipped"},
-    "filled": {"filled"},
     "failed": {"failed", "blocked"},
 }
 EXCUSE_CELL = EXCUSE
@@ -301,8 +299,6 @@ def classify_form(cell):
         return "blocked"
     if "失败" in c or "failed" in low:
         return "failed"
-    if "已填写" in c or "filled" in low:
-        return "filled"
     return "none"
 
 
@@ -369,7 +365,7 @@ for row in report_rows:
     logged = log_status(company, title)
     evidence_ok = logged in wanted or field_ok(info, wanted)
 
-    if evidence_ok and kind in {"blocked", "failed", "filled"}:
+    if evidence_ok and kind in {"blocked", "failed"}:
         if not attempts_ok(info):
             unattempted.append({
                 "company": company, "title": title, "url": row["url"],
@@ -400,7 +396,7 @@ for row in report_rows:
 
     if kind == "submitted":
         reason = "claimed as submitted but no Submitted row in the application log or fields.json"
-    elif kind in {"blocked", "filled"}:
+    elif kind == "blocked":
         reason = "claimed as " + kind + " but no matching evidence in the application log or fields.json"
     else:
         reason = "no apply outcome recorded"
@@ -422,7 +418,7 @@ for name, info in folders.items():
         continue
     extra_total += 1
     extra_ok = bool(field_ok(info, ALLOWED) or log_status(info["company"], info["role"]))
-    if extra_ok and info["status"] in {"blocked", "failed", "filled"} and not attempts_ok(info):
+    if extra_ok and info["status"] in {"blocked", "failed"} and not attempts_ok(info):
         extra_ok = False
     if extra_ok:
         attempted += 1
