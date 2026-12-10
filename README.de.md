@@ -6,7 +6,7 @@
 
 ## 1. Was es tut
 
-Job Hunter besteht aus drei Teilen: einer OpenCode-Agent-Anweisung, sechs Skill-Anweisungen und einer persönlichen Konfigurationsdatei. Es gibt keinen Anwendungscode – kein Backend, keine Datenbank, kein CLI, keine CI und kein API-Key.
+Job Hunter besteht aus drei Teilen: einer OpenCode-Agent-Anweisung, sieben Skill-Anweisungen und einer persönlichen Konfigurationsdatei. Es gibt keinen Anwendungscode – kein Backend, keine Datenbank, kein CLI, keine CI und kein API-Key.
 
 Ein Lauf erledigt vier Dinge:
 
@@ -53,7 +53,7 @@ cp help.example.json help.json
 
 Kopiere außerdem `help.example.json` als `help.json` ins Repo-Root (per Git ignoriert): Das ist deine Warteschlange blockierter Fragen; jeder Bericht wiederholt die heutigen Einträge im Abschnitt **Blockiert / braucht deine Antwort**.
 
-Bearbeite dann `job-hunter.config.json` (per Git ignoriert, deine Einstellungen bleiben lokal):
+Bearbeite dann `job-hunter.config.json` (per Git ignoriert, deine Einstellungen bleiben lokal). Entferne bei einer bestehenden Konfiguration die veralteten Schlüssel `applications.easyApply`, `applications.excludeThirdParty` und `common.thirdPartyPostings`; die Policy-Prüfung weist sie zurück:
 
 1. **`common.searchTitles`** – die kurzen Jobtitel, die pro Lauf einzeln gesucht werden, ein Query pro Eintrag, z. B. `JavaScript Developer`, `Full-Stack Developer`.
 2. **`common.countries` / `common.locations`** – wo gesucht wird. Leere `locations` bedeutet das ganze Land.
