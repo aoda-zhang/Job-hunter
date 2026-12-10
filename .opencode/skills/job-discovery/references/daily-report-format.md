@@ -6,7 +6,7 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 
 - **One folder per run**: `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/`, containing `report.md` plus one folder per appliable vacancy (`<Company>-<JobTitle>/`). `HHMM` is the run's local start time (24h, `Asia/Shanghai` unless configured otherwise). A run starting 21:01 writes `reports/daily/2026-11-20/2026-11-20-2101/report.md`.
 - Every matched vacancy with an apply control gets `<run>/<Company>-<JobTitle>/fields.json` with the inspected form fields and apply-channel evidence.
-- Add `cover-letter.json`, `jd.txt` and `<First>_<Last>_Cover_Letter.pdf` only when a cover letter is generated. `jd.txt` contains the complete About the job text used to ground that letter.
+- Save `jd.txt` whenever `common.isNeededCover` is `true` or a form exposes a cover-letter field; it contains the complete About the job text used to ground the letter. Add `cover-letter.json` and `<First>_<Last>_Cover_Letter.pdf` when the letter is generated.
 
 ```json
 {
