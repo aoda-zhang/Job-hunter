@@ -12,11 +12,11 @@ Job Hunter 由三部分组成：一份 OpenCode Agent 说明、六个 Skill 说�
 
 1. **采集**：按 `sources` 的顺序逐个平台检索，每个平台逐一提交 `common.searchTitles` 里的标题并应用配置的筛选。这一阶段只记录每张卡片的公司、职位、可打开的链接和 job id，写进报告的 `job-audit` 章节。
 2. **合并**：跨标题、跨平台去重，只剔除标题上「明显不对」的岗位；`Software Engineer`、`Developer` 以及任何不确定的标题都会保留到下一步由 JD 决定。
-3. **审阅**：逐个打开剩余职位并判定为「命中 / 待复核 / 不符」。Easy Apply 由 `job-apply` 逐个填写并提交，不再由独立配置开关控制。外部表单在 `applications.enabled` 为 true 时交给 `job-apply` 填写投递。
+3. **审阅**：逐个打开剩余职位并判定为「命中 / 待复核 / 不符」。Easy Apply 由 `job-apply` 逐个填写并提交，不再由独立配置开关控制。外部雇主/ATS 表单仅在 `applications.externalApply` 为 true 时由 `job-apply` 填写并提交；为 false 时只读检查。`applications.enabled` 是整个投递流程的总开关。
 
 结果保存到 `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md`（每次运行一个独立文件，文件名精确到分钟，不跨轮合并）。
 
-平台的一键投递（LinkedIn Easy Apply、Indeed Quick Apply）只要 `applications.enabled` 为 true 就由 agent 逐个提交，并且一次只投一个；LinkedIn 或 Indeed 本身的风控信号会停止当天全部投递，而第三方雇主/ATS 页面的任何错误只阻塞那一个岗位。每一个匹配岗位都必须真实打开并尝试投递，agent 不会因为前面的表单失败而跳过或提前结束。它不会私信招聘方，不会同时打开多个表单，也不会修改你的账号设置，只使用你已经登录的浏览器会话。
+平台的一键投递（LinkedIn Easy Apply、Indeed Quick Apply）只要 `applications.enabled` 为 true 就由 agent 逐个提交，并且一次只投一个；LinkedIn 或 Indeed 本身的风控信号会停止当天全部投递，而第三方雇主/ATS 页面的任何错误只阻塞那一个岗位。启用 `applications.enabled` 后，每一个匹配岗位都必须真实打开并尝试投递，agent 不会因为前面的表单失败而跳过或提前结束。它不会私信招聘方，不会同时打开多个表单，也不会修改你的账号设置，只使用你已经登录的浏览器会话。
 
 ## 2. 工作流程
 
@@ -211,8 +211,7 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 .opencode/scripts/feed-review-run.sh              feed 任务入口（默认关闭）
 .opencode/skills/job-discovery/SKILL.md           第一阶段：搜索、筛选、写报告
 .opencode/skills/job-discovery/references/        报告格式、索引与审计规则
-.opencode/skills/job-discovery/references/        linkedin.md、indeed.md、
-                                                  _template.md
+                                                  linkedin.md、indeed.md
 .opencode/skills/job-apply/SKILL.md               填写并提交命中岗位的申请表
 .opencode/scripts/audit-run-trace.py             独立核对受阻岗位，并生成一轮补投清单
 .opencode/skills/linkedin-feed-review/SKILL.md    值得评论的话题帖子（关闭）
