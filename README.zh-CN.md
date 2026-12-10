@@ -207,17 +207,21 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 .opencode/scripts/daily-run.sh                    launchd 入口脚本
 .opencode/scripts/copy-report-to-desktop.sh       把 18:00 后的运行复制到桌面
 .opencode/scripts/check-apply-policy.sh           投递前校验文档规则与配置是否一致
+.opencode/scripts/check-apply-coverage.sh          检查每个命中岗位都有有效处理结果
+.opencode/scripts/report-publish.sh                发布单轮完整日报
 .opencode/scripts/apply-schedule.sh               把定时配置同步到 launchd
 .opencode/scripts/feed-review-run.sh              feed 任务入口（默认关闭）
 .opencode/skills/job-discovery/SKILL.md           第一阶段：搜索、筛选、写报告
-.opencode/skills/job-discovery/references/        报告格式、索引与审计规则
+.opencode/skills/job-discovery/references/        报告格式、运行日志与投递审计规则
                                                   linkedin.md、indeed.md
 .opencode/skills/job-apply/SKILL.md               填写并提交命中岗位的申请表
 .opencode/scripts/audit-run-trace.py             独立核对受阻岗位，并生成一轮补投清单
+.opencode/scripts/expire-reports.sh               清理到期的已发布日报
 .opencode/skills/linkedin-feed-review/SKILL.md    值得评论的话题帖子（关闭）
 .opencode/skills/linkedin-feed-jobs/SKILL.md      feed 招聘帖写入日报（关闭）
 .opencode/skills/company-research/SKILL.md        第二阶段：公司调研与面试准备
 .opencode/skills/cover-letter/                    JSON → 定制 cover letter PDF
+.opencode/skills/report-cleanup/SKILL.md          日报过期与清理
 job-hunter.config.example.json                    配置模板
 job-hunter.config.json                            你的配置（Git 忽略）
 help.example.json                                 阻塞问题队列模板
