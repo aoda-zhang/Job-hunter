@@ -96,7 +96,7 @@ mkdir -p "$RUN" "$REPO/reports/applications"
 write_folder
 write_config true false
 
-# 1. Never opened: the exact 2026-12-07 defect.
+# 1. Never opened: a matched vacancy with no apply attempt.
 write_report "未开始" "未自动提交：本轮未尝试（流程时间限制，下一轮继续）"
 run_case "unstarted matched row is rejected" 1
 
