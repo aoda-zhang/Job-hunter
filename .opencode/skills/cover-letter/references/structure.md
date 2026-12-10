@@ -32,7 +32,7 @@ language.
 
 > At Manulife, I deliver core investment transaction modules end-to-end using React and Node.js for a platform serving millions of investors and advisers across 5 markets. Alongside this, I built a multi-agent engineering workflow powered by GitHub Copilot, integrating AI into the software development lifecycle. 3 teams subsequently adopted the workflow. Outside of work, I independently designed and built an open-source animal rescue platform end-to-end. So, I bring a profound understanding of the entire delivery pipeline and of scalable products. I put a strong emphasis on clean code, and I enjoy working in teams and pushing myself to get better every day.
 
-**P3 — 60–85 words; 60–75 when the A2 sentence applies**
+**P3 — 60–85 words**
 
 > {contribution}
 
