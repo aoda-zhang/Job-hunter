@@ -388,7 +388,7 @@ for row in report_rows:
     # A verified discovery inspection is the terminal state for external forms
     # when the user has disabled external applications. It is not an application
     # attempt and does not require applyAttemptedAt or an attempts[] trail.
-    if not external_apply and read_only_external_inspection(info) and log_status(company, title) == "inspected":
+    if kind == "inspected" and not external_apply and read_only_external_inspection(info) and log_status(company, title) == "inspected":
         if needs_jd(info) and not info["has_jd"]:
             unattempted.append({
                 "company": company, "title": title, "url": row["url"],
