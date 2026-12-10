@@ -178,13 +178,18 @@ Diese Phase startest du manuell; sie läuft nie während der täglichen Suche.
 .opencode/scripts/daily-run.sh                    launchd-Einstiegspunkt
 .opencode/scripts/copy-report-to-desktop.sh       Bericht ab 18:00 auf den Schreibtisch kopieren
 .opencode/scripts/check-apply-policy.sh           Bewerbungsregeln gegen die Konfiguration prüfen
+.opencode/scripts/check-apply-coverage.sh          vollständige Ergebnisse für alle Treffer prüfen
+.opencode/scripts/report-publish.sh                einen fertigen Laufbericht veröffentlichen
 .opencode/scripts/apply-schedule.sh               Zeitplan aus der Konfiguration anwenden
 .opencode/skills/job-discovery/SKILL.md           Phase 1: Suche, Filter, Bericht
-.opencode/skills/job-discovery/references/        Berichtsformat, Index- und Audit-Regeln
+.opencode/skills/job-discovery/references/        Berichtsformat, Laufprotokoll und Bewerbungs-Audit
                                                   linkedin.md, indeed.md
-.opencode/skills/job-apply/SKILL.md               externe ATS-Formulare ausfüllen, vor Submit stoppen
+.opencode/skills/job-apply/SKILL.md               Bewerbungen gemäß applications-Einstellungen bearbeiten
 .opencode/skills/company-research/SKILL.md        Phase 2: Recherche und Interviewvorbereitung
 .opencode/skills/cover-letter/                     JSON → maßgeschneidertes Anschreiben als PDF
+.opencode/skills/linkedin-feed-review/SKILL.md     LinkedIn-Feed-Themen (standardmäßig deaktiviert)
+.opencode/skills/linkedin-feed-jobs/SKILL.md       Stellen aus Feed-Beiträgen (standardmäßig deaktiviert)
+.opencode/skills/report-cleanup/SKILL.md           Ablauf und Bereinigung veröffentlichter Berichte
 job-hunter.config.example.json                    Vorlage zum Kopieren
 job-hunter.config.json                            deine Einstellungen (Git ignoriert)
 reports/daily/                                    Tagesberichte (Git ignoriert)
