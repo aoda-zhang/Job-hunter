@@ -105,7 +105,7 @@ cp help.example.json help.json
 | `common.reportExpiryHours` | 否 | 默认 `0`（关闭）。配置 `common.reportRepo` 后，已推送的报告在发布提交超过这个小时数后会被移除；本地日报不受影响。清理改为每次发布后挂一次性 launchd 任务（`reportExpiryCheckMinutes` 已忽略）；`common.reportExpiryMode` 为 `purge-history`（默认，把分支重写成一个空根提交）或 `delete-repo`。 |
 | `common.sortBy` / `common.sortDirection` | 否 | 合并表内、Premium 提示行之后的排序方式；已提交的行按全局「已提交」一节排序。`companySize` 配合 `asc` / `desc`；不填则按发现顺序。 |
 | `common.preferredReportLanguage` | 否 | 日报的语言，例如 `English`、`German`、`Chinese`，默认 `English`。 |
-| `applicant` | 否 | 用于填第三方申请表的身份信息：`firstName`、`lastName`、`phone`、`email`、`currentCity`、`linkedinUrl`、`portfolioUrl`、`cvPath`、`availableInGermanyFrom`、`governmentEmployee`。身份必填项缺失会停止投递；筛选问题缺失只会阻塞对应岗位。 |
+| `applicant` | 否 | 用于填第三方申请表的身份信息：`firstName`、`lastName`、`phone`、`phoneCountryCode`、`email`、`currentCity`、`linkedinUrl`、`portfolioUrl`、`cvPath`、`availableInGermanyFrom`、`governmentEmployee`。身份必填项缺失会停止投递；筛选问题缺失只会阻塞对应岗位。 |
 | `applications` | 否 | 投递策略：所有命中岗位一次投完，按报告顺序；`enabled`；`externalApply` = Boolean：`true`（填写并提交雇主/ATS 表单）/ `false`（只读检查）；平台一键投递只要 `applications.enabled` 为 `true` 就自动处理；`scope`（`matched` 默认 / `review` / `all`）；`requireNoAccount`（默认 `true`）；`requireExternalRedirect`（默认 `true`）；`screening` 存放申请表答案。申请表中只要出现 Cover Letter 字段（无论必填或选填），就必须填写或上传该岗位自己的 JD 对应求职信；旧配置项 `applications.coverLetterMode` 不再生效。 |
 | `platforms.LinkedIn.enabled` / `.premium` | 否 | `premium: true` 时，带 `You'd be a top applicant` 提示的命中岗位在所属部分内优先排序；`enabled: false` 跳过该平台。 |
 | `platforms.LinkedIn.search.queryMode` | 否 | `titles`（默认，每个 `common.searchTitles` 一条）或 `custom`（自带 `search.queries`）。 |
