@@ -13,7 +13,7 @@ below). The header, P1, P2, P4 and closing are fixed per language, with P1's job
 | Part | Fixed / dynamic | Rule |
 |---|---|---|
 | Header, date, margins, signature | fixed | from `cover-letter-personal.json` and config |
-| Company, short name, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
+| Company, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
 | Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
 | P1 — professional positioning + JD responsibility + company context | fixed structure; job channel, one classified JD responsibility and verified company context are dynamic |
 | P2 — proof | fixed per language | The complete Manulife, AI workflow and PawHaven paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
@@ -52,7 +52,7 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 **P1 (fixed structure; job channel, JD-responsibility category and company context are dynamic)**
 
-> Ich bin auf die Stelle auf {job_channel} aufmerksam geworden. Als Senior Software Engineer mit 9 Jahren Erfahrung in der Full-Stack-Entwicklung möchte ich mich um Ihre {job_responsibility} kümmern und zum nachhaltigen Erfolg Ihrer {company_business_or_product} beitragen.
+> Ich bin über {job_channel} auf die Stelle aufmerksam geworden. Als Senior Software Engineer mit 9 Jahren Erfahrung in der Full-Stack-Entwicklung möchte ich mich um Ihre {job_responsibility} kümmern und zum nachhaltigen Erfolg Ihrer {company_business_or_product} beitragen.
 
 **P2 (fixed, German equivalent)**
 

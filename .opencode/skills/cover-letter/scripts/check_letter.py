@@ -215,12 +215,21 @@ def main() -> int:
         p1_start = text.find("Ich bin auf die Stelle")
         p1_end = text.find("In den vergangenen fünf Jahren", p1_start)
         p1 = text[p1_start:p1_end].lower() if p1_start >= 0 and p1_end > p1_start else ""
-        check("ich bin auf die stelle auf" in p1 and "aufmerksam geworden" in p1,
+        check("ich bin über" in p1 and "auf die stelle aufmerksam geworden" in p1,
               "P1 opens with the position and job channel")
         check("als senior software engineer mit 9 jahren erfahrung in der full-stack-entwicklung" in p1,
               "P1 states the approved professional positioning")
         check("möchte ich mich um ihre" in p1 and "zum nachhaltigen erfolg ihrer" in p1,
               "P1 uses the approved responsibility and company-context structure")
+    allowed_responsibilities = (
+        {"end-to-end delivery", "restful backend servers", "frontend applications"}
+        if lang == "en"
+        else {"end-to-end-bereitstellung", "restful-backend-server", "frontend-anwendungen"}
+    )
+    check(job_responsibility in allowed_responsibilities,
+          "P1 responsibility uses one of the three approved language-specific phrases")
+    check(bool(p1) and bool(job_channel := clean(data.get("job_channel")).lower()) and job_channel in p1,
+          "P1 job channel matches the input field")
     check(bool(p1) and bool(job_responsibility) and job_responsibility in p1,
           "P1 responsibility matches the classified JD responsibility")
     check(bool(p1) and bool(company_business) and company_business in p1,

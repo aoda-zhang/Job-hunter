@@ -40,7 +40,7 @@ This file is the index. Read only the reference the current step needs.
    identical across applications in the same language and never changes based
    on the JD. Do not rewrite, score, map, shorten or omit any part of P2.
 4. **Fill the JSON** → `references/fields.md`
-   `language`, `jd_language`, `company`, `company_short`, `role`,
+   `language`, `jd_language`, `company`, `role`,
    `company_city`, `core_tech`, `job_channel`, `job_responsibility`,
    `company_business_or_product`, `jd_requires_fluent_german`, `contribution`, `jd_requirements`, `salutation`.
    P2 is supplied entirely by the renderer and must never be generated or modified per application.

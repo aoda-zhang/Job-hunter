@@ -98,7 +98,7 @@ P1 = {
         "{company_business_or_product}."
     ),
     "de": (
-        "Ich bin auf die Stelle auf {job_channel} aufmerksam geworden. Als Senior Software Engineer "
+        "Ich bin über {job_channel} auf die Stelle aufmerksam geworden. Als Senior Software Engineer "
         "mit 9 Jahren Erfahrung in der Full-Stack-Entwicklung möchte ich mich um Ihre "
         "{job_responsibility} kümmern und zum nachhaltigen Erfolg Ihrer "
         "{company_business_or_product} beitragen."
