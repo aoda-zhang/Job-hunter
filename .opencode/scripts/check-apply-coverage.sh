@@ -19,8 +19,7 @@
 # #
 # Attempt depth is gated, not assumed: a blocked row whose note claims there was
 # no application form / an empty page must carry the §4e discovery scan in
-# attempts[] (applyControls: 0 and formFields: 0). This is the 2026-12-09 defect,
-# where 8 of 21 "blocked" vacancies had a normal guest form one click away.
+# attempts[] (applyControls: 0 and formFields: 0); a page glance is not enough.
 #
 # "未开始", an empty cell, a claimed status with no evidence, a same-ATS
 # generalisation, or an evidence note that only says the run ran out of time /
@@ -55,15 +54,16 @@ try:
     with open(config_path, encoding="utf-8") as fh:
         config = json.load(fh)
     external_apply = (config.get("applications") or {}).get("externalApply")
+    is_needed_cover = (config.get("common") or {}).get("isNeededCover") is True
 except Exception:
     external_apply = None
+    is_needed_cover = False
 ALLOW_INSPECTED = external_apply is False
 ALLOWED = {"submitted", "blocked", "failed", "skipped"} | ({"inspected"} if ALLOW_INSPECTED else set())
 
 # A note that only explains why the run stopped is not evidence that the
 # vacancy was attempted. These phrases are rejected wherever they justify a
-# status, which is what turned 9 unattempted jobs into "流程时间限制" in the
-# 2026-12-07 20:30 run.
+# status, which previously caused unattempted jobs to be mislabeled as blocked.
 EXCUSE = re.compile(
     r"时间限制|时间不够|时间不足|没时间|来不及|列表太长|本轮未尝试|未尝试|"
     r"下一轮|待办队列|time limit|out of time|ran out|not attempted|"
@@ -383,6 +383,28 @@ for row in report_rows:
     info = folder_for(company, title)
     if info:
         used_folders.add(info["folder"])
+
+    # A verified discovery inspection is the terminal state for external forms
+    # when the user has disabled external applications. It is not an application
+    # attempt and does not require applyAttemptedAt or an attempts[] trail.
+    if not external_apply and read_only_external_inspection(info):
+        if needs_jd(info) and not info["has_jd"]:
+            unattempted.append({
+                "company": company, "title": title, "url": row["url"],
+                "reason": "cover letter required but no jd.txt was archived",
+                "folder": info["folder"],
+            })
+        else:
+            attempted += 1
+        continue
+
+    if kind == "inspected":
+        unattempted.append({
+            "company": company, "title": title, "url": row["url"],
+            "reason": "Inspected status lacks verified external read-only inspection evidence",
+            "folder": info and info["folder"],
+        })
+        continue
 
     if kind == "skipped":
         # Duplicate-location rows are legitimately never opened; they still
