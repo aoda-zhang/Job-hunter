@@ -19,6 +19,8 @@ from pathlib import Path
 
 import fitz
 
+from p3_validation import validate_hybrid_p3
+
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = SKILL_DIR.parents[2]
 FONT_REG = SKILL_DIR / "fonts" / "Roboto-Regular.ttf"
@@ -317,6 +319,9 @@ class Letter:
         missing = [k for k in REQUIRED_FIELDS if not clean(fields.get(k))]
         if missing:
             raise ValueError("missing template fields: " + ", ".join(missing))
+        p3_issues = validate_hybrid_p3(fields)
+        if p3_issues:
+            raise ValueError("invalid hybrid P3: " + "; ".join(p3_issues))
         self.f = {k: clean(v) for k, v in fields.items()}
         self.f["role_article"] = "an" if self.f["role"][:1].lower() in "aeiou" else "a"
         tech = self.f.get("tech_points", "").lower()

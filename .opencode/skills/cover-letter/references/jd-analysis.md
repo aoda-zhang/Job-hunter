@@ -41,19 +41,20 @@ review step, using the CV and established candidate information. Record
 requirements without supporting evidence in `gap` and report those gaps to the
 user; do not imply that an unsupported requirement is met.
 
-This fit/gap assessment must not feed P3. P3 must not consult the CV or use
-candidate projects, achievements or skills as its source material. P2 remains
-fixed and is never selected, scored, mapped, rewritten or tailored based on JD
-requirements.
+This fit/gap assessment must not feed P3. P3 uses only the fixed capability
+anchor definitions derived from the immutable P2; it does not consult the CV or
+restate candidate projects, achievements or skills. P2 remains fixed and is
+never selected, scored, rewritten or tailored based on JD requirements.
 
 ## 4. Select JD context for P3
 
 - Select 2 relevant JD requirements in `jd_requirements` as role-context
   anchors for P3. Prefer business/domain responsibilities or the role's
   purpose; do not turn them into a list of technologies.
-- P3 is written from company research plus the role context in the JD. Do not
-  use the CV, Manulife projects, PawHaven or any P2 sentence as P3 source
-  material. P2 is fixed and excluded from JD-alignment evaluation.
+- P3 is written using the immutable Foundation, one or two P2-derived
+  capability anchors, official company research and the role context in the JD.
+  Do not consult the CV or repeat Manulife, PawHaven, GitHub Copilot or any P2
+  proof point in the paragraph. P2 remains fixed and excluded from JD scoring.
 - For the company research and P3 structure, follow `p3-guidance.md`.
 - Keep the separate CV-to-JD fit/gap assessment in the review notes and report
   unsupported must-have requirements to the user. Never transfer those gaps
@@ -73,20 +74,22 @@ requirements.
   cannot be fetched, reuse another city's JD only when the company and role are
   confirmed identical, otherwise set `jd_unverified` and stop.
 - `gap` — unsupported requirements, for the review only.
-- `company_model` — the JD phrase for how the company works.
-- `value_offer` — what you bring to that model (e.g. end-to-end ownership).
-- `contribution` — the complete company-specific P3 paragraph: what about the
-  company's business or product interests you and what broad value you could
-  contribute. No CV-derived project details, technology list or repeated P2 proof.
+- `p3_version` — exactly `hybrid_v1`.
+- `p3_review` — selected one or two anchor IDs (`A`, `B`, `C`), selection rationale,
+  verified company evidence, official company source URL and JD role evidence.
+- `contribution` — exact fixed Foundation sentence followed by two dynamic
+  sentences: company-specific interest and potential contribution. See
+  `p3-guidance.md`; do not include P2 proof points or technology lists.
 
 Every field that ends up in the letter is written in the JD's language. The CV is
 not translated, and the letter is never machine-translated from an English draft:
 write the German values directly. A German JD therefore produces German
-`company_model`, `value_offer`, `contribution` and `jd_requirements`; the fixed
+`contribution`, `jd_requirements` and internal `p3_review` text; the fixed
 German skeleton and P2 come from `render.py`.
 
-Select requirements that genuinely describe the role and company context, not
-requirements that happen to match a fixed P2 sentence. Do not use candidate-CV
-fit or technology matching to construct P3. Company-specific facts must be
-verified from company sources; do not infer unreported company problems or
-claim personal experience that has not been established elsewhere.
+Select JD requirements that genuinely describe the role and company context.
+Separately select one or two capability anchors by matching their fixed P2
+meaning to verified company context and JD responsibilities; record the rationale
+in `p3_review`. Do not use candidate-CV fit or technology keyword matching to
+select anchors. Company facts must be verified from the official source; do not
+infer unreported company problems or claim personal experience.

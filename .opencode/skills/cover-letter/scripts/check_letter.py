@@ -19,6 +19,7 @@ from pathlib import Path
 import fitz
 
 from alignment import check_alignment
+from p3_validation import validate_hybrid_p3
 from grammar import check_grammar
 from render import (
     BANNED_PHRASES,
@@ -102,6 +103,8 @@ def main() -> int:
 
     contribution = clean(data.get("contribution"))
     check(len(contribution.split()) >= 8, "contribution has enough detail", contribution)
+    p3_issues = validate_hybrid_p3(data)
+    check(not p3_issues, "hybrid P3 structure and evidence metadata", " | ".join(p3_issues[:6]))
 
     pdf = Path(args.pdf) if args.pdf else path.parent / "Qi_Zhang_Cover_Letter.pdf"
     if not pdf.exists():

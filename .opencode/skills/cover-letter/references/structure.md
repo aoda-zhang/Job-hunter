@@ -17,7 +17,7 @@ below). The header, P1, P2, P4 and closing are fixed per language, except for P1
 | Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
 | P1 — role + professional positioning | fixed wording; only role, company and job source are dynamic |
 | P2 — proof | fixed per language | The complete Manulife, AI workflow and PawHaven paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
-| P3 — company-specific interest and potential contribution | dynamic | researched company context, why it interests you, and the broad value you could contribute |
+| P3 — fixed Foundation + dynamic company alignment and contribution | hybrid | exact language-specific Foundation, then a researched company-interest sentence and a role-specific potential-contribution sentence; select one or two P2-derived capability anchors |
 | P4 — practical details | fixed except for relocation city | The A2 sentence is included only when fluent German is explicitly required. |
 
 ## Paragraph formulas
@@ -35,9 +35,11 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 > Over the past five years, I have contributed to the end-to-end delivery of core investment transaction capabilities, designing and developing reusable modules across React frontends and Node.js backends for a platform serving millions of investors and advisers across 5 markets. I also built a multi-agent AI engineering workflow powered by GitHub Copilot, integrating AI into the software development lifecycle from requirements analysis to feature delivery. The workflow was subsequently adopted by 3 engineering teams. Outside of work, I independently designed and built PawHaven, an open-source animal rescue platform, applying end-to-end design and AI-assisted full-stack development. It reinforced my belief in software engineering beyond coding: problem-solving, systems thinking, and continuous improvement. You can explore the project on GitHub: https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS
 
-**P3 (7–8 lines, 60–85 words; 60–75 when the A2 sentence applies; see `p3-guidance.md`)**
+**P3 (60–85 words; 60–75 when the A2 sentence applies; see `p3-guidance.md`)**
 
 > {contribution}
+
+The first sentence is immutable: `I am particularly interested in building software products that solve complex business problems through thoughtful engineering and a strong focus on user needs.` The second sentence names the company and explains a specific interest grounded in its official website. The third states a potential contribution tied to one or two selected P2 capability anchors and the JD.
 
 **P4 (fixed; relocation city is dynamic)**
 
@@ -58,9 +60,11 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 > In den vergangenen fünf Jahren habe ich zur End-to-End-Bereitstellung zentraler Investment-Transaktionsfunktionen beigetragen und wiederverwendbare Module für React-Frontends und Node.js-Backends einer Plattform entwickelt, die Millionen von Anlegern und Beratern in 5 Märkten bedient. Außerdem habe ich einen Multi-Agenten-Workflow für KI-gestütztes Engineering mit GitHub Copilot aufgebaut, der KI in den Softwareentwicklungszyklus integriert – von der Anforderungsanalyse bis zur Bereitstellung von Features. Der Workflow wurde anschließend von 3 Engineering-Teams übernommen. Neben meiner Arbeit habe ich PawHaven, eine Open-Source-Tierschutzplattform, eigenständig konzipiert und entwickelt und dabei End-to-End-Design sowie KI-gestützte Full-Stack-Entwicklung umgesetzt. Diese Erfahrung hat meine Überzeugung bestärkt, dass Softwareentwicklung über das Programmieren hinausgeht und Problemlösung, systemisches Denken und kontinuierliche Verbesserung umfasst. Das Projekt finden Sie auf GitHub: https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS
 
-**P3 (3–4 lines, 30–45 words; 25–35 when the A2 sentence applies; see `p3-guidance.md`)**
+**P3 (30–45 words; 25–35 when the A2 sentence applies; see `p3-guidance.md`)**
 
 > {contribution}
+
+The first sentence is immutable: `Ich interessiere mich besonders für Softwareprodukte, die komplexe geschäftliche Probleme durch durchdachte technische Ansätze und einen klaren Fokus auf Nutzerbedürfnisse lösen.` The second sentence names the company and explains a specific interest grounded in its official website. The third states a potential contribution tied to one or two selected P2 capability anchors and the JD.
 
 **P4 (fixed; relocation city is dynamic)**
 
@@ -82,26 +86,25 @@ P1 uses the same fixed professional-positioning message for every application. O
 Do not add company-specific business claims, project evidence, metrics or extra sentences to P1. Company-specific motivation and value belong in P3. P1 states 9+ years of experience and names the approved core technologies; do not add another stack list to it.
 - No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
   want next”.
-- P2 is immutable: do not select, score, map, rewrite, shorten, omit or tailor
-  any part of it based on the JD. The renderer inserts the complete language-
-  specific paragraph verbatim. It is not part of JD-alignment evaluation.
-- P3 is one company-specific paragraph following Company Context →
-  Company-specific Interest → Potential Contribution. Keep research to
-  approximately 3–5 minutes: inspect one relevant official company website page
-  and the JD context, then stop when there is enough information to write. Do
-  not consult the CV, seek additional sources, list technologies, repeat P2
-  evidence or invent company pain points. Name the company and include a
-  concrete detail that would not survive a company-name swap. See
-  `p3-guidance.md` for the lightweight research process and examples.
+- P2 is immutable: do not select, score against JD requirements, rewrite,
+  shorten, omit or tailor the paragraph. The renderer inserts it verbatim.
+  Fixed A/B/C capability anchors are derived from P2 and may be selected for P3;
+  no P2 wording or proof point is repeated.
+- P3 is one hybrid paragraph: immutable Foundation → dynamic Company Alignment
+  → dynamic Potential Contribution. Select one or two fixed P2 capability
+  anchors. Keep research to approximately 3–5 minutes: inspect one relevant
+  official company page and the JD, then stop. Do not consult the CV, seek
+  additional sources, list technologies, repeat P2 evidence or invent company
+  pain points. Name the company and include a verified detail that would not
+  survive a company-name swap. See `p3-guidance.md`.
 
 ## Transitions
 
 - P1 → P2: P2 starts with the fixed investment-transaction experience paragraph; no transition
   phrase or JD-specific selection is generated.
-- P2 → P3: P3 opens with a concrete company-context detail, then explains the
-  specific interest and potential contribution. The transition is created by
-  moving from the fixed candidate evidence in P2 to the employer-specific
-  context in P3; do not force a technical-value opening.
+- P2 → P3: the fixed Foundation establishes the candidate's product-engineering
+  perspective; the next sentence connects it to a verified company detail, and
+  the final sentence states the role-relevant potential contribution.
 - P3 → P4: P4 contains the fixed practical details.
 
 The four paragraphs must read as one argument: positioning → fixed proof → company-specific interest/value → logistics. A paragraph that works after swapping the company name is too generic.
