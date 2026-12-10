@@ -18,7 +18,7 @@ that language — the renderer assembles, it does not translate.
   "core_tech": "React, TypeScript, Node.js",
   "source": "LinkedIn",
   "job_channel": "LinkedIn",
-  "job_responsibility": "RESTful-Backend-Server",
+  "job_responsibility": "Backend-Server",
   "company_business_or_product": "Energiehandelsplattform",
   "salutation": "Guten Tag Simon Meyer,",
   "contribution": "Gofore konzentriert sich auf [verifizierten Geschäfts- oder Produktkontext]. Besonders interessant finde ich [konkreter Aspekt des Angebots oder Ansatzes]. Ich würde gerne dazu beitragen, [breiter, rollenbezogener Mehrwert] in diesem Umfeld zu schaffen.",
@@ -47,7 +47,7 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `core_tech` | yes | dynamic | JD-grounded role metadata used by the existing alignment check; it is not a P3 writing input and must not become a technology list in P3 |
 | `source` | yes | dynamic | existing source field retained for compatibility with current workflows |
 | `job_channel` | yes | dynamic | where you found the role (LinkedIn, referral); used in P1 |
-| `job_responsibility` | yes | derived from JD | exactly one language-specific fixed phrase: `end-to-end delivery` / `End-to-End-Bereitstellung`, `RESTful backend servers` / `RESTful-Backend-Server`, or `frontend applications` / `Frontend-Anwendungen` |
+| `job_responsibility` | yes | derived from JD | exactly one language-specific fixed phrase: `end-to-end delivery` / `End-to-End-Bereitstellung`, `backend servers` / `Backend-Server`, or `frontend applications` / `Frontend-Anwendungen` |
 | `company_business_or_product` | yes | researched | verified product/platform/business context; for agencies, use clients' platforms/products only when the JD explicitly confirms client-system work |
 | `jd_requires_fluent_german` | no | derived from JD | `true` only for an explicit fluent-German requirement; controls the optional A2 sentence in P4. |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
