@@ -71,7 +71,7 @@ verifies JD vocabulary overlap; it does not validate company research. See
 | 2 | Header / address / date / DIN 5008 | sender top right, company left, date right, 2.5/2.0 cm margins | missing address block |
 | 3 | Subject line | bold, exact role title; `Bewerbung als …` in German | generic “Application” |
 | 4 | Salutation | named person when known; German `Guten Tag <Name>,` without `Herr`/`Frau` | `Dear Hiring Manager` when the JD names a recruiter |
-| 5 | P1: role + professional positioning | vacancy/source, current role, full-stack focus and engineering philosophy | generic self-introduction |
+| 5 | P1: professional positioning and JD responsibility | approved P1 structure, correct job channel, one responsibility phrase matching the JD category and letter language, and verified company business/product context; do not repeat the job title or company name | generic self-introduction, unsupported protocol claims, or a responsibility phrase from the other language |
 | 7 | Value to company | the letter says what the company gains, not what the candidate wants | “this is the work I want next” |
 | 8 | Private projects | PawHaven labelled `Outside work` / `personal` / `open-source` (DE: `Neben meiner Arbeit` / `Open-Source`) | `For PawHaven, I…` |
 | 9 | P3: company-specific interest and potential contribution | company context → what specifically interests you → broad value you could contribute | CV-derived project/technology list, company encyclopedia, unsupported company claims or generic “I align with your focus…” |
@@ -93,7 +93,7 @@ verifies JD vocabulary overlap; it does not validate company research. See
 | Check | Pass condition |
 |---|---|
 | Company motivation (manual) | P3 names the company, connects a verified detail from its official website with a specific reason for interest and a plausible, broad contribution; this is not validated by `check_letter.py` |
-| Role alignment | P1 names the actual job |
+| Role alignment | P1 responsibility phrase matches the JD's primary development work; the job title remains in the subject line, not repeated in P1 |
 | Accuracy (manual) | company facts are traceable to the official company website or the JD; P3 does not invent company needs, product facts or personal experience |
 | Research scope | research uses one relevant official company page and the JD, stopping when sufficient context is available; no broad research or extra source gathering |
 | Fullstack | a fullstack JD/title names React, TypeScript and Node.js in `core_tech` |
