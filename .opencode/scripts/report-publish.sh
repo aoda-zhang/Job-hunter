@@ -18,8 +18,7 @@
 #
 # A file source is published as that single file (e.g. a feed review markdown).
 #
-# Every publish is committed with the fixed message "test something"; a
-# third argument is accepted for backwards compatibility but ignored.
+# Every publish uses a descriptive commit message containing the report destination.
 set -u
 setopt NULL_GLOB
 
@@ -31,7 +30,7 @@ LOG="${JOB_HUNTER_PUBLISH_LOG:-$HOME/Library/Logs/jobhunter-publish.log}"
 
 SRC="${1:-}"
 DEST="${2:-}"
-MSG="test something"
+MSG="Publish Job Hunter report: ${DEST}"
 
 log() { print -r -- "$(date '+%Y-%m-%d %H:%M:%S') [publish] $*" >> "$LOG"; }
 
