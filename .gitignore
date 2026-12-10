@@ -37,6 +37,8 @@ reports/runs/
 # Local application logs and generated cover letters (personal data)
 reports/applications/
 reports/cover-letters/
+# Internal analysis / postmortems stay local; never publish them
+reports/analysis/
 
 # Logs and temporary files
 *.log

@@ -25,6 +25,8 @@ This file is the index. Read only the reference the current step needs.
    Record the JD's dominant language as `English` / `German` / `Other` /
    `Unknown` and copy it from the report row. Save the posting text to
    `<letter dir>/jd.txt` — the alignment gate compares the letter against it.
+   If the posting shows `… more` / `Show more` / `Mehr anzeigen`, click it
+   before copying.
 2. **Research the company and prepare P3** → `references/p3-guidance.md`
    Use the lightweight 3–5 minute process in `references/p3-guidance.md`:
    inspect one relevant page on the official company website, then the relevant
