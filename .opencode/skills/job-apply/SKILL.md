@@ -312,7 +312,8 @@ Write `reports/applications/YYYY-MM-DD.md` (create the directory when missing), 
 ```markdown
 # Applications — YYYY-MM-DD
 
-| # | Company | Title | ATS | Status | Filled at | Link | Notes |
+| # | Company | Title | ATS | Status | Applied at | Link | Notes |
+| 1 | Example GmbH | Senior Frontend Engineer | Greenhouse | Submitted | 21:48 | [Open](applyUrl) | confirmation received |
 |---|---|---|---|---|---|---|---|
 ```
 
