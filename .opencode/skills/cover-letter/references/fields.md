@@ -39,7 +39,6 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `language` | yes | from the JD | `en` or `de`; must equal `jd_language` |
 | `jd_language` | yes | from the report row | `English` / `German` / `Other` / `Unknown`; `Other`/`Unknown` → `en` |
 | `company` | yes | dynamic | recipient block |
-| `company_short` | yes | dynamic | name used in P1; strip `GmbH`, `AG`, `SE`, `KG` |
 | `role` | yes | dynamic | gender suffixes removed automatically |
 | `company_street` | no | dynamic | only when known |
 | `company_city` | yes | dynamic | city only, never `Hannover region` |
