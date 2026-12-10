@@ -9,6 +9,10 @@ for d in "$HOME"/.nvm/versions/node/*/bin; do PATH="$d:$PATH"; done
 export PATH
 export LANG="${LANG:-en_US.UTF-8}"
 
+# Never let an OpenCode self-update restart the background service mid-run: the
+# restart SIGTERMs the running session (see the 2026-12-10 job-search incident).
+export OPENCODE_DISABLE_AUTOUPDATE=1
+
 # Keep the system awake while this run is active.
 # This cannot wake a Mac that is already asleep; it only prevents sleep during the run.
 caffeinate -i -s -w $$ >/dev/null 2>&1 &
