@@ -13,6 +13,12 @@ for d in "$HOME"/.nvm/versions/node/*/bin; do PATH="$d:$PATH"; done
 export PATH
 export LANG="${LANG:-en_US.UTF-8}"
 
+# An OpenCode self-update restarts the background service (reason=version-mismatch)
+# and sends SIGTERM to every running session, which kills this run with
+# "Error: Transport: ECONNRESET". A scheduled run must never trigger or take part
+# in an upgrade; see the 2026-12-10 incident in the run log.
+export OPENCODE_DISABLE_AUTOUPDATE=1
+
 # Keep the system awake while this run is active.
 # This cannot wake a Mac that is already asleep; it only prevents sleep during the run.
 caffeinate -i -s -w $$ >/dev/null 2>&1 &
@@ -313,6 +319,47 @@ LINKEDIN_APPLY_PROMPT="Run today's LinkedIn APPLY phase only (JOB_HUNTER_PHASE=a
 INDEED_DISCOVERY_PROMPT="Run today's Indeed DISCOVERY phase only (JOB_HUNTER_PHASE=discovery). Load job-discovery and follow steps 1-3 exactly, scoping this pass to Indeed: process only the Indeed source and never open LinkedIn Jobs or the LinkedIn feed in this phase. Use platforms.Indeed.search exactly as configured (queryMode, searchTitles, lookbackHours, filters), run the three steps in order, and write the job-audit table. Your report file for this run is reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md with start time ${RUN_HUMAN}: create it fresh, never merge another run's file, and put the short run header (run id, time range, sources, scope) at the top. Every job in the most recent earlier run's job-audit.md merged list is a hard skip (the 24-hour window makes older runs irrelevant): do not open it, do not list it, do not apply to it again; if the whole result set is already covered, report 0 new and stop. Before the first platform, load the previous run's job-audit.md merged list (fall back to its report.md tables only when the audit is missing) and write the duplicate-check result into job-audit.md and the run audit, not the report header; skip every vacancy listed there and never submit it again. Do NOT fill or submit in this phase: do not load job-apply; Apply controls may be opened only for read-only inspection. Do not upload or submit, and do not publish — a separate apply phase follows in a new session with a fresh context. Still finish the discovery work: click Save once on every matched posting when common.saveMatchedJobs is true, and generate a letter when common.isNeededCover is true; if an application form exposes a cover-letter field, job-apply generates that vacancy's JD-specific letter on demand. Record each JD's language in the report's JD language column for information only: it is never a match or exclusion criterion. Append a run audit entry with phase 'discovery', the real finishedAt, durationSeconds, matched count and reportPath, then stop. $SERIAL_RULE $STOP_RULE Report the report path, Indeed counts, matched count, cover letters written and limitations."
 INDEED_APPLY_PROMPT="Run today's Indeed APPLY phase only (JOB_HUNTER_PHASE=apply). Do not search and do not run discovery: do not load job-discovery, do not open Indeed search results, and do not create a new report. The run folder is reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP} and its report.md already contains this run's matched tables. Read that report and today's reports/applications/YYYY-MM-DD.md, then load job-apply and follow it for every matched Indeed row, including all confirmed agency/third-party rows, in report order: fill and submit every external form when applications.externalApply is true, always fill and submit Indeed Apply / Schnellbewerbung through job-apply section 4a, and never apply to the same vacancy twice across platforms. Skip a row already applied to on another platform. Apply to every matched job in one pass; a matched row that is still unstarted when you stop stays unstarted: never relabel it as blocked or skipped, never write a time-limit, next-round or 'not attempted' note — the coverage gate rejects such notes and the wrapper starts another apply pass for exactly those rows. If a letter exists, use only that vacancy's own JD-verified PDF. If a form exposes a cover-letter field and no letter exists, generate and verify it from that vacancy's saved JD before upload. Do not click Save: discovery already saved the matched postings. After filling each form and before Submit, run the job-apply §4c mandatory post-fill verification: read every value back, record 'verification' in fields.json, and require every item to be pass. The phone country selector must match applicant.phoneCountryCode; if the configured code cannot be selected, block that job and do not submit. After the last application, update the report: move every submitted row to the Submitted section, renumber the remaining rows, refresh the summary counts, set the report's Time line to the real end, and rebuild the independent 'Blocked / needs your answer' section from the root help.json. Append a run audit entry with phase 'apply', the real finishedAt, durationSeconds and reportPath. Publish this run's report to common.reportRepo in that repo's day folder reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md. When everything is done, $SERIAL_RULE $STOP_RULE Report the report path, Indeed counts, applications filled/submitted/blocked, today's help.json questions, jobs skipped because they were already applied to, publish status and limitations."
 
+# The discovery session writes report.md at the very end. A CLI transport error
+# (server restart, upgrade, network drop) kills the front-end while the
+# server-side session often keeps working and finishes the same run minutes later.
+# Waiting for the report instead of reading "0 matched" from a missing file is what
+# keeps the apply phase alive; on 2026-12-10 the missing file skipped it entirely.
+report_ready() {
+  local folder="$1"
+  local report="$folder/report.md"
+  [ -f "$report" ] || return 1
+  python3 - "$report" <<'PY'
+import re
+import sys
+text = open(sys.argv[1], encoding="utf-8").read()
+sys.exit(0 if re.search(r"\|\s*(?:匹配|Matched|Matches)\s*\|\s*\d+\s*\|", text) else 1)
+PY
+}
+
+wait_for_report() {
+  local folder="$1"
+  local timeout="${2:-900}"
+  local waited=0
+  [ -n "$folder" ] || return 1
+  report_ready "$folder" && return 0
+  # Nothing can be written into a folder that was never created; do not sit on it
+  # for the full timeout, the session has to create the folder first.
+  if [ ! -d "$folder" ] && [ "$timeout" -gt 120 ]; then
+    timeout=120
+  fi
+  print -r -- "=== $(date) report not complete yet ($folder); waiting up to ${timeout}s (discovery CLI may have been restarted) ===" >> "$LOG"
+  while [ "$waited" -lt "$timeout" ]; do
+    sleep 10
+    waited=$((waited + 10))
+    if report_ready "$folder"; then
+      print -r -- "=== $(date) report appeared after ${waited}s ===" >> "$LOG"
+      return 0
+    fi
+  done
+  print -r -- "=== $(date) report still missing after ${waited}s ===" >> "$LOG"
+  return 1
+}
+
 report_matched() {
   local folder="$1"
   local report="$folder/report.md"
@@ -334,9 +381,18 @@ elif [ "$APPLICATIONS_ENABLED" != "true" ]; then
   print -r -- "=== $(date) phase linkedin/apply skipped: applications.enabled is false ===" >> "$LOG"
 else
   folder="$(run_folder)"
+  wait_for_report "$folder" "${JOB_HUNTER_REPORT_WAIT:-900}" || true
   matched="$(report_matched "$folder")"
   print -r -- "=== $(date) phase linkedin discovery matched=${matched:-0} ===" >> "$LOG"
-  if [ "${matched:-0}" -gt 0 ] 2>/dev/null; then
+  if [ -n "$folder" ] && [ -f "$folder/report.md" ] && [ "$linkedin_code" -ne 0 ]; then
+    print -r -- "=== $(date) phase linkedin discovery CLI exited $linkedin_code but the report is complete; continuing with apply ===" >> "$LOG"
+    linkedin_code=0
+  fi
+  if [ -z "$folder" ] || [ ! -f "$folder/report.md" ]; then
+    print -r -- "=== $(date) phase linkedin incomplete: discovery wrote no report (exit $linkedin_code); apply phase not started ===" >> "$LOG"
+    mark_incomplete "$folder" linkedin
+    linkedin_code=1
+  elif [ "${matched:-0}" -gt 0 ] 2>/dev/null; then
     apply_start="$(date +%s)"
     run_phase linkedin "${LINKEDIN_APPLY_PROMPT}" "Job Hunter LinkedIn Apply" apply
     apply_code=$?
@@ -370,9 +426,14 @@ elif [ "$APPLICATIONS_ENABLED" != "true" ]; then
   print -r -- "=== $(date) phase indeed/apply skipped: applications.enabled is false ===" >> "$LOG"
 else
   folder="$(run_folder)"
+  wait_for_report "$folder" "${JOB_HUNTER_REPORT_WAIT:-900}" || true
   matched="$(report_matched "$folder")"
   print -r -- "=== $(date) phase indeed discovery matched=${matched:-0} ===" >> "$LOG"
-  if [ "${matched:-0}" -gt 0 ] 2>/dev/null; then
+  if [ -z "$folder" ] || [ ! -f "$folder/report.md" ]; then
+    print -r -- "=== $(date) phase indeed incomplete: discovery wrote no report (exit $indeed_code); apply phase not started ===" >> "$LOG"
+    mark_incomplete "$folder" indeed
+    indeed_code=1
+  elif [ "${matched:-0}" -gt 0 ] 2>/dev/null; then
     apply_start="$(date +%s)"
     run_phase indeed "${INDEED_APPLY_PROMPT}" "Job Hunter Indeed Apply" apply
     apply_code=$?
