@@ -86,6 +86,7 @@ Phase 2 is separate from daily LinkedIn discovery and never runs automatically.
 - `.opencode/skills/cover-letter/SKILL.md` — vacancy-specific cover-letter generation and PDF rendering.
 - `.opencode/skills/company-research/SKILL.md` — Phase 2: company research, role analysis and interview preparation.
 - `.opencode/skills/linkedin-feed-review/SKILL.md` and `linkedin-feed-jobs/SKILL.md` — optional LinkedIn feed workflows (disabled by default).
+- `.opencode/skills/report-cleanup/SKILL.md` — report cleanup and retention.
 
 The skills are capabilities used by the Primary Agent, not separate workflows you need to coordinate manually.
 
