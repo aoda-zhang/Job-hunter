@@ -188,7 +188,7 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 
 去重和审计不再依赖旧的全局 `reports/job-index.json`。每轮的 `job-audit.md` 保存本轮跨平台合并结果；下一轮使用最近一次 Job Search run 的 merged list 检查重复，投递历史则由 `reports/applications/YYYY-MM-DD.md` 等记录辅助核对。`reports/runs/YYYY-MM-DD.jsonl` 记录每轮的平台结果数、停止原因和计数。旧的 `reports/job-index.json` 仅作为历史文件，不再读取或写入。
 
-只要对 Agent 说「X 我投了」，它就会写入 `appliedOn`，之后每次运行都会跳过该职位。
+只要对 Agent 说「X 我投了」，它就会把 `appliedOn` 写入当天的投递日志；当天后续运行会据此跳过该职位。默认不扫描更早日期的投递日志（`common.dedupe.checkAppliedHistory: false`）。
 
 ## 8. 面试准备（第二阶段）
 
