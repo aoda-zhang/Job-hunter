@@ -12,7 +12,7 @@ English letter. The CV is never translated. `common.preferredReportLanguage` is
 the report language only and never decides the letter language. A JD recorded as
 `Other` or `Unknown` falls back to English and the reason is recorded.
 
-One page, four paragraphs. German: 220–300 words recommended, 200–350 allowed. English: 200–280 words recommended, 200–306 allowed. The page geometry is the hard limit: the renderer refuses a letter whose closing and signature would cross the DIN 5008 bottom margin.
+One page, four paragraphs. German: 250–300 words recommended, 220–350 allowed. English: 200–280 words recommended, 200–306 allowed. The page geometry is the hard limit: the renderer refuses a letter whose closing and signature would cross the DIN 5008 bottom margin.
 
 This file is the index. Read only the reference the current step needs.
 
@@ -72,7 +72,8 @@ This file is the index. Read only the reference the current step needs.
 | P3 — company-specific interest and potential contribution | dynamic (`contribution`) |
 | P4 — practical details | fixed except for the relocation city; A2 sentence is conditional |
 
-P1 uses a fixed sentence structure; job channel, one JD-classified responsibility phrase and verified company business/product context are dynamic. The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`, `P4`, `SUBJECT`, `CLOSING`). The A2 sentence is controlled by
+P1 uses a fixed sentence structure; job channel, one JD-classified responsibility phrase and verified company business/product context are dynamic. The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
+`P4`, `SUBJECT`, `CLOSING`). The A2 sentence is controlled by
 `jd_requires_fluent_german`. The checker enforces language consistency.
 
 ## Hard rules
@@ -149,6 +150,9 @@ P1 uses a fixed sentence structure; job channel, one JD-classified responsibilit
 
 - `scripts/render.py` — DIN 5008 layout, per-language templates, immutable P2,
   one-page and word-limit enforcement.
+- `scripts/ensure_pdf.py` — apply-time check: reuses the existing PDF when it is
+  at least as new as `cover-letter.json`, otherwise renders that JSON once and
+  prints `reused <pdf>` / `rerendered <pdf>`.
 - `scripts/check_letter.py` — language/JD-language match, required fields, word
   count, grammar gate, banned phrases, language purity, previous employers,
   repeated phrases, P1/P3 checks.
