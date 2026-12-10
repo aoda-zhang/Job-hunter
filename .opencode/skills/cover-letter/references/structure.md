@@ -1,118 +1,90 @@
-# Cover letter structure (fixed skeleton)
+# Cover letter structure
 
-One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
-language: English or German. German: 220–300 words recommended, 200–350
-allowed. English: 200–280 words recommended, 200–306 allowed. The layout, not
-the word count, is the hard limit: closing and signature must stay inside the
-2.0 cm bottom margin, and the fixed German paragraphs are longer than the
-English ones, so German P3 is far shorter (see the per-language P3 budgets
-below). The header, P1, P2, P4 and closing are fixed per language, with P1's job channel, JD-responsibility classification and company business/product context dynamic. P2 is identical across applications. P3 is company- and JD-specific. The relocation city is the only P4 variable; the A2 sentence is conditional.
+One-page A4 letter in DIN 5008 format, written in the JD's language. Use four
+paragraphs. Word budgets: German 220–300 recommended (200–350 allowed);
+English 200–280 recommended (200–306 allowed). The renderer enforces the
+actual page and word limits.
 
 ## Fixed vs dynamic
 
-| Part | Fixed / dynamic | Rule |
-|---|---|---|
-| Header, date, margins, signature | fixed | from `cover-letter-personal.json` and config |
-| Company, short name, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
-| Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
-| P1 — professional positioning + JD responsibility + company context | fixed structure; job channel, one classified JD responsibility and verified company context are dynamic |
-| P2 — proof | fixed per language | The complete Manulife delivery, AI workflow and open-source project paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
-| P3 — company-specific interest and potential contribution | dynamic | researched company context, why it interests you, and the broad value you could contribute |
-| P4 — practical details | fixed except for relocation city | The A2 sentence is included only when fluent German is explicitly required. |
+| Part | Rule |
+|---|---|
+| Header, date, margins, signature | Fixed by the personal data and renderer |
+| Company, role, city, salutation | Dynamic; use the JD details and the formats below |
+| P1 | Fixed sentence structure; job channel, one JD-classified responsibility phrase and verified company business/product context are dynamic |
+| P2 | Fixed per language; inserted verbatim and identical across applications |
+| P3 | Dynamic; company-specific interest and potential contribution |
+| P4 | Fixed; relocation city is dynamic and the A2 sentence is conditional |
 
 ## Paragraph formulas
 
-Both languages share one structure. The fixed skeleton lives in `render.py`;
-`{…}` are the JSON fields. All dynamic fields are written in the letter language.
+The fixed text is implemented in `scripts/render.py`. Keep this reference
+synchronized with the renderer. Write every dynamic value in the letter
+language.
 
 ### English (`language: "en"`)
 
-**P1 (fixed structure; job channel, JD-responsibility category and company context are dynamic)**
+**P1**
 
 > I came across the position on {job_channel}. As a Senior Software Engineer with 9 years of experience in full-stack development, I’d like to take care of your {job_responsibility} and contribute to the sustainable success of your {company_business_or_product}.
 
-**P2 (fixed, approximately 100 words)**
+**P2 — fixed**
 
 > At Manulife, I deliver core investment transaction modules end-to-end using React and Node.js for a platform serving millions of investors and advisers across 5 markets. Alongside this, I built a multi-agent engineering workflow powered by GitHub Copilot, integrating AI into the software development lifecycle. 3 teams subsequently adopted the workflow. Outside of work, I independently designed and built an open-source animal rescue platform end-to-end. So, I bring a profound understanding of the entire delivery pipeline and of scalable products. I put a strong emphasis on clean code, and I enjoy working in teams and pushing myself to get better every day.
 
-**P3 (7–8 lines, 60–85 words; 60–75 when the A2 sentence applies; see `p3-guidance.md`)**
+**P3 — 60–85 words; 60–75 when the A2 sentence applies**
 
 > {contribution}
 
-**P4 (fixed; relocation city is dynamic)**
+**P4**
 
 > I have a valid work permit for Germany and do not require visa sponsorship. My notice period is 30 days, and I am willing to relocate to {relocation_city}. Thank you for considering my application. I would be happy to discuss how I can contribute to your engineering team.
 
-Optional A2 sentence: `My German is currently at A2 level, and I am actively improving it.`
+When applicable, insert: `My German is currently at A2 level, and I am actively improving it.`
 
-Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
-`Kind regards` · date `6 December 2026`.
+Subject: `Application as {role}` · Salutation: `Dear {contact_name},` ·
+Closing: `Kind regards` · Date: `6 December 2026`.
 
 ### German (`language: "de"`)
 
-**P1 (fixed structure; job channel, JD-responsibility category and company context are dynamic)**
+**P1**
 
 > Ich bin über {job_channel} auf die Stelle aufmerksam geworden. Als Senior Software Engineer mit 9 Jahren Erfahrung in der Full-Stack-Entwicklung möchte ich mich um Ihre {job_responsibility} kümmern und zum nachhaltigen Erfolg Ihrer {company_business_or_product} beitragen.
 
-**P2 (fixed, German equivalent, approximately 100 words)**
+**P2 — fixed**
 
 > Bei Manulife entwickle und liefere ich mit React und Node.js zentrale Investment-Transaktionsmodule für eine Plattform, die Millionen von Anlegern und Beratern in 5 Märkten bedient – von Anfang bis Ende. Parallel dazu habe ich einen Multi-Agenten-Workflow auf Basis von GitHub Copilot entwickelt, der KI in den gesamten Softwareentwicklungszyklus integriert. Drei Teams haben den Workflow anschließend übernommen. Neben meiner Arbeit habe ich eigenständig eine Open-Source-Plattform zur Tierrettung von der Konzeption bis zur Umsetzung entwickelt. Damit bringe ich ein fundiertes Verständnis für den gesamten Softwarebereitstellungsprozess und skalierbare Produkte mit. Ich lege großen Wert auf sauberen Code, arbeite gerne im Team und strebe danach, mich jeden Tag weiterzuentwickeln.
 
-**P3 (3–4 lines, 30–45 words; 25–35 when the A2 sentence applies; see `p3-guidance.md`)**
+**P3 — 30–45 words; 25–35 when the A2 sentence applies**
 
 > {contribution}
 
-**P4 (fixed; relocation city is dynamic)**
+**P4**
 
 > Ich verfüge über eine gültige Arbeitserlaubnis für Deutschland und benötige kein Visum-Sponsoring. Meine Kündigungsfrist beträgt 30 Tage, und ich bin bereit, nach {relocation_city} umzuziehen. Vielen Dank für die Berücksichtigung meiner Bewerbung. Ich freue mich darauf, mit Ihnen zu besprechen, wie ich Ihr Engineering-Team unterstützen kann.
 
-Optional A2 sentence: `Meine Deutschkenntnisse liegen derzeit auf A2-Niveau, und ich verbessere sie aktiv.`
+Wenn zutreffend, einfügen: `Meine Deutschkenntnisse liegen derzeit auf A2-Niveau, und ich verbessere sie aktiv.`
 
-Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
-`Herr`/`Frau`) · closing `Mit freundlichen Grüßen` · date `6. Dezember 2026`.
+Betreff: `Bewerbung als {role}` · Anrede: `Guten Tag {contact_name},`
+(ohne `Herr`/`Frau`) · Grußformel: `Mit freundlichen Grüßen` ·
+Datum: `6. Dezember 2026`.
 
-### P1 scope — JD-based responsibility classification
+## Structural constraints
 
-P1 uses a fixed sentence structure. Only the job channel, one responsibility phrase selected from the JD, and the company's business/product context are dynamic. Do not repeat the job title or company name in P1; the role is already shown in the application subject and the company appears in the recipient block.
+- **P1:** Do not repeat the job title or company name; both already appear in
+  the subject/recipient block. Use exactly one responsibility phrase and the
+  verified company context. Follow the classification in
+  `references/jd-analysis.md`; ensure the German business/product value fits
+  grammatically after `Ihrer`.
+- **P2:** Never select, score, map, rewrite, shorten, omit or tailor it to the
+  JD. The renderer inserts the complete language-specific paragraph verbatim.
+- **P3:** Keep it company-specific and follow
+  `references/p3-guidance.md`. Do not duplicate its research or writing rules
+  here.
+- **P4:** Keep the practical details fixed; only the relocation city varies.
+  Include the A2 sentence only when fluent German is explicitly required.
 
-Follow the three-category responsibility classification in `references/jd-analysis.md`; do not duplicate those rules here. For `company_business_or_product`, use the verified company business/product context and ensure the German value is grammatically compatible with `Ihrer {company_business_or_product}`.
-
-P1 must not include a duplicated job title/company name, technology lists, project evidence, metrics or additional motivation. Keep company-specific interest and detailed value discussion in P3.
-- No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
-  want next”.
-- P2 is immutable: do not select, score, map, rewrite, shorten, omit or tailor
-  any part of it based on the JD. The renderer inserts the complete language-
-  specific paragraph verbatim. It is not part of JD-alignment evaluation.
-- P3 is one company-specific paragraph following Company Context →
-  Company-specific Interest → Potential Contribution. Keep research to
-  approximately 3–5 minutes: inspect one relevant official company website page
-  and the JD context, then stop when there is enough information to write. Do
-  not consult the CV, seek additional sources, list technologies, repeat P2
-  evidence or invent company pain points. Name the company and include a
-  concrete detail that would not survive a company-name swap. See
-  `p3-guidance.md` for the lightweight research process and examples.
-
-## Transitions
-
-- P1 → P2: P2 starts with the fixed investment-transaction experience paragraph; no transition
-  phrase or JD-specific selection is generated.
-- P2 → P3: P3 opens with a concrete company-context detail, then explains the
-  specific interest and potential contribution. The transition is created by
-  moving from the fixed candidate evidence in P2 to the employer-specific
-  context in P3; do not force a technical-value opening.
-- P3 → P4: P4 contains the fixed practical details.
-
-The four paragraphs must read as one argument: positioning → fixed proof → company-specific interest/value → logistics. A paragraph that works after swapping the company name is too generic.
-
-## Page geometry (DIN 5008 Form B)
-
-| Margin | Value | Enforced by |
-|---|---|---|
-| left | 2.5 cm | `LEFT` |
-| right | 2.0 cm | `RIGHT` |
-| top | 4.5 cm letterhead zone (sender block sits in it) | `SENDER_Y` / address field |
-| bottom | 2.0 cm minimum | pre-flight check in `render.py` |
-
-The renderer measures the four paragraphs before drawing and raises an error when
-the closing and signature would cross the bottom margin; it never lets the
-signature slide into the margin. `render.py` also refuses more than one page.
+The paragraphs should read as one progression: professional positioning →
+fixed candidate evidence → company-specific interest and contribution →
+practical details. P3 provides the transition from the fixed evidence in P2 to
+the employer-specific context; do not add a separate transition sentence.
