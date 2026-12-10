@@ -6,7 +6,6 @@
     "language",
     "jd_language",
     "company",
-    "company_short",
     "role",
     "company_city",
     "core_tech",
@@ -37,10 +36,6 @@
     "company": {
       "type": "string",
       "description": "Company name, used in the recipient block."
-    },
-    "company_short": {
-      "type": "string",
-      "description": "Legacy compatibility field for existing letter data; not used in P1."
     },
     "role": {
       "type": "string",
