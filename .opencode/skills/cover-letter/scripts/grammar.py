@@ -29,7 +29,7 @@ from pathlib import Path
 JAVA_DIRS = ("/opt/homebrew/opt/openjdk/bin", "/usr/local/opt/openjdk/bin")
 
 # LanguageTool categories worth failing on. TYPOS is excluded: proper nouns and
-# tech terms (Gofore, NestJS, PawHaven, Vercel, deploybaren) are always flagged.
+# tech terms (Gofore, NestJS, Vercel, deploybaren) are always flagged.
 REPORTED_CATEGORIES = {
     "GRAMMAR", "PUNCTUATION", "CASING", "TYPOGRAPHY", "REDUNDANCY", "COMPOUNDS",
 }
