@@ -12,7 +12,6 @@ that language — the renderer assembles, it does not translate.
   "language": "de",
   "jd_language": "German",
   "company": "Gofore",
-  "company_short": "Gofore",
   "role": "Software Engineer",
   "company_city": "Hannover, Germany",
   "core_tech": "React, TypeScript, Node.js",
@@ -40,7 +39,6 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `language` | yes | from the JD | `en` or `de`; must equal `jd_language` |
 | `jd_language` | yes | from the report row | `English` / `German` / `Other` / `Unknown`; `Other`/`Unknown` → `en` |
 | `company` | yes | dynamic | recipient block |
-| `company_short` | yes | legacy | retained only for compatibility with existing letter data; not used in P1 |
 | `role` | yes | dynamic | gender suffixes removed automatically |
 | `company_street` | no | dynamic | only when known |
 | `company_city` | yes | dynamic | city only, never `Hannover region` |
