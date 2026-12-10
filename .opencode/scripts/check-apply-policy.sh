@@ -4,7 +4,7 @@ set -u
 setopt NULL_GLOB
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-CONFIG="$REPO/job-hunter.config.json"
+CONFIG="${JOB_HUNTER_CONFIG:-$REPO/job-hunter.config.json}"
 
 if [ ! -f "$CONFIG" ]; then
   print -u2 -- "apply-policy: config not found: $CONFIG"
