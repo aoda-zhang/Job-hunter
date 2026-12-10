@@ -20,7 +20,6 @@
     "seniority": {
       "include": []
     },
-    "thirdPartyPostings": "separate",
     "skipPreviousReport": true,
     "searchTitles": [
       "Frontend Engineer",
@@ -132,11 +131,7 @@
   "applications": {
     "enabled": false,
     "externalApply": false,
-    "easyApply": {
-      "enabled": false
-    },
     "scope": "matched",
-    "excludeThirdParty": true,
     "requireNoAccount": true,
     "requireExternalRedirect": true,
     "screening": {
