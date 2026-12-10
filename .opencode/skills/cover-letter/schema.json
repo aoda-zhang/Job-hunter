@@ -6,9 +6,11 @@
     "language",
     "jd_language",
     "company",
+    "company_short",
     "role",
     "company_city",
     "core_tech",
+    "source",
     "job_channel",
     "job_responsibility",
     "company_business_or_product",
@@ -187,6 +189,10 @@
     "jd_unverified": {
       "type": "string",
       "description": "Reason the JD could not be verified (page blocked, reused template not confirmed). The alignment gate fails when set."
+    },
+    "source": {
+      "type": "string",
+      "description": "Where the role was found (LinkedIn, referral). Retained for compatibility with existing workflows."
     }
   }
 }
