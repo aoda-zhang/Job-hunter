@@ -278,7 +278,9 @@ def read_only_external_inspection(info):
     fields = info["fields"]
     return (
         norm(fields.get("applyType")) == "external"
+        and norm(fields.get("applyStatus")) == "inspected"
         and norm(fields.get("applyForm")) in {"inspected", "blocked"}
+        and bool(fields.get("applyInspectedAt"))
         and bool(fields.get("applyUrl"))
         and bool(fields.get("applyChannel"))
     )
