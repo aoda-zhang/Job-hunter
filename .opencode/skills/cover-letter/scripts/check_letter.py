@@ -227,7 +227,7 @@ def main() -> int:
         else {"end-to-end-bereitstellung", "restful-backend-server", "frontend-anwendungen"}
     )
     check(job_responsibility in allowed_responsibilities,
-          "P1 responsibility uses one of the three approved language-specific phrases")
+          "P1 responsibility phrase is approved for the letter language")
     check(bool(p1) and bool(job_channel := clean(data.get("job_channel")).lower()) and job_channel in p1,
           "P1 job channel matches the input field")
     check(bool(p1) and bool(job_responsibility) and job_responsibility in p1,
