@@ -63,7 +63,7 @@ Record `easyApply` (`yes` / `no` / `unknown`), `applyType` (`easy_apply` / `exte
 - `easy_apply` — record `easyApply: Yes` and `applyType: easy_apply`; the modal belongs to `job-apply`. **Discovery never types, uploads or submits.**
 - `external` — click Apply once, confirm the destination leaves the platform, and inspect the employer form read-only: ATS, host, final `applyUrl`, blockers and every field into `fields.json`. `job-apply` files it after the report; an unanswered field/question is written by `job-apply` as `blocked: <reason>` in `fields.json` plus one `help.json` entry (`kind: "field"`, `status: "open"`), while objective blockers go only to `fields.json` and the applications log.
 - `email` — when the JD explicitly says to apply by email (e.g. `schick uns eine Mail an …`, `send your CV to …`, `apply via email`), record `applyEmail: <address>` and the exact instruction in `fields.json`, and add a concise note in `common.preferredReportLanguage` stating that direct email application is available, including the exact address and required materials. This is an extra note: it does not change the apply decision or replace the normal apply control/channel.
-- `unknown` — do not click; record it and leave the row for the user.
+- `unknown` — record it and leave channel resolution to the apply pass, which must inspect this vacancy's own Apply control before assigning an outcome.
 
 The daily report carries only the short `Apply form` status, never a field table.
 
