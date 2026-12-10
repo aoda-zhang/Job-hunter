@@ -19,6 +19,16 @@ with open(sys.argv[1], encoding="utf-8") as fh:
     config = json.load(fh)
 
 applications = config.get("applications") or {}
+common = config.get("common") or {}
+obsolete = []
+if "easyApply" in applications:
+    obsolete.append("applications.easyApply")
+if "excludeThirdParty" in applications:
+    obsolete.append("applications.excludeThirdParty")
+if "thirdPartyPostings" in common:
+    obsolete.append("common.thirdPartyPostings")
+if obsolete:
+    raise SystemExit("apply-policy: remove obsolete config keys: " + ", ".join(obsolete))
 if not isinstance(applications.get("enabled"), bool):
     raise SystemExit("apply-policy: applications.enabled must be a boolean")
 if not isinstance(applications.get("externalApply"), bool):
