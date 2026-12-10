@@ -13,7 +13,6 @@ that language — the renderer assembles, it does not translate.
   "jd_language": "German",
   "company": "Gofore",
   "company_short": "Gofore",
-  "company_short": "Gofore",
   "role": "Software Engineer",
   "company_city": "Hannover, Germany",
   "core_tech": "React, TypeScript, Node.js",
