@@ -16,9 +16,9 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 
 ```json
 {
-  "first_name": "Qi",
-  "last_name": "Zhang",
-  "email": "zhangqi20031994@gmail.com",
+  "first_name": "<configured first name>",
+  "last_name": "<configured last name>",
+  "email": "<configured email>",
   "phone": "<configured phone>",
   "city": "<configured city>",
   "salary_expectation": "",
