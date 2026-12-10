@@ -243,7 +243,7 @@ reports/interviews/                               第二阶段产出
 | 结果太多 | 收紧 `jobTitles`/关键词，限制 `common.workModes` 或 `common.employmentTypes`，或补充 `common.locations`。 |
 | 只想临时改一次条件 | 直接在对话里说。Agent 只对本次运行生效，不会改写你的配置。 |
 | 日报没有推送 | 检查 `common.reportRepo` 地址和该远程仓库的 Git 凭据。本地日报会保留。 |
-| 第二天会不会重复投同一个岗位 | 只要你登记过就不会。说「X 我投了」，索引会记下日期，之后运行直接跳过；出现过的重复职位也会标 `[reported MM-DD]`。 |
+| 第二天会不会重复投同一个岗位 | 只要你登记过就能减少重复投递。说「X 我投了」，当天投递日志会记录 `appliedOn`，当天后续运行会据此跳过；默认不扫描更早日期的投递日志（`common.dedupe.checkAppliedHistory: false`）。同一岗位在本轮或跨平台出现时，仍会按公司、职位和城市规则标记重复。 |
 | 同一岗位出现两个 job ID | 标 `⚠️ possible duplicate`；其中一个已投递时标 `⚠️ possibly applied MM-DD`。不会自动合并或删除。 |
 | 怎么知道有没有漏岗位 | 审计日志记录各平台显示的结果总数（页面提供时）、翻页数和停止原因。数量对不上说明是该平台的排序或结果上限造成的，而不是静默失败。任何工具都无法保证 100% 覆盖；每周跑一次 7 天窗口是兜底。 |
 | 怎么改每天的运行时间 | 修改 `job-hunter.config.json` 里的 `schedules.linkedinJobSearch.times`，然后运行 `.opencode/scripts/apply-schedule.sh`，或直接让 Agent 改。空数组会关闭任务；只改配置不会改变 launchd。 |
