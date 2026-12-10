@@ -1,165 +1,150 @@
-# P3 — Company-specific interest and potential contribution
+# P3 — Hybrid company alignment and potential contribution
 
-P3 is the company-research paragraph. Its purpose is to show that the application
-is directed at this particular company: what the company does, what specifically
-interests the candidate about that work, and what broad value the candidate
-would be interested in contributing.
+P3 uses a fixed personal Foundation followed by two dynamic, evidence-led
+sentences. Its purpose is to connect the candidate's established capabilities
+to this specific company's product or business and this specific role.
 
-**P3 is not a second CV paragraph.** Do not consult the CV when researching or
-drafting it. P2 is fixed and already carries the candidate's evidence. P3 must
-not repeat P2 projects, achievements, metrics or proof points. Do not add a
-technology-stack list or specific technical claims. Keep the contribution at
-the level of business, product, workflow, engineering-team or customer value.
+**P3 is not a second CV paragraph.** P2 remains immutable in the rendered
+letter. The model may use the three capability anchors derived from P2 to
+select a relevant value direction, but must not repeat P2 projects, employers,
+achievements, metrics, proof points or technology details in P3.
 
-## 1. Required structure
+## 1. Immutable Foundation + two dynamic sentences
 
-Use this sequence:
+P3 has exactly three sentence functions:
 
-**Company Context → Company-specific Interest → Potential Contribution**
+1. **Fixed Foundation — never rewrite, translate freely, or tailor.**
+   - English: "I am particularly interested in building software products that solve complex business problems through thoughtful engineering and a strong focus on user needs."
+   - German: "Ich interessiere mich besonders für Softwareprodukte, die komplexe geschäftliche Probleme durch durchdachte technische Ansätze und einen klaren Fokus auf Nutzerbedürfnisse lösen."
+2. **Dynamic Company Alignment — Sentence 2.** Name the company and identify a concrete, verified aspect of its product, service, customer environment, operating model or domain. Explain why that aspect is interesting. This sentence must be grounded in the official company source and must connect naturally to the Foundation.
+3. **Dynamic Potential Contribution — Sentence 3.** Explain the broad product, workflow, customer or engineering value that could be contributed in this specific role. Connect it to the selected capability anchor(s), the company's verified context and the JD's actual responsibilities. Describe potential future value; do not claim results already achieved at this company.
 
-1. **Company Context** — identify a concrete, verified aspect of the company's
-   business, product/service, customers, operating model or domain. Do not write
-   a generic company introduction or an encyclopedia sentence.
-2. **Company-specific Interest** — explain which aspect of that context is
-   genuinely interesting: for example, the problem the product addresses, the
-   kind of workflows it enables, the customer environment it serves, or the
-   company's approach to building and delivering software.
-3. **Potential Contribution** — connect that interest to a broad value you could
-   help create, such as simpler workflows, less manual effort, reliable and
-   compliant processes, better product quality, improved developer experience
-   or effective delivery in complex customer environments.
+The English and German Foundation strings above are immutable constants.
+Do not ask the model to paraphrase them. The two dynamic sentences must be
+written directly in the JD's language.
 
-The three functions can be combined naturally in 2–4 sentences. Do not force
-three visibly separate sentences or use a fill-in-the-blank formula.
+**Length budget:** English 60–85 words (60–75 when the A2 sentence is included
+in P4); German 30–45 words (25–35 with the A2 sentence). The renderer's DIN
+5008 bottom-margin check remains the hard page limit. If space is short,
+tighten only the two dynamic sentences; never alter the Foundation or fixed
+paragraphs.
 
-**Length budget.** The fixed paragraphs fill most of the page, and the German
-fixed text (P1, P2, P4) is longer than the English one, so P3 has to stay short:
+## 2. Capability Anchors — select one or two
 
-| Language | P3 length | With the A2 sentence in P4 |
-|---|---|---|
-| English | 60–85 words (7–8 lines) | 60–75 words |
-| German | 30–45 words (3–4 lines) | 25–35 words |
+The anchor definitions are fixed and grounded only in the immutable P2:
 
-A long role or company name in P1 can use one more line, so these are targets,
-not guarantees. The renderer's DIN 5008 bottom-margin check is the hard gate:
-if it asks for more room, cut P3, never the fixed paragraphs.
+| ID | Anchor | Capability represented | P2 evidence |
+|---|---|---|---|
+| A | Product Engineering | End-to-end delivery of complex product/business modules and maintainable product capabilities | Manulife investment transaction modules |
+| B | AI Integration | Applying AI to practical engineering workflows, automation and delivery efficiency | GitHub Copilot multi-agent engineering workflow |
+| C | Product Thinking | Independent product design, full-stack ownership and solving user needs | PawHaven |
 
-## 2. Lightweight research — 3–5 minutes
+Before drafting Sentence 2 or 3, select **one or two** anchors based on the
+company's verified business/product context and the JD's role responsibilities.
 
-The goal is to understand enough about this employer to write a specific
-paragraph, not to conduct a full company investigation. Keep research to
-approximately **3–5 minutes per letter**.
+Rules:
+- Selection is contextual, not hard-coded by industry. Sector examples are
+  hints only; never select an anchor from an industry label alone.
+- Do not select all three by default.
+- Do not force B into a role simply because the JD mentions AI.
+- Do not infer capabilities beyond the anchor definitions and their P2 evidence.
+- Record the selected IDs and a concise rationale in `p3_review`.
+- Anchor selection is an internal reasoning aid. Do not print anchor IDs,
+  rationale, or P2 evidence in the cover letter.
 
-1. **Official company website (about 1–2 minutes):** inspect the homepage or
-   just one relevant About, Product, Platform, Solutions, Industries or Services
-   page. Identify what the company does, what its product/service offers, or
-   which domain it operates in. Do not browse multiple pages when one page
-   already provides enough context.
-2. **Job description (about 1 minute):** use the relevant responsibilities,
-   team or product description to understand how this role relates to the
-   company's business or engineering work.
-3. **Draft P3 (about 1–2 minutes):** select one concrete company detail, explain
-   why it interests you, and connect it to one broad value you could contribute.
+The anchors are capability mappings, not permission to retell P2. For example,
+selecting A allows the P3 contribution to focus on dependable product
+capabilities; it does not allow mentioning Manulife or investment modules.
 
-**Stop researching as soon as the official website and JD provide enough
-reliable context to write P3.** Do not search for more sources just to collect
-additional facts.
+## 3. Research and evidence
 
-Use only these two source types by default: the official company website and
-the specific JD. Do not search customer stories, case studies, company news,
-press releases, blogs, LinkedIn posts or external coverage for routine
-applications. If the website provides limited information, use the clearest
-verified company detail available and the JD's role context; do not invent
-missing facts or prolong the research.
+Use the lightweight 3–5 minute process:
 
-Paraphrase the company's information naturally. Do not copy marketing slogans
-or infer an operational problem, customer segment, product capability or
-strategic priority that the available information does not support.
+1. Inspect one relevant page on the official company website (homepage, About,
+   Product, Platform, Solutions, Industries or Services).
+2. Read the relevant JD context to understand the role's relationship to the
+   company's product or business.
+3. Stop when those two sources provide enough evidence.
 
-## 3. What P3 must and must not contain
+Do not search customer stories, case studies, news, press releases, blogs,
+LinkedIn posts or external coverage for routine applications. Do not browse
+multiple official pages when one provides sufficient context.
 
-**Must contain**
-- The company name.
-- At least one concrete, verifiable detail about its business, product/service,
-  customers, domain or operating model.
-- A clear reason that this specific aspect interests the candidate.
-- A plausible, broad contribution connected to that context and the role.
+Record in `p3_review`:
+- `company_evidence`: a concise, source-faithful fact or short quotation
+  supporting Sentence 2;
+- `company_source_url`: the exact official company page URL;
+- `jd_role_evidence`: a short verbatim excerpt from the JD supporting the
+  role-specific contribution; `alignment.py` verifies it appears in `jd.txt`.
+- `anchor_rationale`: why the selected anchor(s) fit this company and role.
 
-**Must not contain**
-- CV lookup, CV-derived achievements or detailed employment/project history.
-- A second version of P2 or a summary of Manulife / PawHaven.
-- A list of programming languages, frameworks, platforms or other technologies.
-- Unsupported claims about the candidate's specialist experience.
+Do not invent company facts, customers, market position, product capabilities,
+business problems, strategic priorities or candidate experience. If the
+official site offers limited information, use the clearest verified detail and
+the JD's role context. If neither provides enough reliable context, stop and
+flag the research gap rather than fabricate a specific paragraph.
+
+## 4. Generation sequence
+
+1. Read the immutable Foundation for the JD language.
+2. Read the fixed A/B/C anchor definitions.
+3. Research the official company page and the JD.
+4. Select one or two anchors and record the rationale.
+5. Write Sentence 2: company name + verified company/product detail + genuine
+   reason for interest.
+6. Write Sentence 3: potential value tied to the selected anchor(s), company
+   context and JD responsibilities.
+7. Assemble the exact Foundation + Sentence 2 + Sentence 3.
+8. Run the P3 structural/provenance checks and the semantic review below.
+9. If review fails, regenerate **P3 only**. Do not alter P1, P2, P4, company
+   metadata, JD capture or any approved letter content.
+
+## 5. What P3 must and must not contain
+
+Must contain:
+- The exact immutable Foundation sentence in the JD's language.
+- The company name in the dynamic company-alignment sentence.
+- At least one concrete company detail traceable to the official source.
+- A clear reason that the specific detail interests the candidate.
+- A plausible contribution tied to the selected anchor(s) and JD role context.
+- Three sentences total: one fixed, two dynamic.
+
+Must not contain:
+- A second version of P2 or references to Manulife, PawHaven or GitHub Copilot.
+- P2 metrics or proof points (millions of investors, 5 markets, 3 teams).
+- A technology-stack list or repeated technical details from P1/P2.
+- CV-derived project history, achievements or unsupported specialist claims.
 - Invented company challenges or claims about what the company urgently needs.
-- Generic praise such as “I admire your innovative company” or “I align with
-  your focus” without explaining what the focus actually is.
-- Company-encyclopedia facts that do not explain interest or contribution
-  (founding year, office locations, employee count, generic company profile).
+- Generic praise without a specific company/product detail and reason.
+- Encyclopedia facts (founding year, office locations, employee count) unrelated
+  to the reason for interest or contribution.
 
-A broad domain reference may be used when it is part of the intended message
-(e.g. FinTech or e-commerce); it is not a licence to add specific experience
-claims or technology details.
+## 6. Semantic quality review — all must pass
 
-## 4. Reference examples
+Review the assembled P3 against the fixed P2, the official company evidence and
+the full JD:
 
-These are style and reasoning references, not fixed templates. Adapt the
-company facts and contribution to the evidence found for each employer.
+| Gate | Pass condition |
+|---|---|
+| Foundation integrity | Sentence 1 exactly matches the language-specific fixed sentence |
+| Company specificity | Sentence 2 names the company and contains a verifiable product/business detail |
+| Genuine interest | Sentence 2 explains why that specific detail is interesting |
+| Capability consistency | The value direction is supported by at least one selected P2 capability anchor |
+| Role relevance | Sentence 3 responds to actual responsibilities or product context in the JD |
+| No P2 repetition | No repeated project names, employers, metrics, proof points or detailed technologies |
+| No unsupported claims | No invented company facts, needs, candidate experience or achieved outcomes |
+| Natural flow | Foundation → company interest → potential contribution reads as one coherent argument |
 
-### Example A — Vestlane: business and workflow value
+A keyword overlap is not sufficient evidence of quality. The reviewer must
+check the meaning of the paragraph against all three sources. If any gate fails,
+regenerate only the two dynamic sentences (or the full P3 while preserving the
+immutable Foundation) and review again. Do not pass a paragraph merely because
+it shares vocabulary with `jd_requirements`.
 
-> Vestlane brings digital-native onboarding, compliance, and private fund operations together in a focused offering. This combination particularly interests me because it addresses important operational needs in private markets. I would welcome the opportunity to contribute to clear, dependable workflows that support this work.
+## 7. Reference example — Few&Far
 
-**Why it works:** it identifies Vestlane's offering, explains what is
-interesting about the private-markets context, and states a broad contribution.
-It makes no claims about the candidate's background or past achievements.
+> I am particularly interested in building software products that solve complex business problems through thoughtful engineering and a strong focus on user needs. Few&Far's ambition to rebuild the accounting stack as an AI-native platform particularly interests me because it applies AI to improve how accounting firms manage complex operational workflows. I would welcome the opportunity to contribute to product capabilities that make accounting processes more efficient, reliable and intuitive for their users.
 
-### Example B — Findr: engineering organisation and customer-delivery value
+This is a structure example, not a reusable company template. The second and
+third sentences must be re-researched and rewritten for every employer.
 
-> Findr focuses on building secure, scalable technology teams for complex environments. I find this model interesting because it connects engineering delivery with the specific needs of client organisations. I would welcome the opportunity to contribute to dependable delivery and strong product quality across these environments.
-
-**Why it works:** it focuses on Findr's operating model and client-delivery
-context, explains why that model is interesting, and states a broad value
-direction without relying on the candidate's CV, past experience or technology
-claims.
-
-## 5. Sector-specific value directions
-
-Use these only when supported by the company's actual business and the JD:
-
-- **FinTech / financial services:** clear and compliant workflows, trustworthy
-  customer journeys, operational efficiency, reliable financial processes.
-- **Healthcare:** dependable workflows, accessible services, coordination and
-  reliable handling of sensitive processes.
-- **Consumer / general internet products:** intuitive user experiences,
-  customer value, product quality and effective product iteration.
-- **B2B SaaS / enterprise software:** workflow efficiency, integration into
-  customer operations, usability and dependable service delivery.
-- **Consulting / software delivery firms:** adaptability across customer
-  environments, collaboration, delivery quality and understanding varied
-  business contexts.
-- **Security-conscious or regulated domains:** dependable processes, clarity,
-  compliance-aware workflows and customer trust.
-
-These are possible value directions, not claims about every company in a
-sector. Select only what the research supports.
-
-## 6. Final P3 review
-
-Before rendering, confirm:
-
-- [ ] Did I keep research to the official company website and the JD?
-- [ ] Did I stop once those sources provided enough context, within the 3–5 minute target?
-- [ ] Can I point to the source for the company/product/domain detail?
-- [ ] Does the paragraph explain why that detail interests the candidate?
-- [ ] Is the potential contribution connected to that specific context?
-- [ ] Does the paragraph name the company and clearly belong to this employer?
-- [ ] Did I avoid consulting the CV, repeating P2 or listing technologies?
-- [ ] Did I avoid inventing company problems or candidate experience?
-- [ ] Is the paragraph concise and within the P3 word budget in
-      `structure.md`?
-
-If the company name could be swapped with another employer without changing
-the paragraph's meaning, first check whether one relevant official website
-page or the JD contains a more specific detail. Do not launch broad additional
-research; if no stronger detail is available, use the clearest verified context
-and keep the wording factual.

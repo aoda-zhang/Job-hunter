@@ -27,25 +27,28 @@ This file is the index. Read only the reference the current step needs.
    `<letter dir>/jd.txt` — the alignment gate compares the letter against it.
    If the posting shows `… more` / `Show more` / `Mehr anzeigen`, click it
    before copying.
-2. **Research the company and prepare P3** → `references/p3-guidance.md`
-   Use the lightweight 3–5 minute process in `references/p3-guidance.md`:
-   inspect one relevant page on the official company website, then the relevant
-   JD context. Stop when these provide enough information. Build P3 from company
-   context, a specific reason for interest and the potential value you could
-   contribute. Do not conduct broad company research or consult the CV, list
-   specific technologies or repeat P2. Keep the two JD requirements as context
-   for relevance; never map them to or use them to select or assess P2.
+2. **Research and prepare hybrid P3** → `references/p3-guidance.md`
+   Follow its exact three-sentence structure: immutable language-specific
+   Foundation + dynamic Company Alignment + dynamic Potential Contribution.
+   Build the fixed A/B/C capability anchors from P2, then select one or two
+   using official company research and JD responsibilities. P2 remains verbatim
+   in the renderer; P3 may use its capability mapping but must never repeat its
+   employers, projects, metrics, achievements or technical proof. Record anchor
+   selection and evidence in `p3_review`. Review P3 semantically against P2,
+   official company evidence and the JD; regenerate P3 only when it fails.
 3. **P2 is fixed** → `references/structure.md`
    The renderer inserts the complete language-specific P2 verbatim. It is
    identical across applications in the same language and never changes based
-   on the JD. Do not rewrite, score, map, shorten or omit any part of P2.
+   on the JD. Do not rewrite, score against the JD, shorten or omit P2. The
+   separate A/B/C anchor definitions are derived from P2 and selected for P3.
 4. **Fill the JSON** → `references/fields.md`
    `language`, `jd_language`, `company`, `company_short`, `role`,
    `company_city`, `core_tech`, `source`, `jd_requires_fluent_german`,
    `contribution`, `jd_requirements`, `salutation`.
-   P2 is supplied entirely by the renderer and must never be generated or modified per application.
+   P2 is supplied entirely by the renderer and must never be generated or modified per application. The A/B/C capability anchors are fixed definitions derived from P2; selecting one or two anchors for P3 does not modify or tailor P2.
    Every free-text value is written in `language`: for `de`, `contribution`
-   is German, not English translated by the renderer.
+   is German, not English translated by the renderer. Set `p3_version` to
+   `hybrid_v1` and populate the required `p3_review` metadata.
 5. **Render** → `references/structure.md` for paragraph formulas and transitions
    ```bash
    python3 .opencode/skills/cover-letter/scripts/render.py <cover-letter.json>
@@ -69,7 +72,7 @@ This file is the index. Read only the reference the current step needs.
 | Company, short name, role, city | dynamic |
 | P1 — role + professional positioning | fixed wording; only role, company and job source are dynamic |
 | P2 — proof | fixed per language |
-| P3 — company-specific interest and potential contribution | dynamic (`contribution`) |
+| P3 — fixed Foundation + dynamic company alignment and contribution | hybrid (`contribution` + `p3_review`) |
 | P4 — practical details | fixed except for the relocation city; A2 sentence is conditional |
 
 P1 uses fixed professional-positioning wording; only the role, company and source are dynamic. The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
@@ -80,9 +83,10 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
 
 - **JD alignment is a checked step, not a claim.** The gate
   (`scripts/alignment.py`) checks that the 2 `jd_requirements` are grounded in
-  `jd.txt`, `core_tech` is grounded in the posting, and P3's `contribution`
-  reflects the selected requirements. P2 is
-  explicitly excluded from JD-alignment checks. A missing `jd.txt` fails the letter.
+  `jd.txt`, `core_tech` is grounded in the posting, and `p3_review.jd_role_evidence`
+  is an exact excerpt from the JD. It does not treat keyword overlap as semantic
+  proof of P3 quality. P2 itself is not scored against the JD. A missing `jd.txt`
+  fails the letter.
 - **The letter is machine-checked, not hand-checked.** `check_letter.py` runs
   LanguageTool (de-DE for German, en-US for English) and the matching
   language-pair rule set in `scripts/grammar.py` on the rendered body. Any grammar, punctuation, casing, collocation or
@@ -96,8 +100,10 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
 - **P4 is fixed except for the relocation city.** Include the A2 sentence only when `jd_requires_fluent_german` is `true`.
 - **P2 is immutable.** The renderer inserts the complete fixed English or German
   paragraph from `P2_FIXED`. The same language version is used for every
-  application. P2 is never selected, scored, mapped to JD requirements, rewritten,
-  shortened or tailored. Do not add per-JD proof points or P2 fields to the JSON.
+  application. P2 itself is never selected, scored against JD requirements,
+  rewritten, shortened or tailored. The fixed A/B/C capability definitions are
+  derived from P2; only those anchors may be selected for P3. Do not add per-JD
+  proof points or rewrite any P2 wording.
 - **`core_tech` is alignment metadata only.** When the JD or role title says
   fullstack / full-stack, keep React, TypeScript and Node.js in `core_tech` for
   the existing alignment gate, even if the posting lists only some of them.
@@ -116,7 +122,7 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
   is one application: keep the most popular city (Munich, else Berlin, else
   Hamburg/Frankfurt/Cologne/Stuttgart, else the first) and mark the others
   `duplicate_of`; never apply to a `duplicate_of` letter.
-- **P3 uses lightweight company research, not exhaustive research or CV matching.** Follow `references/p3-guidance.md`: Company Context → Company-specific Interest → Potential Contribution. Spend approximately 3–5 minutes: inspect one relevant official company website page and the relevant JD context, then stop when there is enough evidence to write. Do not search customer stories, case studies, news or external coverage. Do not read or consult the CV, list specific technologies, or repeat P2's projects, achievements or proof points. `contribution` must name the company and contain concrete company-specific context. A paragraph that still works after swapping the company name fails review.
+- **P3 uses hybrid generation.** Follow `references/p3-guidance.md`: exact fixed Foundation + dynamic Company Alignment + dynamic Potential Contribution. Select one or two P2-derived capability anchors (A/B/C) using verified company context and JD responsibilities. Use one relevant official company page and the JD; stop after 3–5 minutes. Do not repeat P2 employers, projects, achievements, metrics or technical proof. `contribution` must name the company, explain genuine interest in a verified detail and state a role-relevant potential contribution. Require `p3_version: hybrid_v1` and complete `p3_review` metadata. A paragraph that still works after swapping the company name fails review.
 - **No invented facts.** Do not invent company facts, products, customers,
   market position, business challenges or candidate capabilities. State only
   company information supported by research and contribution claims that can
@@ -127,10 +133,11 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
   or `Sehr geehrte Damen und Herren,` when the JD names nobody.
 - **German letter shell**: subject `Bewerbung als {role}`, closing
   `Mit freundlichen Grüßen`, date `6. Dezember 2026`, no English leftovers.
-- **No unnecessary repetition.** P1 uses the approved 9+ years of experience and React, TypeScript and Node.js positioning. Do not add another stack list to P3; mention individual technologies there only when they directly support the company-specific contribution.
+- **No unnecessary repetition.** P1 uses the approved 9+ years of experience and React, TypeScript and Node.js positioning. Do not add a technology list or specific technical claims to P3; keep contribution at product, workflow, customer or engineering value level.
 - **Transitions are required**: P1→P2 uses the fixed Manulife opening in P2;
-  P2→P3 uses the company-specific technical-value sentence; P3→P4 uses the
-  fixed practical paragraph.
+  P2→P3 moves from fixed candidate evidence to the immutable Foundation, then
+  company-specific interest and potential contribution; P3→P4 uses the fixed
+  practical paragraph.
 - **No encyclopedia sentences** (`X is a European consulting company`).
 - Personal facts live in the Git-ignored `cover-letter-personal.json`; never
   rewrite them per application. Company-specific content is researched and expressed in P3's `contribution`.
@@ -143,7 +150,7 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
 |---|---|
 | `references/structure.md` | four-paragraph formulas in both languages, word budgets, transitions |
 | `references/jd-analysis.md` | how to extract and rank JD requirements, language capture |
-| `references/p3-guidance.md` | company research sources, P3 writing logic and Vestlane / Findr examples |
+| `references/p3-guidance.md` | company research, hybrid P3 structure, capability anchors and quality gates |
 | `references/fields.md` | JSON fields, example, fixed/dynamic |
 | `references/review.md` | mechanical + qualitative JD alignment review |
 
@@ -154,8 +161,8 @@ P1 uses fixed professional-positioning wording; only the role, company and sourc
 - `scripts/check_letter.py` — language/JD-language match, required fields, word
   count, grammar gate, banned phrases, language purity, previous employers,
   repeated phrases, P1/P3 checks.
+- `scripts/p3_validation.py` — immutable P3 Foundation, anchor metadata, evidence provenance and anti-repetition checks.
 - `scripts/grammar.py` — LanguageTool (de-DE / en-US) plus high-precision rules
   for the letter's own language: German collocations, separable verbs, anglicisms
   and English leaks; English agreement slips, clichés and jargon.
-- `scripts/alignment.py` — JD ↔ letter relevance: grounded requirements,
-  requirement grounding and core stack.
+- `scripts/alignment.py` — JD ↔ letter relevance: grounded requirements, core stack and exact role-evidence excerpt.

@@ -18,7 +18,15 @@ that language — the renderer assembles, it does not translate.
   "core_tech": "React, TypeScript, Node.js",
   "source": "LinkedIn",
   "salutation": "Guten Tag Simon Meyer,",
-  "contribution": "Gofore konzentriert sich auf [verifizierten Geschäfts- oder Produktkontext]. Besonders interessant finde ich [konkreter Aspekt des Angebots oder Ansatzes]. Ich würde gerne dazu beitragen, [breiter, rollenbezogener Mehrwert] in diesem Umfeld zu schaffen.",
+  "p3_version": "hybrid_v1",
+  "p3_review": {
+    "selected_anchors": ["A", "C"],
+    "anchor_rationale": "A unterstützt die Entwicklung komplexer Produktfunktionen; C passt zum nutzerorientierten Arbeitsablauf der Stelle.",
+    "company_evidence": "[Verifizierter Fakt von der offiziellen Unternehmensseite]",
+    "company_source_url": "https://www.example.com/product",
+    "jd_role_evidence": "[Relevante, wörtlich aus der Stellenbeschreibung übernommene Verantwortung]"
+  },
+  "contribution": "Ich interessiere mich besonders für Softwareprodukte, die komplexe geschäftliche Probleme durch durchdachte technische Ansätze und einen klaren Fokus auf Nutzerbedürfnisse lösen. Gofore [konkreter, verifizierter Produkt- oder Geschäftskontext] interessiert mich besonders, weil [konkreter Grund]. Ich würde gerne dazu beitragen, [rollenbezogener Mehrwert].",
   "jd_requirements": [
     "Frontend- und Backend-Entwicklung",
     "Architektur und wartbare Systeme"
@@ -46,7 +54,9 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `jd_requires_fluent_german` | no | derived from JD | `true` only for an explicit fluent-German requirement; controls the optional A2 sentence in P4. |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
-| `contribution` | yes | dynamic | complete P3 paragraph based on company research + JD role context: company-specific interest and potential contribution; no CV lookup, project details, technology list or repeated P2 proof. Length budget: 60–85 words (English), 30–45 words (German); see `p3-guidance.md` |
+| `p3_version` | yes | fixed | exactly `hybrid_v1`; identifies the enforced P3 format |
+| `p3_review` | yes | dynamic/internal | selected one or two anchor IDs, anchor rationale, verified company evidence, official source URL and JD role evidence (short verbatim JD excerpt); never rendered |
+| `contribution` | yes | hybrid | exact language-specific Foundation + two dynamic sentences for company interest and potential contribution; 60–85 words (English), 30–45 words (German), with shorter limits when the P4 A2 sentence applies |
 | `jd_requirements` | yes | dynamic | 2 JD requirements retained as role-context anchors for P3 relevance; they do not select, evaluate or modify P2 and should not force a technology list into P3 |
 | `approved` | no | local | `true` once the user has accepted the letter; batch runs must not overwrite it |
 | `duplicate_of` | no | local | folder of the kept location when the same company + role was posted in several cities; never submit |
@@ -57,9 +67,11 @@ Fixed outside the JSON: header, date, margins, P4 template, closing and signatur
 
 `jd.txt` holds the full posting text (not a summary). `alignment.py` uses it to
 check that `jd_requirements` and `core_tech` are grounded in the posting and
-that P3 retains some role-context relevance. This mechanical check does not
-replace company research. P3 itself is researched from official company
-sources plus the JD, never from the CV. P2 is excluded from alignment checks.
+that P3 retains role-context relevance. `p3_validation.py` enforces the fixed
+Foundation, selected-anchor metadata, company name, evidence provenance and
+anti-repetition constraints. These structural checks do not replace semantic
+review against the fixed P2, official company source and JD. P2 is excluded from
+JD scoring but its predefined capability anchors inform P3 value mapping.
 A letter without `jd.txt` is not checkable and therefore fails.
 
 Personal facts (first/last name, job title, years, Manulife achievements, work
@@ -71,6 +83,7 @@ permit, German level) live in the Git-ignored `cover-letter-personal.json`.
   formal form. Never `Sehr geehrter Herr …` / `Sehr geehrte Frau …` unless the
   user explicitly asks.
 - P2 is inserted verbatim from the fixed German template and is identical across
-  all German applications; it does not depend on the JD.
+  all German applications; it does not depend on the JD. The fixed P3 Foundation
+  is language-specific and is not dynamically rewritten.
 - Dates come out as `6. Dezember 2026`; an explicit `date` overrides the default.
 - `closing` defaults to `Mit freundlichen Grüßen`.

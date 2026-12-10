@@ -7,9 +7,9 @@ when the link is only claimed, not shown:
 
 1. each `jd_requirement` is grounded in the JD text (>= 60% of its content words);
 2. `core_tech` appears in the JD (no stack the posting never asked for);
-3. `contribution` reuses vocabulary from the requirements.
+3. the recorded `p3_review.jd_role_evidence` is an exact excerpt from `jd.txt`.
 
-P2 is a fixed paragraph and is deliberately excluded from this JD-alignment gate.
+P2 is fixed and is not scored against the JD. P3 capability anchors are defined from P2, while their selection rationale is reviewed semantically.
 
 Token matching is prefix/containment based so German compounds work
 (`Architektur` ~ `Softwarearchitektur`, `Produktiv` ~ `Produktiv-Deployment`).
@@ -124,8 +124,8 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
     if len(requirements) != 2:
         return [f"jd_requirements must contain exactly 2 grounded requirements (got {len(requirements)})"]
 
-    # These requirements inform the company-specific P3 only. They are never
-    # mapped to, scored against, or used to select the fixed P2.
+    # These requirements ground role context for P3. Anchor selection is a
+    # separate capability-mapping step based on fixed P2 anchors and this context.
     for index, requirement in enumerate(requirements):
         req_tokens = content_tokens(requirement)
         if not req_tokens:
@@ -161,12 +161,17 @@ def check_alignment(data: dict, letter_dir: Path) -> list[str]:
     if ungrounded:
         issues.append(f"core_tech not in the JD: {', '.join(ungrounded)}")
 
-    contribution_tokens = content_tokens(normalize(data.get("contribution")))
-    req_union: list[str] = []
-    for requirement in requirements:
-        req_union.extend(content_tokens(requirement))
-    if contribution_tokens and not covers(req_union, contribution_tokens):
-        issues.append("contribution shares no content word with any JD requirement")
+    # Ground the recorded role evidence directly in the full JD. Do not use
+    # simple keyword overlap between the final P3 prose and JD requirements as
+    # a semantic quality verdict; that would reject valid paraphrases and reward
+    # shallow keyword stuffing.
+    review = data.get("p3_review") if isinstance(data.get("p3_review"), dict) else {}
+    role_evidence = normalize(review.get("jd_role_evidence"))
+    normalized_jd = normalize(jd_text).casefold()
+    if not role_evidence:
+        issues.append("p3_review.jd_role_evidence is required for role alignment")
+    elif role_evidence.casefold() not in normalized_jd:
+        issues.append("p3_review.jd_role_evidence is not an exact excerpt from jd.txt")
 
     return issues
 
