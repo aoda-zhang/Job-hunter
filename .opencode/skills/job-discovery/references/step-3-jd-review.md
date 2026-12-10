@@ -85,7 +85,7 @@ When `common.isNeededCover` is `true`, draft a cover letter for **every matched 
 ## 6. Output
 
 - `matched` and `review` rows go to the report tables; `not_matched` goes to the excluded table. Every row that was inspected is recorded in this run's report and audit only.
-- An email option (`applyEmail`) is recorded in the report Notes (`可直接邮件申请：<email>（<what to send>）`); it does not change the apply decision. The normal apply control/channel is still used.
+- An email option (`applyEmail`) is recorded in the report Notes in `common.preferredReportLanguage`, including the exact address and required materials; it does not change the apply decision. The normal apply control/channel is still used.
 - Record `jdLanguage` (`English` / `German` / `Other` / `Unknown`) for every inspected vacancy. It never changes the match verdict or the application order, but it does decide the cover letter language.
 - Record `posterType` for every inspected vacancy; record `business` only from an explicit JD statement. For `third_party`, the client goes in Notes.
 - Record the `saved` state (`saved` / `already saved` / `not saved: <reason>`) in the job audit; review and excluded rows are never saved.
