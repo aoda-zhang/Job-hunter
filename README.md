@@ -52,7 +52,7 @@ cp job-hunter.config.example.json job-hunter.config.json
 cp help.example.json help.json
 ```
 
-Edit `job-hunter.config.json` — it is Git-ignored, so your preferences stay local:
+Edit `job-hunter.config.json` — it is Git-ignored, so your preferences stay local. When upgrading, remove the retired keys `applications.easyApply`, `applications.excludeThirdParty` and `common.thirdPartyPostings`; the apply-policy check rejects them:
 
 1. **`common.searchTitles`** — the short job titles searched every run, one query each, e.g. `Frontend Engineer`, `React Developer`, `Full-Stack Developer`.
 2. **`common.countries` / `common.locations`** — where to search. Empty `locations` means the whole country.
