@@ -293,6 +293,7 @@ def needs_jd(info):
         is_needed_cover
         or os.path.exists(os.path.join(run, info["folder"], "cover-letter.json"))
         or bool(fields.get("coverLetterDraft"))
+        or fields.get("coverLetterField") is True
         or fields.get("coverLetterRequired") is True
     )
 
@@ -332,8 +333,6 @@ def classify_form(cell):
         return "inspected"
     if "未提交" in c or "not submitted" in low:
         return "none"
-    if "已检查" in c or "inspected" in low:
-        return "inspected"
     if "not external" in low or "非外部" in c:
         return "skipped"
     if "已提交" in c or "submitted" in low:
@@ -387,7 +386,7 @@ for row in report_rows:
     # A verified discovery inspection is the terminal state for external forms
     # when the user has disabled external applications. It is not an application
     # attempt and does not require applyAttemptedAt or an attempts[] trail.
-    if not external_apply and read_only_external_inspection(info):
+    if not external_apply and read_only_external_inspection(info) and log_status(company, title) == "inspected":
         if needs_jd(info) and not info["has_jd"]:
             unattempted.append({
                 "company": company, "title": title, "url": row["url"],
