@@ -92,18 +92,16 @@ P2_FIXED = {
 # same four-paragraph structure in that language; only the dynamic fields change.
 P1 = {
     "en": (
-        "I came across the {role} opening at {company_short} on {source}. "
-        "I currently work as a Senior Software Engineer with over 9 years of experience, "
-        "specializing in full-stack development with React, TypeScript, and Node.js. "
-        "I value maintainable architecture and thoughtful engineering decisions that improve "
-        "product quality and user experience."
+        "I came across the position on {job_channel}. As a Senior Software Engineer with 9 years "
+        "of experience in full-stack development, I’d like to take care of your "
+        "{job_responsibility} and contribute to the sustainable success of your "
+        "{company_business_or_product}."
     ),
     "de": (
-        "Ich bin auf die Stelle als {role} bei {company_short} auf {source} aufmerksam geworden. "
-        "Derzeit arbeite ich als Senior Software Engineer mit über 9 Jahren Berufserfahrung "
-        "und spezialisiere mich auf Full-Stack-Entwicklung mit React, TypeScript und Node.js. "
-        "Ich lege Wert auf wartbare Architekturen und durchdachte "
-        "technische Entscheidungen, die Produktqualität und Nutzererfahrung verbessern."
+        "Ich bin auf die Stelle auf {job_channel} aufmerksam geworden. Als Senior Software Engineer "
+        "mit 9 Jahren Erfahrung in der Full-Stack-Entwicklung möchte ich mich um Ihre "
+        "{job_responsibility} kümmern und zum nachhaltigen Erfolg Ihrer "
+        "{company_business_or_product} beitragen."
     ),
 }
 P4 = {
@@ -149,13 +147,12 @@ LANG_ALIASES = {
 }
 
 REQUIRED_FIELDS = (
-    "company", "role", "language", "company_city", "core_tech", "source",
-    "contribution",
+    "company", "role", "language", "company_city", "core_tech", "job_channel",
+    "job_responsibility", "company_business_or_product", "contribution",
 )
 BANNED_PHRASES = {
     "en": (
-        "years old", "with great interest", "immediately drawn", "take care of your",
-        "sustainable success of your", "onboard remotely",
+        "years old", "with great interest", "immediately drawn", "onboard remotely",
         "you write that", "before that i was",
         "what i want", "i want to do next", "next step in my career", "the kind of work i want",
         "i think i would", "i think i am a good fit", "i believe i would", "i would be a good fit",

@@ -60,7 +60,25 @@ requirements.
   or candidate evidence into P3.
 - Keep all other JD analysis in the analysis notes, not in the letter.
 
-## 5. Output of this step
+## 5. Classify the P1 development responsibility
+
+Read the responsibilities section and classify the role by its actual primary development work, not by the job title.
+
+| Classification | Typical JD responsibilities | Fixed phrase in English | Fixed phrase in German |
+|---|---|---|---|
+| Full-stack development | Develop both frontend and backend; deliver features end to end; take features from requirements through release | `end-to-end delivery` | `End-to-End-Bereitstellung` |
+| Backend development | Develop backend services or APIs; maintain backend systems; collaborate with frontend developers; develop or maintain microservices | `RESTful backend servers` | `RESTful-Backend-Server` |
+| Frontend development | Develop frontend applications; build UI and user interactions; collaborate with backend developers | `frontend applications` | `Frontend-Anwendungen` |
+
+Use exactly one category:
+- Backend work does not become full-stack merely because the developer collaborates with frontend developers; frontend work does not become full-stack merely because the developer collaborates with backend developers.
+- Microservices belong to backend development. There is no separate microservices category.
+- Choose full-stack only when the JD establishes development across both frontend and backend, or explicit end-to-end feature delivery from requirements through release.
+- Do not create alternative phrases or combine categories.
+
+Also derive `company_business_or_product` from verified company/product information. For recruitment or intermediary companies, refer to clients' platforms/products only if the JD explicitly says the role works on client systems.
+
+## 6. Output of this step
 
 - A complete JD capture (notes/table; no quota).
 - `language` — `en` for an English JD, `de` for a German JD; `Other`/`Unknown` falls back to `en`.
@@ -73,6 +91,8 @@ requirements.
   cannot be fetched, reuse another city's JD only when the company and role are
   confirmed identical, otherwise set `jd_unverified` and stop.
 - `gap` — unsupported requirements, for the review only.
+- `job_responsibility` — exactly one fixed phrase from the P1 responsibility classification above, in the letter language.
+- `company_business_or_product` — the verified company business/product/platform context used in P1.
 - `company_model` — the JD phrase for how the company works.
 - `value_offer` — what you bring to that model (e.g. end-to-end ownership).
 - `contribution` — the complete company-specific P3 paragraph: what about the

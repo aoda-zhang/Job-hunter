@@ -16,7 +16,9 @@ that language — the renderer assembles, it does not translate.
   "role": "Software Engineer",
   "company_city": "Hannover, Germany",
   "core_tech": "React, TypeScript, Node.js",
-  "source": "LinkedIn",
+  "job_channel": "LinkedIn",
+  "job_responsibility": "RESTful-Backend-Server",
+  "company_business_or_product": "Energiehandelsplattform",
   "salutation": "Guten Tag Simon Meyer,",
   "contribution": "Gofore konzentriert sich auf [verifizierten Geschäfts- oder Produktkontext]. Besonders interessant finde ich [konkreter Aspekt des Angebots oder Ansatzes]. Ich würde gerne dazu beitragen, [breiter, rollenbezogener Mehrwert] in diesem Umfeld zu schaffen.",
   "jd_requirements": [
@@ -28,7 +30,7 @@ that language — the renderer assembles, it does not translate.
 }
 ```
 
-For an English JD use `"language": "en"`, `"jd_language": "English"` and English dynamic values. P1 uses the fixed professional-positioning wording in `render.py`, with only the role, company name and job source varying. P2 is inserted as a fixed paragraph and is independent of the JD.
+For an English JD use `"language": "en"`, `"jd_language": "English"` and English dynamic values. P1 uses a fixed sentence structure in `render.py`. The job channel, one fixed responsibility phrase classified from the JD, and verified company business/product context are dynamic. Do not repeat the role or company name in P1. P2 is inserted as a fixed paragraph and is independent of the JD.
 
 ## Fields
 
@@ -42,7 +44,9 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `company_street` | no | dynamic | only when known |
 | `company_city` | yes | dynamic | city only, never `Hannover region` |
 | `core_tech` | yes | dynamic | JD-grounded role metadata used by the existing alignment check; it is not a P3 writing input and must not become a technology list in P3 |
-| `source` | yes | dynamic | where you found the role (LinkedIn, referral) |
+| `job_channel` | yes | dynamic | where you found the role (LinkedIn, referral) |
+| `job_responsibility` | yes | derived from JD | exactly one language-specific fixed phrase: `end-to-end delivery` / `End-to-End-Bereitstellung`, `RESTful backend servers` / `RESTful-Backend-Server`, or `frontend applications` / `Frontend-Anwendungen` |
+| `company_business_or_product` | yes | researched | verified product/platform/business context; for agencies, use clients' platforms/products only when the JD explicitly confirms client-system work |
 | `jd_requires_fluent_german` | no | derived from JD | `true` only for an explicit fluent-German requirement; controls the optional A2 sentence in P4. |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |

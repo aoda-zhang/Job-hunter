@@ -67,8 +67,8 @@ def main() -> int:
     data = json.loads(path.read_text(encoding="utf-8"))
 
     required = (
-        "company", "company_short", "role", "company_city", "core_tech", "source",
-        "contribution", "language", "jd_language",
+        "company", "role", "company_city", "core_tech", "job_channel",
+        "job_responsibility", "company_business_or_product", "contribution", "language", "jd_language",
     )
     missing = [k for k in required if not clean(data.get(k))]
     check(not missing, "required fields present", ", ".join(missing))
@@ -199,32 +199,32 @@ def main() -> int:
         from render import load_config
 
         first_name = clean(load_config().get("applicant", {}).get("firstName"))
+    job_responsibility = clean(data.get("job_responsibility")).lower()
+    company_business = clean(data.get("company_business_or_product")).lower()
     if lang == "en":
-        check("i came across the" in low and "opening at" in low and " on " in low,
-              "P1 opens with the role and job source")
-        check("currently work as a senior software engineer" in low,
-              "P1 states the current professional role")
-        check("with over 9 years of experience" in low,
-              "P1 states 9+ years of experience")
-        check("specializing in full-stack development with react, typescript, and node.js" in low,
-              "P1 states the full-stack focus and approved technologies")
-        check("react, typescript, and node.js" in low,
-              "P1 names the approved core technologies")
-        check("maintainable architecture and thoughtful engineering decisions" in low,
-              "P1 states the fixed engineering philosophy")
+        p1_start = text.find("I came across the position")
+        p1_end = text.find("Over the past five years", p1_start)
+        p1 = text[p1_start:p1_end].lower() if p1_start >= 0 and p1_end > p1_start else ""
+        check("i came across the position on" in p1,
+              "P1 opens with the position and job channel")
+        check("as a senior software engineer with 9 years of experience in full-stack development" in p1,
+              "P1 states the approved professional positioning")
+        check("like to take care of your" in p1 and "contribute to the sustainable success of your" in p1,
+              "P1 uses the approved responsibility and company-context structure")
     else:
-        check("auf die stelle als" in low and "aufmerksam geworden" in low,
-              "P1 opens with the role and job source")
-        check("derzeit arbeite ich als senior software engineer" in low,
-              "P1 states the current professional role")
-        check("mit über 9 jahren berufserfahrung" in low,
-              "P1 states 9+ years of experience")
-        check("spezialisiere mich auf full-stack-entwicklung mit react, typescript und node.js" in low,
-              "P1 states the full-stack focus and approved technologies")
-        check("react, typescript und node.js" in low,
-              "P1 names the approved core technologies")
-        check("wartbare architekturen und durchdachte technische entscheidungen" in low,
-              "P1 states the fixed engineering philosophy")
+        p1_start = text.find("Ich bin auf die Stelle")
+        p1_end = text.find("In den vergangenen fünf Jahren", p1_start)
+        p1 = text[p1_start:p1_end].lower() if p1_start >= 0 and p1_end > p1_start else ""
+        check("ich bin auf die stelle auf" in p1 and "aufmerksam geworden" in p1,
+              "P1 opens with the position and job channel")
+        check("als senior software engineer mit 9 jahren erfahrung in der full-stack-entwicklung" in p1,
+              "P1 states the approved professional positioning")
+        check("möchte ich mich um ihre" in p1 and "zum nachhaltigen erfolg ihrer" in p1,
+              "P1 uses the approved responsibility and company-context structure")
+    check(bool(p1) and bool(job_responsibility) and job_responsibility in p1,
+          "P1 responsibility matches the classified JD responsibility")
+    check(bool(p1) and bool(company_business) and company_business in p1,
+          "P1 company context matches the researched business or product")
 
     # No fixed sentence from the other language may survive a translation.
     foreign = {
