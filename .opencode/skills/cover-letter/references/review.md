@@ -73,7 +73,7 @@ verifies JD vocabulary overlap; it does not validate company research. See
 | 4 | Salutation | named person when known; German `Guten Tag <Name>,` without `Herr`/`Frau` | `Dear Hiring Manager` when the JD names a recruiter |
 | 5 | P1: professional positioning and JD responsibility | approved P1 structure, correct job channel, one responsibility phrase matching the JD category and letter language, and verified company business/product context; do not repeat the job title or company name | generic self-introduction, unsupported protocol claims, or a responsibility phrase from the other language |
 | 7 | Value to company | the letter says what the company gains, not what the candidate wants | “this is the work I want next” |
-| 8 | Private projects | PawHaven labelled `Outside work` / `personal` / `open-source` (DE: `Neben meiner Arbeit` / `Open-Source`) | `For PawHaven, I…` |
+| 8 | Private projects | Described as an independent open-source project outside work (DE: `Neben meiner Arbeit` / `Open-Source`) | Presented as professional employment |
 | 9 | P3: company-specific interest and potential contribution | company context → what specifically interests you → broad value you could contribute | CV-derived project/technology list, company encyclopedia, unsupported company claims or generic “I align with your focus…” |
 | 10 | Closure | eagerness, future value, availability, interview invite | only contact details |
 | 11 | Salary | only when the JD asks | salary invented |
@@ -107,7 +107,7 @@ verifies JD vocabulary overlap; it does not validate company research. See
 - A generic P3 sentence that still works after replacing the company name.
 - A CV-derived project, achievement or technology list in P3; P2 already contains the fixed candidate evidence.
 - `That is the combination your role asks for: …` as a bare closing.
-- PawHaven without `Outside work` / `personal` / `open-source`.
+- A personal project not clearly identified as outside-work / open-source.
 - A location such as `Hannover region` in the address block.
 - Newegg or Hucai anywhere.
 - Salary unless the JD asks.
