@@ -147,7 +147,7 @@ LANG_ALIASES = {
 }
 
 REQUIRED_FIELDS = (
-    "company", "role", "language", "company_city", "core_tech", "job_channel",
+    "company", "role", "language", "company_city", "core_tech", "source", "job_channel",
     "job_responsibility", "company_business_or_product", "contribution",
 )
 BANNED_PHRASES = {
