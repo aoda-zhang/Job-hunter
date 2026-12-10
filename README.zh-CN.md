@@ -142,7 +142,7 @@ LinkedIn feed/评论任务**默认关闭**：`platforms.LinkedIn.feedReview.enab
 
 1. 职位有效性——404、跳转离开职位页、「不再接受申请」。
 2. 职位名称——与 `common.jobTitles.include` 属于同一岗位族。
-3. 发布方类型——记录为直招、代招或不明；确认代招的岗位照常通过其余检查，并放进独立「代招岗位」表（配置为 `exclude` 时排除）。
+3. 发布方类型——记录为直招、代招或不明；确认代招的岗位与直招岗位执行相同的有效匹配检查，通过后放进独立「代招岗位」表。发布方类型本身不是排除理由。
 4. 技术关键词——按 `matchMode` 判断；至少要命中 `technicalKeywords.minMatches`（默认 `1`）个来自 CV Frontend Development / Backend Development 段落的不同具体技术点。`supportingOnly` 里的泛化词（REST、微服务、Kubernetes、DevOps、CI/CD 等）单独出现不算。
 5. 工作模式——仅当 `workModes` 是真正的子集时启用。
 6. 雇佣类型——仅当 `employmentTypes` 是真正的子集时启用。
