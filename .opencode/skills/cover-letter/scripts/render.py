@@ -398,7 +398,7 @@ class Letter:
 
         # Recipient block and date. The uploaded template does not highlight
         # these lines, but they are placeholders; fill_header: false keeps them
-        # literally as Company / Street / City / Place, dd.mm.2021.
+        # literally as Company / Street / City / Place, dd.mm.yyyy.
         if self.fill_header:
             # Sender block, top right (DIN 5008)
             sender_lines = [
@@ -428,7 +428,7 @@ class Letter:
             self.text((LEFT, COMPANY_Y), "Company", self.bold, BODY_SIZE)
             self.text((LEFT, STREET_Y), "Street", self.reg, BODY_SIZE)
             self.text((LEFT, CITY_Y), "City", self.reg, BODY_SIZE)
-            self.right_text(DATE_Y, "Place, dd.mm.2021", self.reg, BODY_SIZE)
+            self.right_text(DATE_Y, "Place, dd.mm.yyyy", self.reg, BODY_SIZE)
 
         # Subject line: bold, no "Betreff", no final period (DIN 5008)
         self.text((LEFT, SUBJECT_Y), SUBJECT[self.lang].format(role=self.f["role"]), self.bold, BODY_SIZE)
