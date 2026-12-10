@@ -14,8 +14,6 @@
     "job_channel",
     "job_responsibility",
     "company_business_or_product",
-    "company_model",
-    "value_offer",
     "contribution",
     "jd_requirements"
   ],
@@ -42,7 +40,7 @@
     },
     "company_short": {
       "type": "string",
-      "description": "Short company name used in P1, with GmbH/AG/SE/KG removed."
+      "description": "Legacy compatibility field for existing letter data; not used in P1."
     },
     "role": {
       "type": "string",
@@ -74,7 +72,7 @@
     },
     "core_tech": {
       "type": "string",
-      "description": "2–4 named technologies grounded in the JD; use only when they support the company-specific technical contribution in P3."
+      "description": "JD-grounded role metadata used only by the alignment check; never a P3 writing input or technology list."
     },
     "job_channel": {
       "type": "string",
@@ -101,17 +99,9 @@
       "default": false,
       "description": "True only when the JD explicitly requires fluent German; controls the optional A2 sentence in P4."
     },
-    "company_model": {
-      "type": "string",
-      "description": "The JD phrase for how the company works, written in `language`. German: noun phrase ending before the dash, no trailing comma."
-    },
-    "value_offer": {
-      "type": "string",
-      "description": "What you bring to that model, written in `language` (e.g. end-to-end ownership / End-to-End-Verantwortung)."
-    },
     "contribution": {
       "type": "string",
-      "description": "P3 technical-value paragraph in `language`: engineering approach and how it helps the company's projects. No company encyclopedia, no repeated proof numbers."
+      "description": "P3 paragraph in the letter language: company-specific interest and the broad value the candidate could contribute, grounded in verified company context and the JD. Do not turn it into a technical-value paragraph or copy the JD."
     },
     "jd_requirements": {
       "type": "array",
