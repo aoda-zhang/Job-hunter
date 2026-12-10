@@ -67,7 +67,7 @@ def main() -> int:
     data = json.loads(path.read_text(encoding="utf-8"))
 
     required = (
-        "company", "company_short", "role", "company_city", "core_tech", "source", "job_channel",
+        "company", "role", "company_city", "core_tech", "source", "job_channel",
         "job_responsibility", "company_business_or_product", "contribution", "language", "jd_language",
     )
     missing = [k for k in required if not clean(data.get(k))]
