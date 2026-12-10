@@ -55,36 +55,28 @@ LINE_BOX = 14.5  # text line box from baseline area, used for margin math
 
 # P2 is immutable across all applications. Only the language-specific version changes.
 # It is never selected, rewritten, scored, or mapped against an individual JD.
-PAWHAVEN_URL = "https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS"
-
 P2_FIXED = {
     "en": (
-        "Over the past five years, I have contributed to the end-to-end delivery of core investment "
-        "transaction capabilities, designing and developing reusable modules across "
-        "React frontends and Node.js backends for a platform serving millions of investors "
-        "and advisers across 5 markets. I also built a multi-agent AI engineering workflow "
-        "powered by GitHub Copilot, integrating AI into the software development lifecycle "
-        "from requirements analysis to feature delivery. The workflow was subsequently "
-        "adopted by 3 engineering teams. Outside of work, I independently designed and "
-        "built PawHaven, an open-source animal rescue platform, applying end-to-end design "
-        "and AI-assisted full-stack development. It reinforced my belief in software "
-        "engineering beyond coding: problem-solving, systems thinking, and continuous "
-        "improvement. You can explore the project on GitHub: " + PAWHAVEN_URL
+        "At Manulife, I deliver core investment transaction modules end-to-end using React and "
+        "Node.js for a platform serving millions of investors and advisers across 5 markets. "
+        "Alongside this, I built a multi-agent engineering workflow powered by GitHub Copilot, "
+        "integrating AI into the software development lifecycle. 3 teams subsequently adopted "
+        "the workflow. Outside of work, I independently designed and built an open-source "
+        "animal rescue platform end-to-end. So, I bring a profound understanding of the entire "
+        "delivery pipeline and of scalable products. I put a strong emphasis on clean code, and "
+        "I enjoy working in teams and pushing myself to get better every day."
     ),
     "de": (
-        "In den vergangenen fünf Jahren habe ich zur End-to-End-Bereitstellung zentraler Investment-"
-        "Transaktionsfunktionen beigetragen und wiederverwendbare Module für React-"
-        "Frontends und Node.js-Backends einer Plattform entwickelt, die Millionen von "
-        "Anlegern und Beratern in 5 Märkten bedient. Außerdem habe ich einen Multi-Agenten-"
-        "Workflow für KI-gestütztes Engineering mit GitHub Copilot aufgebaut, der KI in "
-        "den Softwareentwicklungszyklus integriert – von der Anforderungsanalyse bis zur "
-        "Bereitstellung von Features. Der Workflow wurde anschließend von 3 Engineering-"
-        "Teams übernommen. Neben meiner Arbeit habe ich PawHaven, eine Open-Source-"
-        "Tierschutzplattform, eigenständig konzipiert und entwickelt und dabei End-to-End-"
-        "Design sowie KI-gestützte Full-Stack-Entwicklung umgesetzt. Diese Erfahrung hat "
-        "meine Überzeugung bestärkt, dass Softwareentwicklung über das Programmieren "
-        "hinausgeht und Problemlösung, systemisches Denken und kontinuierliche "
-        "Verbesserung umfasst. Das Projekt finden Sie auf GitHub: " + PAWHAVEN_URL
+        "Bei Manulife entwickle und liefere ich mit React und Node.js zentrale Investment-"
+        "Transaktionsmodule für eine Plattform, die Millionen von Anlegern und Beratern in "
+        "5 Märkten bedient – von Anfang bis Ende. Parallel dazu habe ich einen Multi-Agenten-"
+        "Workflow auf Basis von GitHub Copilot entwickelt, der KI in den gesamten "
+        "Softwareentwicklungszyklus integriert. Drei Teams haben den Workflow anschließend "
+        "übernommen. Neben meiner Arbeit habe ich eigenständig eine Open-Source-Plattform "
+        "zur Tierrettung von der Konzeption bis zur Umsetzung entwickelt. Damit bringe ich "
+        "ein fundiertes Verständnis für den gesamten Softwarebereitstellungsprozess und "
+        "skalierbare Produkte mit. Ich lege großen Wert auf sauberen Code, arbeite gerne im "
+        "Team und strebe danach, mich jeden Tag weiterzuentwickeln."
     ),
 }
 
@@ -177,7 +169,7 @@ NON_TECH_TERMS = (
 )
 # Word bands are content guidelines; the real limit is the page geometry below,
 # which the renderer enforces before drawing.
-WORD_LIMITS = {"en": (200, 306), "de": (220, 350)}
+WORD_LIMITS = {"en": (200, 306), "de": (200, 350)}
 
 DEFAULTS = {}
 
@@ -523,8 +515,6 @@ class Letter:
             for needle, uri in [
                 (self.f.get("email", ""), f"mailto:{self.f.get('email', '')}"),
                 (self.f.get("linkedin", ""), self.f.get("linkedin", "")),
-                ("PawHaven", PAWHAVEN_URL),
-                (PAWHAVEN_URL, PAWHAVEN_URL),
             ]:
                 if not needle or not uri:
                     continue
