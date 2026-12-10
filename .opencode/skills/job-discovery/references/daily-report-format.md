@@ -36,7 +36,7 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 
 - The file is a flat object: one key per field the application requires, value = the answer to fill. Key = the form label in `snake_case`, value = the configured answer, or `""` when the answer is unknown, unconfigured or unanswered (never `null`, never invented).
 - `note` and `verification` are the only non-field keys. `note` is `apply DONE` when this run submitted the application automatically, otherwise `blocked: <concrete blocker>` or `not applied: <reason>`. `verification` is the mandatory post-fill check from `job-apply` §4c: `pass` or `fail: <what>` for `phone`, `identity`, `dates`, `answers`, `files`, `form`. It is written after the form is filled and before Submit; a missing or failed verification means no submission.
-- No job metadata inside the file (`jobId`, `company`, `ats`, `applyUrl`, …): the folder name identifies the vacancy, the report row carries the link and status.
+- No candidate-independent vacancy identity fields (`jobId`, company name or published title) belong in this file; the folder name identifies the vacancy. Apply-routing evidence such as `applyType`, `applyChannel`, `applyUrl` and `applyForm` is allowed because `job-apply` uses it to route or audit the form.
 - Easy Apply: with `applications.enabled: true`, record only the label during discovery and let `job-apply` fill one modal at a time; otherwise open the apply modal read-only once, record the fields it shows, close it — **discovery never fills or submits it**.
 - Folder name = company + published job title, spaces → hyphens, umlauts transliterated (`ä`→`ae`, `ö`→`oe`, `ü`→`ue`, `ß`→`ss`) and gender markers dropped: `AboutYou-Senior-TypeScript-Developer`, `Wolt-Senior-Software-Engineer`. Never use ids or dates in the name.
 The folder exists for every matched row that has an apply control. One-click forms are handled by `job-apply`; external forms are inspected read-only during discovery and are filled/submitted only when `applications.externalApply` is true. Confirmed third-party rows follow the same process as direct postings.
@@ -201,7 +201,7 @@ When `common.report.splitBySource` is `true` (default):
 Write every matched job of the source section in **one table**. Never split it into `Easy Apply` / `No Easy Apply` subheadings or parts. The `Apply form`, `Notes` and ATS link identify the channel; presentation never creates, removes or reclassifies a match. Submitted rows leave this table for the global `Submitted` section (4.3).
 
 - One-click rows are filled and submitted by `job-apply` one at a time whenever `applications.enabled` is `true`.
-- External rows are inspected, recorded in `fields.json`, and filed by `job-apply` (fill/submit per `applications.externalApply`); when they cannot be filed, an unanswered field/question goes to `help.json`; objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) stay in the job's Apply form/Notes and the applications log.
+- External rows are inspected read-only during discovery and recorded in `fields.json`. `job-apply` fills/submits them only when `applications.externalApply` is `true`; when it is `false`, it records `Inspected` and does not reopen the form. For an actual attempt, unanswered required fields/questions go to `help.json`; objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) stay in the job's Apply form/Notes and the applications log.
 - An `Unknown` row is allowed only with `external redirect not verified` in Notes.
 
 Ordering:
