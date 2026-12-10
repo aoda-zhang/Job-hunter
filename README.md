@@ -209,7 +209,7 @@ Reports follow the fixed format reference at `.opencode/skills/job-discovery/ref
 
 The index is what makes daily runs safe: a vacancy you already applied to is skipped before it is opened, repeats from any earlier day are tagged `[reported MM-DD]`, and the same role posted under a different job ID is flagged `⚠️ possible duplicate`. The audit log is what makes coverage measurable: if a platform showed 300 results and only 120 were inspected, the log records where the rest went and why pagination stopped.
 
-Tell the agent "I applied to X" and it records `appliedOn`; every later run skips that vacancy.
+Tell the agent "I applied to X" and it records `appliedOn` in today's application log. Later runs that consult that log skip the vacancy; older application logs are not scanned by default (`common.dedupe.checkAppliedHistory: false`).
 
 ## 8. Interview preparation (phase 2)
 
@@ -259,12 +259,12 @@ reports/interviews/                               phase 2 output
 | No report appears | Config missing, `common.searchTitles` empty, or no browser tool. The agent is instructed to say which one. |
 | "Browser tool unavailable" | Enable a browser integration in OpenCode. This repository does not ship or configure one. |
 | The run stops at login or CAPTCHA | Log in to that platform yourself in that browser, then rerun. The agent must not bypass it. |
-| German jobs are excluded | They are not. JD language is never a matching dimension, so a technically relevant German posting is matched and applied to like any other. If a German title is missed, add its variant to `common.jobTitles.include` or `common.searchTitles`; the stack and `minMatches` gates still apply. |
+| German jobs are excluded | They are not. JD language is never a matching dimension, so a technically relevant German posting is matched and processed under the same application-channel rules as any other. If a German title is missed, add its variant to `common.jobTitles.include` or `common.searchTitles`; the stack and `minMatches` gates still apply. |
 | Too few results | Widen `common.jobTitles`, use `matchMode: "any"`, reduce the keywords, increase `common.lookbackHours`, or add more `platforms.Indeed.search.queries`. |
 | Too many results | Tighten `jobTitles`/keywords, restrict `workModes` or `employmentTypes`, or add `locations`. |
 | Want a one-off search | Say it in chat. The agent applies it to that run only and does not rewrite your config. |
 | Report not pushed | Check the `common.reportRepo` URL and your Git credentials for that remote. The local report is kept. |
-| Will I apply twice to the same job? | Not if you record it. Say "I applied to X"; the index stores the date and later runs skip it. A job applied to on LinkedIn is also skipped on Indeed (`common.dedupe.skipApplied`). Repeats are tagged `[reported MM-DD]`. |
+| Will I apply twice to the same job? | Not if you record it. Say "I applied to X"; the application log stores `appliedOn`, and the current day's runs skip it. A job applied to on LinkedIn is also skipped on Indeed (`common.dedupe.skipApplied`). Older application logs are not scanned unless `common.dedupe.checkAppliedHistory` is enabled. |
 | Same role posted under two job IDs or two platforms | Flagged `⚠️ possible duplicate` / `⚠️ same job on <source>`; if one was applied to, `⚠️ possibly applied MM-DD`. Nothing is merged or dropped automatically. |
 | How do I know whether jobs were missed? | The audit log records each platform's displayed result count (when shown), pages opened and the stop reason. A shortfall points to that platform's ranking or result limits, not a silent failure. No tool can guarantee 100% coverage; a weekly 7-day catch-up run is the safety net. |
 | How do I change the daily time? | Edit `schedules.linkedinJobSearch.times` in `job-hunter.config.json`, then run `.opencode/scripts/apply-schedule.sh` or ask the agent. An empty array disables the job. The config alone does not change launchd. |
