@@ -334,6 +334,8 @@ def classify_form(cell):
         return "none"
     if "已检查" in c or "inspected" in low:
         return "inspected"
+    if "not external" in low or "非外部" in c:
+        return "skipped"
     if "已提交" in c or "submitted" in low:
         return "submitted"
     if "受阻" in c or "blocked" in low:
@@ -391,7 +393,7 @@ for row in report_rows:
             continue
         unattempted.append({
             "company": company, "title": title, "url": row["url"],
-            "reason": "skipped without a logged, concrete duplicate/expiry reason",
+            "reason": "skipped without a logged, concrete reason",
             "folder": info and next((n for n, i in folders.items() if i is info), ""),
         })
         continue
