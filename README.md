@@ -207,7 +207,7 @@ Reports follow the fixed format reference at `.opencode/skills/job-discovery/ref
 | `reports/runs/YYYY-MM-DD.jsonl` | One audit line per run: result count, pages opened, stop reason, all counters |
 | `help.json` | Your blocked-field queue and answer list (root). The committed template is `help.example.json`; the schema is `help.schema.json`. Never published |
 
-The index is what makes daily runs safe: a vacancy you already applied to is skipped before it is opened, repeats from any earlier day are tagged `[reported MM-DD]`, and the same role posted under a different job ID is flagged `⚠️ possible duplicate`. The audit log is what makes coverage measurable: if a platform showed 300 results and only 120 were inspected, the log records where the rest went and why pagination stopped.
+Application history and run coverage are recorded in `reports/applications/YYYY-MM-DD.md`, `reports/runs/YYYY-MM-DD.jsonl` and each run's `job-audit.md`. The next job-search run checks the previous job-search run's merged audit list and today's application log. The legacy `reports/job-index.json` is not read or written. The audit log makes coverage measurable: if a platform showed 300 results and only 120 were inspected, it records where the rest went and why pagination stopped.
 
 Tell the agent "I applied to X" and it records `appliedOn` in today's application log. Later runs that consult that log skip the vacancy; older application logs are not scanned by default (`common.dedupe.checkAppliedHistory: false`).
 
