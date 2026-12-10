@@ -20,7 +20,6 @@
     "seniority": {
       "include": []
     },
-    "thirdPartyPostings": "separate",
     "skipPreviousReport": true,
     "searchTitles": [
       "Frontend Engineer",
@@ -117,6 +116,7 @@
     "firstName": "",
     "lastName": "",
     "phone": "",
+    "phoneCountryCode": "",
     "email": "you@example.com",
     "currentCity": "",
     "nationality": "",
@@ -132,11 +132,7 @@
   "applications": {
     "enabled": false,
     "externalApply": false,
-    "easyApply": {
-      "enabled": false
-    },
     "scope": "matched",
-    "excludeThirdParty": true,
     "requireNoAccount": true,
     "requireExternalRedirect": true,
     "screening": {

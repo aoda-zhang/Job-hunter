@@ -93,8 +93,6 @@ Also derive `company_business_or_product` from verified company/product informat
 - `gap` — unsupported requirements, for the review only.
 - `job_responsibility` — exactly one fixed phrase from the P1 responsibility classification above, in the letter language.
 - `company_business_or_product` — the verified company business/product/platform context used in P1.
-- `company_model` — the JD phrase for how the company works.
-- `value_offer` — what you bring to that model (e.g. end-to-end ownership).
 - `contribution` — the complete company-specific P3 paragraph: what about the
   company's business or product interests you and what broad value you could
   contribute. No CV-derived project details, technology list or repeated P2 proof.
@@ -102,7 +100,7 @@ Also derive `company_business_or_product` from verified company/product informat
 Every field that ends up in the letter is written in the JD's language. The CV is
 not translated, and the letter is never machine-translated from an English draft:
 write the German values directly. A German JD therefore produces German
-`company_model`, `value_offer`, `contribution` and `jd_requirements`; the fixed
+`contribution` and `jd_requirements`; the fixed
 German skeleton and P2 come from `render.py`.
 
 Select requirements that genuinely describe the role and company context, not

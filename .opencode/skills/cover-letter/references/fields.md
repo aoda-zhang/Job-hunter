@@ -12,7 +12,6 @@ that language — the renderer assembles, it does not translate.
   "language": "de",
   "jd_language": "German",
   "company": "Gofore",
-  "company_short": "Gofore",
   "role": "Software Engineer",
   "company_city": "Hannover, Germany",
   "core_tech": "React, TypeScript, Node.js",
@@ -40,7 +39,6 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `language` | yes | from the JD | `en` or `de`; must equal `jd_language` |
 | `jd_language` | yes | from the report row | `English` / `German` / `Other` / `Unknown`; `Other`/`Unknown` → `en` |
 | `company` | yes | dynamic | recipient block |
-| `company_short` | yes | dynamic | retained for compatibility with existing letter data; no longer used in P1 |
 | `role` | yes | dynamic | gender suffixes removed automatically |
 | `company_street` | no | dynamic | only when known |
 | `company_city` | yes | dynamic | city only, never `Hannover region` |
@@ -52,7 +50,7 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `jd_requires_fluent_german` | no | derived from JD | `true` only for an explicit fluent-German requirement; controls the optional A2 sentence in P4. |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
 | `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
-| `contribution` | yes | dynamic | complete P3 paragraph based on company research + JD role context: company-specific interest and potential contribution; no CV lookup, project details, technology list or repeated P2 proof. Length budget: 60–85 words (English), 30–45 words (German); see `p3-guidance.md` |
+| `contribution` | yes | dynamic | complete P3 paragraph based on verified company context and JD role context: company-specific interest and potential contribution; no CV lookup, project details, technology list or repeated P2 proof. Length budget: 60–85 words (English), 30–45 words (German), reduced to 25–35 German words when the A2 sentence appears in P4; see `p3-guidance.md` |
 | `jd_requirements` | yes | dynamic | 2 JD requirements retained as role-context anchors for P3 relevance; they do not select, evaluate or modify P2 and should not force a technology list into P3 |
 | `approved` | no | local | `true` once the user has accepted the letter; batch runs must not overwrite it |
 | `duplicate_of` | no | local | folder of the kept location when the same company + role was posted in several cities; never submit |
@@ -78,5 +76,5 @@ permit, German level) live in the Git-ignored `cover-letter-personal.json`.
   user explicitly asks.
 - P2 is inserted verbatim from the fixed German template and is identical across
   all German applications; it does not depend on the JD.
-- Dates come out as `6. Dezember 2026`; an explicit `date` overrides the default.
+- The renderer uses the current date by default; an explicit `date` overrides it.
 - `closing` defaults to `Mit freundlichen Grüßen`.

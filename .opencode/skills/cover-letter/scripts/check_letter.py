@@ -67,7 +67,7 @@ def main() -> int:
     data = json.loads(path.read_text(encoding="utf-8"))
 
     required = (
-        "company", "company_short", "role", "company_city", "core_tech", "source", "job_channel",
+        "company", "role", "company_city", "core_tech", "source", "job_channel",
         "job_responsibility", "company_business_or_product", "contribution", "language", "jd_language",
     )
     missing = [k for k in required if not clean(data.get(k))]
@@ -203,7 +203,7 @@ def main() -> int:
     company_business = clean(data.get("company_business_or_product")).lower()
     if lang == "en":
         p1_start = text.find("I came across the position")
-        p1_end = text.find("Over the past five years", p1_start)
+        p1_end = text.find("At Manulife", p1_start)
         p1 = text[p1_start:p1_end].lower() if p1_start >= 0 and p1_end > p1_start else ""
         check("i came across the position on" in p1,
               "P1 opens with the position and job channel")
@@ -213,7 +213,7 @@ def main() -> int:
               "P1 uses the approved responsibility and company-context structure")
     else:
         p1_start = text.find("Ich bin über")
-        p1_end = text.find("In den vergangenen fünf Jahren", p1_start)
+        p1_end = text.find("Bei Manulife", p1_start)
         p1 = text[p1_start:p1_end].lower() if p1_start >= 0 and p1_end > p1_start else ""
         check("ich bin über" in p1 and "auf die stelle aufmerksam geworden" in p1,
               "P1 opens with the position and job channel")

@@ -14,7 +14,7 @@ Two layers:
 
 The fixed sentences (P1 shell, P2 lead, P4, subject, salutation, closing, date)
 are generated in render.py, so this module only ever sees the rendered letter
-body: the two Manulife proof points, the fixed PawHaven sentence, the contribution and the company fields.
+body: the fixed Manulife delivery, AI-workflow, open-source project and engineering-principles content, the contribution and the company fields.
 """
 from __future__ import annotations
 
@@ -29,7 +29,7 @@ from pathlib import Path
 JAVA_DIRS = ("/opt/homebrew/opt/openjdk/bin", "/usr/local/opt/openjdk/bin")
 
 # LanguageTool categories worth failing on. TYPOS is excluded: proper nouns and
-# tech terms (Gofore, NestJS, PawHaven, Vercel, deploybaren) are always flagged.
+# tech terms (Gofore, NestJS, Vercel, deploybaren) are always flagged.
 REPORTED_CATEGORIES = {
     "GRAMMAR", "PUNCTUATION", "CASING", "TYPOGRAPHY", "REDUNDANCY", "COMPOUNDS",
 }

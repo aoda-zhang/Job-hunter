@@ -15,12 +15,11 @@
 #     fields.json applyStatus=blocked + attemptEvidence, AND a non-empty
 #     attempts[] trail in fields.json
 #   - 跳过 / Skipped     -> log/fields Skipped with a concrete reason
-#   - 已填写 / Filled    -> log/fields Filled + attempts[]
-#
+#   - Inspected          -> verified external form inspection + applications log Inspected, only when externalApply=false
+# #
 # Attempt depth is gated, not assumed: a blocked row whose note claims there was
 # no application form / an empty page must carry the §4e discovery scan in
-# attempts[] (applyControls: 0 and formFields: 0). This is the 2026-12-09 defect,
-# where 8 of 21 "blocked" vacancies had a normal guest form one click away.
+# attempts[] (applyControls: 0 and formFields: 0); a page glance is not enough.
 #
 # "未开始", an empty cell, a claimed status with no evidence, a same-ATS
 # generalisation, or an evidence note that only says the run ran out of time /
@@ -42,20 +41,29 @@ fi
 
 DAY="$(basename "$(dirname "$RUN")")"
 APPLOG="$REPO/reports/applications/$DAY.md"
+CONFIG="${JOB_HUNTER_CONFIG:-$REPO/job-hunter.config.json}"
 
-python3 - "$RUN" "$APPLOG" <<'PY'
+python3 - "$RUN" "$APPLOG" "$CONFIG" <<'PY'
 import json
 import os
 import re
 import sys
 
-run, applog = sys.argv[1], sys.argv[2]
-ALLOWED = {"submitted", "blocked", "failed", "skipped", "filled"}
+run, applog, config_path = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    with open(config_path, encoding="utf-8") as fh:
+        config = json.load(fh)
+    external_apply = (config.get("applications") or {}).get("externalApply")
+    is_needed_cover = (config.get("common") or {}).get("isNeededCover") is True
+except Exception:
+    external_apply = None
+    is_needed_cover = False
+ALLOW_INSPECTED = external_apply is False
+ALLOWED = {"submitted", "blocked", "failed", "skipped"} | ({"inspected"} if ALLOW_INSPECTED else set())
 
 # A note that only explains why the run stopped is not evidence that the
 # vacancy was attempted. These phrases are rejected wherever they justify a
-# status, which is what turned 9 unattempted jobs into "流程时间限制" in the
-# 2026-12-07 20:30 run.
+# status, which previously caused unattempted jobs to be mislabeled as blocked.
 EXCUSE = re.compile(
     r"时间限制|时间不够|时间不足|没时间|来不及|列表太长|本轮未尝试|未尝试|"
     r"下一轮|待办队列|time limit|out of time|ran out|not attempted|"
@@ -211,8 +219,6 @@ def folder_for(company, title):
     exact = []
     loose = []
     for name, info in folders.items():
-        if not info["has_jd"]:
-            continue
         company_ok = bool(c) and (c in info["name"] or info["company"] in c or c in info["company"])
         title_ok = bool(t) and (
             title_match_loose(t, info["role"])
@@ -234,6 +240,9 @@ def field_ok(info, wanted):
         return False
     if info["status"] not in wanted:
         return False
+    if info["status"] == "inspected":
+        if info["fields"].get("applyForm") != "inspected" or not info["fields"].get("applyUrl"):
+            return False
     if info["status"] in {"blocked", "failed", "skipped"}:
         if len(info["evidence"].strip()) < 4 or EXCUSE.search(info["evidence"]):
             return False
@@ -262,6 +271,35 @@ def attempts_ok(info):
     return True
 
 
+def read_only_external_inspection(info):
+    """A verified discovery inspection is a complete outcome when external apply is disabled."""
+    if external_apply or not info:
+        return False
+    fields = info["fields"]
+    return (
+        norm(fields.get("applyType")) == "external"
+        and norm(fields.get("applyStatus")) == "inspected"
+        and norm(fields.get("applyForm")) in {"inspected", "blocked"}
+        and bool(fields.get("applyInspectedAt"))
+        and bool(fields.get("applyUrl"))
+        and bool(fields.get("applyChannel"))
+    )
+
+
+def needs_jd(info):
+    """A saved JD is mandatory only when this vacancy needs a cover letter."""
+    if not info:
+        return False
+    fields = info["fields"]
+    return (
+        is_needed_cover
+        or os.path.exists(os.path.join(run, info["folder"], "cover-letter.json"))
+        or bool(fields.get("coverLetterDraft"))
+        or fields.get("coverLetterField") is True
+        or fields.get("coverLetterRequired") is True
+    )
+
+
 def absence_scan_ok(info):
     """The §4e discovery scan: applyControls == 0 AND formFields == 0."""
     for entry in attempts_of(info):
@@ -282,7 +320,7 @@ FORM_TO_STATUS = {
     "submitted": {"submitted"},
     "blocked": {"blocked", "failed"},
     "skipped": {"skipped"},
-    "filled": {"filled"},
+    "inspected": {"inspected"},
     "failed": {"failed", "blocked"},
 }
 EXCUSE_CELL = EXCUSE
@@ -293,16 +331,18 @@ def classify_form(cell):
     low = c.lower()
     if c.startswith("跳过") or low.startswith("skip"):
         return "skipped"
+    if "inspected" in low or "只读检查" in c or "已检查" in c:
+        return "inspected"
     if "未提交" in c or "not submitted" in low:
         return "none"
+    if "not external" in low or "非外部" in c:
+        return "skipped"
     if "已提交" in c or "submitted" in low:
         return "submitted"
     if "受阻" in c or "blocked" in low:
         return "blocked"
     if "失败" in c or "failed" in low:
         return "failed"
-    if "已填写" in c or "filled" in low:
-        return "filled"
     return "none"
 
 
@@ -338,10 +378,34 @@ attempted = 0
 used_folders = set()
 for row in report_rows:
     kind = classify_form(row["form"])
+    if kind == "inspected" and not ALLOW_INSPECTED:
+        kind = "none"
     company, title = row["company"], row["title"]
     info = folder_for(company, title)
     if info:
         used_folders.add(info["folder"])
+
+    # A verified discovery inspection is the terminal state for external forms
+    # when the user has disabled external applications. It is not an application
+    # attempt and does not require applyAttemptedAt or an attempts[] trail.
+    if kind == "inspected" and not external_apply and read_only_external_inspection(info) and log_status(company, title) == "inspected":
+        if needs_jd(info) and not info["has_jd"]:
+            unattempted.append({
+                "company": company, "title": title, "url": row["url"],
+                "reason": "cover letter required but no jd.txt was archived",
+                "folder": info["folder"],
+            })
+        else:
+            attempted += 1
+        continue
+
+    if kind == "inspected":
+        unattempted.append({
+            "company": company, "title": title, "url": row["url"],
+            "reason": "Inspected status lacks verified external read-only inspection evidence",
+            "folder": info and info["folder"],
+        })
+        continue
 
     if kind == "skipped":
         # Duplicate-location rows are legitimately never opened; they still
@@ -352,7 +416,7 @@ for row in report_rows:
             continue
         unattempted.append({
             "company": company, "title": title, "url": row["url"],
-            "reason": "skipped without a logged, concrete duplicate/expiry reason",
+            "reason": "skipped without a logged, concrete reason",
             "folder": info and next((n for n, i in folders.items() if i is info), ""),
         })
         continue
@@ -367,9 +431,9 @@ for row in report_rows:
 
     wanted = FORM_TO_STATUS[kind]
     logged = log_status(company, title)
-    evidence_ok = logged in wanted or field_ok(info, wanted)
+    evidence_ok = field_ok(info, wanted) if kind == "inspected" else (logged in wanted or field_ok(info, wanted))
 
-    if evidence_ok and kind in {"blocked", "failed", "filled"}:
+    if evidence_ok and kind in {"blocked", "failed"}:
         if not attempts_ok(info):
             unattempted.append({
                 "company": company, "title": title, "url": row["url"],
@@ -387,12 +451,12 @@ for row in report_rows:
             continue
 
     if evidence_ok:
-        if not info or not info["has_jd"]:
-            # Attempted, but the JD was never archived under the vacancy folder.
+        if not info or (needs_jd(info) and not info["has_jd"]):
+            # A saved JD is required only when this vacancy needs a cover letter.
             unattempted.append({
                 "company": company, "title": title, "url": row["url"],
-                "reason": "attempted but no jd.txt folder (JD not archived)",
-                "folder": info and next((n for n, i in folders.items() if i is info), ""),
+                "reason": "attempted but required jd.txt was not archived",
+                "folder": info and info["folder"],
             })
             continue
         attempted += 1
@@ -400,7 +464,7 @@ for row in report_rows:
 
     if kind == "submitted":
         reason = "claimed as submitted but no Submitted row in the application log or fields.json"
-    elif kind in {"blocked", "filled"}:
+    elif kind == "blocked":
         reason = "claimed as " + kind + " but no matching evidence in the application log or fields.json"
     else:
         reason = "no apply outcome recorded"
@@ -421,8 +485,12 @@ for name, info in folders.items():
     if info["role"] and any(title_match_loose(info["role"], role) for role in used_roles):
         continue
     extra_total += 1
-    extra_ok = bool(field_ok(info, ALLOWED) or log_status(info["company"], info["role"]))
-    if extra_ok and info["status"] in {"blocked", "failed", "filled"} and not attempts_ok(info):
+    extra_logged = log_status(info["company"], info["role"])
+    if extra_logged == "inspected":
+        extra_ok = not external_apply and read_only_external_inspection(info)
+    else:
+        extra_ok = bool(field_ok(info, ALLOWED) or extra_logged)
+    if extra_ok and info["status"] in {"blocked", "failed"} and not attempts_ok(info):
         extra_ok = False
     if extra_ok:
         attempted += 1

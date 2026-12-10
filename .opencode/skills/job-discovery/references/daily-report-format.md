@@ -5,22 +5,16 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 ## 1. File and language
 
 - **One folder per run**: `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/`, containing `report.md` plus one folder per appliable vacancy (`<Company>-<JobTitle>/`). `HHMM` is the run's local start time (24h, `Asia/Shanghai` unless configured otherwise). A run starting 21:01 writes `reports/daily/2026-11-20/2026-11-20-2101/report.md`.
-- Every appliable matched vacancy gets `<run>/<Company>-<JobTitle>/` with:
-
-```text
-<run>/<Company>-<JobTitle>/fields.json                       # every form field, required and optional
-<run>/<Company>-<JobTitle>/cover-letter.json                 # template fields for this vacancy
-<run>/<Company>-<JobTitle>/jd.txt                             # complete About the job text, for cover-letter vacancies only
-<run>/<Company>-<JobTitle>/<First>_<Last>_Cover_Letter.pdf  # the rendered letter
-```
+- Every matched vacancy with an apply control gets `<run>/<Company>-<JobTitle>/fields.json` with the inspected form fields and apply-channel evidence.
+- Save `jd.txt` whenever `common.isNeededCover` is `true` or a form exposes a cover-letter field; it contains the complete About the job text used to ground the letter. Add `cover-letter.json` and `<First>_<Last>_Cover_Letter.pdf` when the letter is generated.
 
 ```json
 {
-  "first_name": "Qi",
-  "last_name": "Zhang",
-  "email": "zhangqi20031994@gmail.com",
-  "phone": "+86 191 0263 2826",
-  "city": "Chengdu, China",
+  "first_name": "<configured first name>",
+  "last_name": "<configured last name>",
+  "email": "<configured email>",
+  "phone": "<configured phone>",
+  "city": "<configured city>",
   "salary_expectation": "",
   "note": "apply DONE",
   "verification": {
@@ -35,11 +29,11 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 ```
 
 - The file is a flat object: one key per field the application requires, value = the answer to fill. Key = the form label in `snake_case`, value = the configured answer, or `""` when the answer is unknown, unconfigured or unanswered (never `null`, never invented).
-- `note` and `verification` are the only non-field keys. `note` is `apply DONE` when this run submitted the application automatically, otherwise `blocked: <concrete blocker>` or `not applied: <reason>`. `verification` is the mandatory post-fill check from `job-apply` §4c: `pass` or `fail: <what>` for `phone`, `identity`, `dates`, `answers`, `files`, `form`. It is written after the form is filled and before Submit; a missing or failed verification means no submission.
-- No job metadata inside the file (`jobId`, `company`, `ats`, `applyUrl`, …): the folder name identifies the vacancy, the report row carries the link and status.
-- Easy Apply: with `applications.easyApply.enabled: true`, record only the label during discovery and let `job-apply` fill one modal at a time; otherwise open the apply modal read-only once, record the fields it shows, close it — **discovery never fills or submits it**.
+- In addition to the form-field answers, the file carries reserved workflow metadata: `note`, `applyNote`, `verification`, `applyStatus`, `applyForm`, `applyType`, `applyChannel`, `applyUrl`, `applyInspectedAt`, `applyAttemptedAt`, `attempts`, `attemptEvidence`, `coverLetterField`, `coverLetterDraft`, `coverLetterRender` and `coverLetterRequired`. `note` is `apply DONE` when this run submitted the application automatically, otherwise `blocked: <concrete blocker>` or `not applied: <reason>`. `verification` is the mandatory post-fill check from `job-apply` §4c: `pass` or `fail: <what>` for `phone`, `identity`, `dates`, `answers`, `files`, `form`. It is written after the form is filled and before Submit; a missing or failed verification means no submission.
+- No candidate-independent vacancy identity fields (`jobId`, company name or published title) belong in this file; the folder name identifies the vacancy. Apply-routing and workflow evidence such as `applyType`, `applyChannel`, `applyUrl`, `applyForm`, `applyInspectedAt` and `applyAttemptedAt` is allowed because `job-apply` and the coverage gate use it to route or audit the form.
+- Easy Apply: with `applications.enabled: true`, record only the label during discovery and let `job-apply` fill one modal at a time; otherwise open the apply modal read-only once, record the fields it shows, close it — **discovery never fills or submits it**.
 - Folder name = company + published job title, spaces → hyphens, umlauts transliterated (`ä`→`ae`, `ö`→`oe`, `ü`→`ue`, `ß`→`ss`) and gender markers dropped: `AboutYou-Senior-TypeScript-Developer`, `Wolt-Senior-Software-Engineer`. Never use ids or dates in the name.
-- The folder exists for every matched row that has an apply control: when Easy Apply automation is off, Easy Apply rows get a read-only field map; external rows get theirs plus the fill/blocker note. Third-party rows are included only when `common.thirdPartyPostings` is not `exclude`.
+The folder exists for every matched row that has an apply control. One-click forms are handled by `job-apply`; external forms are inspected read-only during discovery and are filled/submitted only when `applications.externalApply` is true. Confirmed third-party rows follow the same process as direct postings.
 - `report.md` never contains field tables; its `Apply form` cell carries only the short status.
 - Two runs that start in the same minute: append `-2`, `-3`, … (`2026-11-20-2101-2/`). Never merge them.
 - A second run on the same day gets its own new folder. **Never merge across runs, never append today's results to an earlier run's folder, and never rewrite an earlier run's report.**
@@ -75,7 +69,7 @@ Translate `Daily Job Findings`; keep ` — YYYY-MM-DD HH:MM` (the run's start ti
 - `Blocked / needs your answer` — an independent section listing today's `help.json` questions, written even when no job table exists
 - Exception note — only on failure
 
-`report.md` lists **only vacancies worth applying to** (matched and submitted). Review and excluded jobs are not tables in the report: every merged card, its final status and the exact reason live in `job-audit.md`.
+`report.md` includes matched and submitted vacancies, Needs manual review, and Excluded jobs. `job-audit.md` remains the complete evidence trail for every merged card and its final status/reason.
 
 A normal run has the run header, the summary and the matched sections. Never write an empty section or "None". The step-1 record **and every exclusion reason** live in `job-audit.md` next to the report.
 
@@ -200,8 +194,8 @@ When `common.report.splitBySource` is `true` (default):
 
 Write every matched job of the source section in **one table**. Never split it into `Easy Apply` / `No Easy Apply` subheadings or parts. The `Apply form`, `Notes` and ATS link identify the channel; presentation never creates, removes or reclassifies a match. Submitted rows leave this table for the global `Submitted` section (4.3).
 
-- One-click rows are filled and submitted by `job-apply` one at a time when `applications.easyApply.enabled` is `true`; otherwise the form is recorded read-only and the user applies manually.
-- External rows are inspected, recorded in `fields.json`, and filed by `job-apply` (fill/submit per `applications.externalApply`); when they cannot be filed, an unanswered field/question goes to `help.json`; objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) stay in the job's Apply form/Notes and the applications log.
+- One-click rows are filled and submitted by `job-apply` one at a time whenever `applications.enabled` is `true`.
+- External rows are inspected read-only during discovery and recorded in `fields.json`. `job-apply` fills/submits them only when `applications.externalApply` is `true`; when it is `false`, it records `Inspected` and does not reopen the form. For an actual attempt, unanswered required fields/questions go to `help.json`; objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) stay in the job's Apply form/Notes and the applications log.
 - An `Unknown` row is allowed only with `external redirect not verified` in Notes.
 
 Ordering:
@@ -226,7 +220,7 @@ Columns:
 | # | Sequential in final display order |
 | Company | Company on the page; if poster ≠ employer, put the poster here and the employer in Notes |
 | Notes | Verifiable facts only: stack, level, contract, poster/employer mismatch, conflicts; ≤ about 90 characters; no fit language. **Write the whole cell in the report language.** **Email option:** when the JD explicitly says to apply by email, put `可直接邮件申请：<email>（<what to send>）` in the Notes (translated to the report language), e.g. `可直接邮件申请：hr@simpl.de（附 CV、项目说明和岗位匹配说明）`. This is informational; it does not change the apply status. Every row that was not submitted — an external row or a one-click row the agent handled — ends with the not-submitted marker in the report language (`Not auto-submitted: <reason>` is the marker only; Chinese: `未自动提交：<原因>`), naming the concrete cause: login or account creation, a required field the config cannot answer, rejected value, CAPTCHA, expired posting, browser/relay failure, or a policy skip |
-| Apply form | `Inspected` (fields in the vacancy folder's `fields.json`), `Blocked` (the form really cannot be completed: missing required answer, login, CAPTCHA, upload restriction), `Skipped: <reason>` (a policy decision: third party excluded, account creation required, one-click apply), `Unconfirmed` (a submit was clicked but no confirmation page appeared), `Submitted`, or `Not external` |
+| Apply form | `Inspected` (fields in the vacancy folder's `fields.json`), `Blocked` (the form really cannot be completed: missing required answer, login, CAPTCHA, upload restriction), `Skipped: <reason>` (a concrete policy or channel limitation, such as account creation required or an unconfirmed destination), `Unconfirmed` (a submit was clicked but no confirmation page appeared), `Submitted`, or `Not external` |
 | Link | `[Open](canonical URL)` actually visited in this run |
 | Business (localized heading in other report languages) | One short phrase, only when the JD explicitly states the company's product, market or industry, e.g. `B2B logistics SaaS`; `Not stated` when absent; never infer from the company name, domain or another page; ≤ about 40 characters |
 | Title | As published, including `(m/f/d)` and `(all genders)`; replace `|` with `·` |
@@ -261,7 +255,7 @@ Only with at least one confirmed third-party posting that passed every active ch
 - Heading: `Agency / third-party postings` (translated in the report language).
 - Same columns, evidence rules, keyword matching and ordering as Matched jobs; one merged table, no Easy Apply / No Easy Apply subheadings. A submitted row leaves this section for the global `Submitted` section. Number `#` from 1 inside this section.
 - Rows from different sources keep `sources` order.
-- `common.thirdPartyPostings` decides placement: `separate` = this section, `include` = normal matched rows, `exclude` = excluded table.
+- Confirmed third-party postings always appear in this section; there is no configuration to exclude them or merge them into the direct-posting table.
 - Confirm the poster is a staffing firm, headhunter, agency or platform posting for a client. "Clearly" means the JD states the relation; unclear goes to review.
 - `Company`: the posting company (the agency or platform). Notes start with `Third party: <client>` or `Third party: client not stated` (translated in the report language, e.g. Chinese `代招：<客户>` / `代招：未注明客户`), then one verifiable fact.
 - `Business`: the client employer's product, market or industry when the JD states it; `Not stated` otherwise.
@@ -306,7 +300,7 @@ Always the last job table.
 
 - `City`: page location; translate `Not specified` into the report language.
 - `Exclusion reason`: name the dimension (title / keywords / work mode / employment type / seniority / poster type) plus one short evidence fragment. **Write the whole reason in `common.preferredReportLanguage`** — dimension name and evidence prefix included; the quoted JD evidence may stay in its original language. JD language is never an exclusion reason.
-- `poster type` is a valid reason only when `common.thirdPartyPostings` is `exclude`; in `separate` or `include` mode a third-party posting is judged on the other dimensions.
+- Poster type is never an exclusion reason. Third-party postings are judged on the same active matching dimensions as direct postings.
 - Group similar reasons. Do not paste long JD passages.
 - Duplicate relationships may be noted; never double-count.
 - A top-applicant job that failed a check lists only the failed dimension.

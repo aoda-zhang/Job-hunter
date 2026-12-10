@@ -139,7 +139,7 @@ a post-detail section or paste full posts.
 
 ### Publish
 
-If `common.reportRepo` is set, run `.opencode/scripts/report-publish.sh reports/linkedin-feed/YYYY-MM-DD.md reports/linkedin-feed/YYYY-MM-DD.md`; it pushes and arms the one-shot expiry timer and commits with the fixed message `test something`. Never force-push. Never publish `reports/runs/` or `reports/applications/`. Published copies expire per `common.reportExpiryHours`; with `reportExpiryMode: "delete-repo"` the repo itself is deleted, so recreate it with `gh repo create <owner>/<name> --public` when the clone reports it missing.
+If `common.reportRepo` is set, run `.opencode/scripts/report-publish.sh reports/linkedin-feed/YYYY-MM-DD.md reports/linkedin-feed/YYYY-MM-DD.md`; it pushes and arms the one-shot expiry timer and uses a descriptive commit message for the report destination. Never force-push. Never publish `reports/runs/` or `reports/applications/`. Published copies expire per `common.reportExpiryHours`; with `reportExpiryMode: "delete-repo"` the repo itself is deleted, so recreate it with `gh repo create <owner>/<name> --public` when the clone reports it missing.
 
 ## 8. Merge
 
