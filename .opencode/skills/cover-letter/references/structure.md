@@ -31,9 +31,9 @@ Both languages share one structure. The fixed skeleton lives in `render.py`;
 
 > I came across the position on {job_channel}. As a Senior Software Engineer with 9 years of experience in full-stack development, I’d like to take care of your {job_responsibility} and contribute to the sustainable success of your {company_business_or_product}.
 
-**P2 (fixed, approximately 115 words)**
+**P2 (fixed, approximately 100 words)**
 
-> Over the past five years, I have contributed to the end-to-end delivery of core investment transaction capabilities, designing and developing reusable modules across React frontends and Node.js backends for a platform serving millions of investors and advisers across 5 markets. I also built a multi-agent AI engineering workflow powered by GitHub Copilot, integrating AI into the software development lifecycle from requirements analysis to feature delivery. The workflow was subsequently adopted by 3 engineering teams. Outside of work, I independently designed and built PawHaven, an open-source animal rescue platform, applying end-to-end design and AI-assisted full-stack development. It reinforced my belief in software engineering beyond coding: problem-solving, systems thinking, and continuous improvement. You can explore the project on GitHub: https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS
+> At Manulife, I deliver core investment transaction modules end-to-end using React and Node.js for a platform serving millions of investors and advisers across 5 markets. Alongside this, I built a multi-agent engineering workflow powered by GitHub Copilot, integrating AI into the software development lifecycle. 3 teams subsequently adopted the workflow. Outside of work, I independently designed and built an open-source animal rescue platform end-to-end. So, I bring a profound understanding of the entire delivery pipeline and of scalable products. I put a strong emphasis on clean code, and I enjoy working in teams and pushing myself to get better every day.
 
 **P3 (7–8 lines, 60–85 words; 60–75 when the A2 sentence applies; see `p3-guidance.md`)**
 
@@ -54,9 +54,9 @@ Subject `Application as {role}` · salutation `Dear {contact_name},` · closing
 
 > Ich bin über {job_channel} auf die Stelle aufmerksam geworden. Als Senior Software Engineer mit 9 Jahren Erfahrung in der Full-Stack-Entwicklung möchte ich mich um Ihre {job_responsibility} kümmern und zum nachhaltigen Erfolg Ihrer {company_business_or_product} beitragen.
 
-**P2 (fixed, German equivalent)**
+**P2 (fixed, German equivalent, approximately 100 words)**
 
-> In den vergangenen fünf Jahren habe ich zur End-to-End-Bereitstellung zentraler Investment-Transaktionsfunktionen beigetragen und wiederverwendbare Module für React-Frontends und Node.js-Backends einer Plattform entwickelt, die Millionen von Anlegern und Beratern in 5 Märkten bedient. Außerdem habe ich einen Multi-Agenten-Workflow für KI-gestütztes Engineering mit GitHub Copilot aufgebaut, der KI in den Softwareentwicklungszyklus integriert – von der Anforderungsanalyse bis zur Bereitstellung von Features. Der Workflow wurde anschließend von 3 Engineering-Teams übernommen. Neben meiner Arbeit habe ich PawHaven, eine Open-Source-Tierschutzplattform, eigenständig konzipiert und entwickelt und dabei End-to-End-Design sowie KI-gestützte Full-Stack-Entwicklung umgesetzt. Diese Erfahrung hat meine Überzeugung bestärkt, dass Softwareentwicklung über das Programmieren hinausgeht und Problemlösung, systemisches Denken und kontinuierliche Verbesserung umfasst. Das Projekt finden Sie auf GitHub: https://github.com/aoda-zhang/PawHaven-FullStack-React-NodeJS
+> Bei Manulife entwickle und liefere ich mit React und Node.js zentrale Investment-Transaktionsmodule für eine Plattform, die Millionen von Anlegern und Beratern in 5 Märkten bedient – von Anfang bis Ende. Parallel dazu habe ich einen Multi-Agenten-Workflow auf Basis von GitHub Copilot entwickelt, der KI in den gesamten Softwareentwicklungszyklus integriert. Drei Teams haben den Workflow anschließend übernommen. Neben meiner Arbeit habe ich eigenständig eine Open-Source-Plattform zur Tierrettung von der Konzeption bis zur Umsetzung entwickelt. Damit bringe ich ein fundiertes Verständnis für den gesamten Softwarebereitstellungsprozess und skalierbare Produkte mit. Ich lege großen Wert auf sauberen Code, arbeite gerne im Team und strebe danach, mich jeden Tag weiterzuentwickeln.
 
 **P3 (3–4 lines, 30–45 words; 25–35 when the A2 sentence applies; see `p3-guidance.md`)**
 
