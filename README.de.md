@@ -15,7 +15,7 @@ Ein Lauf erledigt vier Dinge:
 3. **Prüfen** – jede verbleibende Anzeige wird als echte Stellenseite geöffnet (nicht nur als Ergebniskarte); geschlossene Anzeigen und solche ohne Bewerbungsmöglichkeit werden übersprungen.
 4. **Bewerten und berichten** – jede Stelle wird als Treffer, Prüffall oder Nicht-Treffer eingeordnet und in `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` gespeichert (ein eigenes File pro Lauf, minutengenau, keine Zusammenführung).
 
-Es bewirbt sich nie für dich, schreibt keine Recruiter an und ändert keine Kontoeinstellungen. Es nutzt die Browser-Sitzung, in der du bereits angemeldet bist.
+Wenn `applications.enabled` aktiviert ist, bearbeitet der Agent die passenden Bewerbungen einzeln: Ein-Klick-Bewerbungen werden verarbeitet; Arbeitgeber-/ATS-Formulare werden nur bei `applications.externalApply: true` ausgefüllt und abgesendet, andernfalls bleiben sie nach der schreibgeschützten Prüfung unangetastet. Recruiter-Nachrichten und Kontoeinstellungen werden nie automatisiert; verwendet wird ausschließlich die bereits angemeldete Browser-Sitzung.
 
 ## 2. So funktioniert es
 
