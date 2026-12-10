@@ -222,9 +222,9 @@ def main() -> int:
         check("möchte ich mich um ihre" in p1 and "zum nachhaltigen erfolg ihrer" in p1,
               "P1 uses the approved responsibility and company-context structure")
     allowed_responsibilities = (
-        {"end-to-end delivery", "restful backend servers", "frontend applications"}
+        {"end-to-end delivery", "backend servers", "frontend applications"}
         if lang == "en"
-        else {"end-to-end-bereitstellung", "restful-backend-server", "frontend-anwendungen"}
+        else {"end-to-end-bereitstellung", "backend-server", "frontend-anwendungen"}
     )
     check(job_responsibility in allowed_responsibilities,
           "P1 responsibility phrase is approved for the letter language")
