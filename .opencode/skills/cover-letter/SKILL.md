@@ -151,6 +151,9 @@ P1 uses a fixed sentence structure; job channel, one JD-classified responsibilit
 
 - `scripts/render.py` — DIN 5008 layout, per-language templates, immutable P2,
   one-page and word-limit enforcement.
+- `scripts/ensure_pdf.py` — apply-time check: reuses the existing PDF when it is
+  at least as new as `cover-letter.json`, otherwise renders that JSON once and
+  prints `reused <pdf>` / `rerendered <pdf>`.
 - `scripts/check_letter.py` — language/JD-language match, required fields, word
   count, grammar gate, banned phrases, language purity, previous employers,
   repeated phrases, P1/P3 checks.
