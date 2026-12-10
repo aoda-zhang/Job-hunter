@@ -1,7 +1,7 @@
 # Cover letter structure (fixed skeleton)
 
 One page, DIN 5008, A4, four paragraphs. The letter is written in the JD's
-language: English or German. German: 250–300 words recommended, 220–350
+language: English or German. German: 220–300 words recommended, 200–350
 allowed. English: 200–280 words recommended, 200–306 allowed. The layout, not
 the word count, is the hard limit: closing and signature must stay inside the
 2.0 cm bottom margin, and the fixed German paragraphs are longer than the
