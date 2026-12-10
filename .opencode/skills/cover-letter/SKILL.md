@@ -12,7 +12,7 @@ English letter. The CV is never translated. `common.preferredReportLanguage` is
 the report language only and never decides the letter language. A JD recorded as
 `Other` or `Unknown` falls back to English and the reason is recorded.
 
-One page, four paragraphs. German: 250–300 words recommended, 220–350 allowed. English: 200–280 words recommended, 200–306 allowed. The page geometry is the hard limit: the renderer refuses a letter whose closing and signature would cross the DIN 5008 bottom margin.
+One page, four paragraphs. German: 220–300 words recommended, 200–350 allowed. English: 200–280 words recommended, 200–306 allowed. The page geometry is the hard limit: the renderer refuses a letter whose closing and signature would cross the DIN 5008 bottom margin.
 
 This file is the index. Read only the reference the current step needs.
 
