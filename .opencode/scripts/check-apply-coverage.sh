@@ -380,7 +380,7 @@ for row in report_rows:
 
     wanted = FORM_TO_STATUS[kind]
     logged = log_status(company, title)
-    evidence_ok = logged in wanted or field_ok(info, wanted)
+    evidence_ok = field_ok(info, wanted) if kind == "inspected" else (logged in wanted or field_ok(info, wanted))
 
     if evidence_ok and kind in {"blocked", "failed"}:
         if not attempts_ok(info):
