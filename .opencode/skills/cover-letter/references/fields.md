@@ -13,9 +13,11 @@ that language — the renderer assembles, it does not translate.
   "jd_language": "German",
   "company": "Gofore",
   "company_short": "Gofore",
+  "company_short": "Gofore",
   "role": "Software Engineer",
   "company_city": "Hannover, Germany",
   "core_tech": "React, TypeScript, Node.js",
+  "source": "LinkedIn",
   "job_channel": "LinkedIn",
   "job_responsibility": "RESTful-Backend-Server",
   "company_business_or_product": "Energiehandelsplattform",
@@ -39,11 +41,13 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `language` | yes | from the JD | `en` or `de`; must equal `jd_language` |
 | `jd_language` | yes | from the report row | `English` / `German` / `Other` / `Unknown`; `Other`/`Unknown` → `en` |
 | `company` | yes | dynamic | recipient block |
+| `company_short` | yes | dynamic | retained for compatibility with existing letter data; no longer used in P1 |
 | `role` | yes | dynamic | gender suffixes removed automatically |
 | `company_street` | no | dynamic | only when known |
 | `company_city` | yes | dynamic | city only, never `Hannover region` |
 | `core_tech` | yes | dynamic | JD-grounded role metadata used by the existing alignment check; it is not a P3 writing input and must not become a technology list in P3 |
-| `job_channel` | yes | dynamic | where you found the role (LinkedIn, referral) |
+| `source` | yes | dynamic | existing source field retained for compatibility with current workflows |
+| `job_channel` | yes | dynamic | where you found the role (LinkedIn, referral); used in P1 |
 | `job_responsibility` | yes | derived from JD | exactly one language-specific fixed phrase: `end-to-end delivery` / `End-to-End-Bereitstellung`, `RESTful backend servers` / `RESTful-Backend-Server`, or `frontend applications` / `Frontend-Anwendungen` |
 | `company_business_or_product` | yes | researched | verified product/platform/business context; for agencies, use clients' platforms/products only when the JD explicitly confirms client-system work |
 | `jd_requires_fluent_german` | no | derived from JD | `true` only for an explicit fluent-German requirement; controls the optional A2 sentence in P4. |
