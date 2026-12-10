@@ -75,22 +75,7 @@ Subject `Bewerbung als {role}` · salutation `Guten Tag {contact_name},` (never
 
 P1 uses a fixed sentence structure. Only the job channel, one responsibility phrase selected from the JD, and the company's business/product context are dynamic. Do not repeat the job title or company name in P1; the role is already shown in the application subject and the company appears in the recipient block.
 
-Classify the JD's actual development responsibilities — never infer the category from the job title alone — and map to exactly one of these three categories:
-
-| Classification | Typical JD responsibilities | Fixed English phrase | Fixed German phrase |
-|---|---|---|---|
-| Full-stack development | Develop both frontend and backend; deliver features end to end; take features from requirements through release | `end-to-end delivery` | `End-to-End-Bereitstellung` |
-| Backend development | Develop backend services or APIs; maintain backend systems; collaborate with frontend developers; develop or maintain microservices | `RESTful backend servers` | `RESTful-Backend-Server` |
-| Frontend development | Develop frontend applications; build UI and user interactions; collaborate with backend developers | `frontend applications` | `Frontend-Anwendungen` |
-
-Classification rules:
-- Classify by the primary development work described in the responsibilities, not by isolated keywords or the job title.
-- Collaboration with the other side does not make the role full-stack: backend work plus frontend-team collaboration remains backend; frontend work plus backend-team collaboration remains frontend.
-- Microservices are part of backend development, not a fourth category.
-- Choose exactly one category and use its fixed phrase in the letter language. Do not combine categories or invent alternative phrases.
-- Full-stack requires evidence of development across both frontend and backend, or explicit end-to-end feature delivery from requirements through release. A generic mention of teamwork or cross-functional collaboration is insufficient.
-
-For `company_business_or_product`, use the employer's verified product, platform or business context. For a recruitment/intermediary company, refer to clients' platforms or products only when the JD explicitly establishes that the role works on client systems; do not infer this from the employer being an agency. German values must be grammatically compatible with the fixed phrase `Ihrer {company_business_or_product}`.
+Follow the three-category responsibility classification in `references/jd-analysis.md`; do not duplicate those rules here. For `company_business_or_product`, use the verified company business/product context and ensure the German value is grammatically compatible with `Ihrer {company_business_or_product}`.
 
 P1 must not include a duplicated job title/company name, technology lists, project evidence, metrics or additional motivation. Keep company-specific interest and detailed value discussion in P3.
 - No `I think I would be a good fit` / `Ich denke, ich wäre geeignet`, no “what I
