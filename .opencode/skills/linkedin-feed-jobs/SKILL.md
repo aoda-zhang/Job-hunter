@@ -20,7 +20,6 @@ Read `job-hunter.config.json`:
   - `maxQueries` (default `12`), `maxPagesPerQuery` (default `3`), `maxScreens` (default `6`).
   - `locationTerms` (default empty) — extra search terms; when empty, use `common.locations`, then `common.countries`.
   - `includeRecentFeed` (default `true`).
-- `common.thirdPartyPostings` — third-party posting handling: `exclude` rejects them, `separate` and `include` keep them and note the client when stated.
 - `common.technicalKeywords`, `common.workModes`, `common.employmentTypes`, `common.seniority` — soft signals, recorded in Notes; they never drop a post. The post's language is never a drop reason.
 - `common.preferredReportLanguage`, `common.reportRepo`.
 
@@ -45,7 +44,7 @@ Do not apply `platforms.LinkedIn.feedReview.excludeTopics` in this skill. Hiring
 
 Follow `.opencode/skills/linkedin-feed-jobs/references/matching.md`.
 
-Hard gates, stop at the first failure: hiring signal, job title, stated location, time window, third-party gate only when `common.thirdPartyPostings` is `exclude`, validity.
+Hard gates, stop at the first failure: hiring signal, job title, stated location, time window, validity.
 
 Soft signals, never a drop: stack, work mode, employment type, seniority, JD language. Put them in `Notes`.
 
@@ -96,7 +95,7 @@ Renumber `#` after merging.
 
 ## 7. Publish
 
-Only when this skill is the only writer of the run report: if `common.reportRepo` is set, run `.opencode/scripts/report-publish.sh <run-folder> reports/<YYYY-MM-DD>/YYYY-MM-DD-HHMM`; it pushes only report artifacts and arms the one-shot expiry timer and commits with the fixed message `test something`. Never merge into another run's remote file. On failure, report it and keep the local file. Never force-push. Published copies expire per `common.reportExpiryHours`; with `reportExpiryMode: "delete-repo"` the repo itself is deleted, so recreate it with `gh repo create <owner>/<name> --public` when the clone reports it missing. A remote that the cleanup removed is expected, not a failed push.
+Only when this skill is the only writer of the run report: if `common.reportRepo` is set, run `.opencode/scripts/report-publish.sh <run-folder> reports/<YYYY-MM-DD>/YYYY-MM-DD-HHMM`; it pushes only report artifacts and arms the one-shot expiry timer and uses a descriptive commit message for the report destination. Never merge into another run's remote file. On failure, report it and keep the local file. Never force-push. Published copies expire per `common.reportExpiryHours`; with `reportExpiryMode: "delete-repo"` the repo itself is deleted, so recreate it with `gh repo create <owner>/<name> --public` when the clone reports it missing. A remote that the cleanup removed is expected, not a failed push.
 
 When `job-discovery` runs in the same pass, the orchestrator publishes after this step: do not push. Never send email.
 
