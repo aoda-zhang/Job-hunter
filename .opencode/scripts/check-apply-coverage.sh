@@ -242,6 +242,9 @@ def field_ok(info, wanted):
         return False
     if info["status"] not in wanted:
         return False
+    if info["status"] == "inspected":
+        if info["fields"].get("applyForm") != "inspected" or not info["fields"].get("applyUrl"):
+            return False
     if info["status"] in {"blocked", "failed", "skipped"}:
         if len(info["evidence"].strip()) < 4 or EXCUSE.search(info["evidence"]):
             return False
