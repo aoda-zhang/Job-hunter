@@ -180,6 +180,7 @@ A `no application form` / `no apply control` / `empty page` outcome is allowed o
 4. **Count form fields:** `document.querySelectorAll('input,select,textarea').length`.
 5. **Record the scan** as an `attempts[]` entry (`action: "scan"`, `url`, `applyControls`, `formFields`, `waitedMs`, `result`). Only `applyControls == 0` **and** `formFields == 0` after steps 1–3 permits "no application form"; the note then names the host and the links that were actually present.
 6. **After clicking Apply, read the landing page.** Wait for the URL change or the new tab, then repeat steps 3–4 on it and record `formFields`. It is `blocked` only when the page shows a concrete wall — `Sign In`, a password field, an email-code request, an explicit error, or 404. An empty shell with no wall means the page is still rendering: wait and retry once before recording anything.
+7. If the complete scan confirms there is no application form or usable Apply control, record `applyStatus: "skipped"`, `applyForm: "not_external"`, `applyAttemptedAt`, `applyNote` and `attemptEvidence` with the exact scan result; set the report Apply form cell to `Not external` and end Notes with the localized not-submitted marker. Do not invent an external application URL.
 
 One snapshot, one text search, or a click followed by immediate navigation away is not evidence and may not produce a `blocked` row.
 
