@@ -15,6 +15,7 @@
 #     fields.json applyStatus=blocked + attemptEvidence, AND a non-empty
 #     attempts[] trail in fields.json
 #   - 跳过 / Skipped     -> log/fields Skipped with a concrete reason
+#   - Inspected          -> fields.json applyStatus=inspected, only when externalApply=false
 # #
 # Attempt depth is gated, not assumed: a blocked row whose note claims there was
 # no application form / an empty page must carry the §4e discovery scan in
