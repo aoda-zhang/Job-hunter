@@ -41,15 +41,23 @@ fi
 
 DAY="$(basename "$(dirname "$RUN")")"
 APPLOG="$REPO/reports/applications/$DAY.md"
+CONFIG="${JOB_HUNTER_CONFIG:-$REPO/job-hunter.config.json}"
 
-python3 - "$RUN" "$APPLOG" <<'PY'
+python3 - "$RUN" "$APPLOG" "$CONFIG" <<'PY'
 import json
 import os
 import re
 import sys
 
-run, applog = sys.argv[1], sys.argv[2]
-ALLOWED = {"submitted", "blocked", "failed", "skipped"}
+run, applog, config_path = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    with open(config_path, encoding="utf-8") as fh:
+        config = json.load(fh)
+    external_apply = (config.get("applications") or {}).get("externalApply")
+except Exception:
+    external_apply = None
+ALLOW_INSPECTED = external_apply is False
+ALLOWED = {"submitted", "blocked", "failed", "skipped"} | ({"inspected"} if ALLOW_INSPECTED else set())
 
 # A note that only explains why the run stopped is not evidence that the
 # vacancy was attempted. These phrases are rejected wherever they justify a
@@ -281,6 +289,7 @@ FORM_TO_STATUS = {
     "submitted": {"submitted"},
     "blocked": {"blocked", "failed"},
     "skipped": {"skipped"},
+    "inspected": {"inspected"},
     "failed": {"failed", "blocked"},
 }
 EXCUSE_CELL = EXCUSE
@@ -293,6 +302,8 @@ def classify_form(cell):
         return "skipped"
     if "未提交" in c or "not submitted" in low:
         return "none"
+    if "已检查" in c or "inspected" in low:
+        return "inspected"
     if "已提交" in c or "submitted" in low:
         return "submitted"
     if "受阻" in c or "blocked" in low:
@@ -334,6 +345,8 @@ attempted = 0
 used_folders = set()
 for row in report_rows:
     kind = classify_form(row["form"])
+    if kind == "inspected" and not ALLOW_INSPECTED:
+        kind = "none"
     company, title = row["company"], row["title"]
     info = folder_for(company, title)
     if info:
