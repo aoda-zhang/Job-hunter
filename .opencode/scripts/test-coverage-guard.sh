@@ -1,15 +1,16 @@
 #!/bin/zsh
 # Regression test for the apply-coverage gate.
 #
-# Guards two failure modes:
-#   2026-12-07: a matched vacancy that was never opened, or a status justified
-#   only by "流程时间限制 / next round", must fail the gate.
-#   2026-12-09: a "blocked" row produced by one snapshot of a portal page, with
-#   a normal guest form one click away, must fail the gate. A no-form claim now
-#   needs the §4e scan (applyControls=0, formFields=0) in attempts[].
+# Guards these failure modes:
+#   - A matched vacancy that was never opened, or a status justified only by a
+#     time-limit / next-round excuse, must fail the gate.
+#   - A blocked row based on one page snapshot must fail when the §4e scan shows
+#     a normal guest form is available.
+#   - Read-only external inspection is accepted only when externalApply=false
+#     and its routing/timestamp evidence is complete.
+#   - A saved JD is required only when a cover letter is configured or exposed.
 #
-# A real blocked/submitted row with evidence must pass.
-#
+# Real blocked/submitted rows with evidence must pass.
 # Usage: test-coverage-guard.sh
 set -u
 
@@ -19,14 +20,27 @@ DAY="2000-01-01"
 RUN="$REPO/reports/daily/$DAY/$DAY-0000"
 FOLDER="$RUN/TestCo-Senior-Frontend-Developer"
 APPLOG="$REPO/reports/applications/$DAY.md"
+TMP_DIR="$(mktemp -d)"
+TEST_CONFIG="$TMP_DIR/job-hunter.config.json"
+export JOB_HUNTER_CONFIG="$TEST_CONFIG"
 
 cleanup() {
   rm -rf "$REPO/reports/daily/$DAY"
   rm -f "$APPLOG"
+  rm -rf "$TMP_DIR"
 }
 trap cleanup EXIT INT TERM
 
 fail=0
+
+write_config() {  # $1 = externalApply Boolean, $2 = isNeededCover Boolean
+  cat > "$TEST_CONFIG" <<EOF
+{
+  "applications": {"externalApply": $1},
+  "common": {"isNeededCover": $2}
+}
+EOF
+}
 
 write_report() {  # $1 = form cell, $2 = notes
   cat > "$RUN/report.md" <<EOF
@@ -51,8 +65,8 @@ EOF
 write_fields() {  # $1 = applyStatus, $2 = attemptEvidence, $3 = attempts json
   cat > "$FOLDER/fields.json" <<EOF
 {
- "first_name": "Qi",
- "last_name": "Zhang",
+ "first_name": "Example",
+ "last_name": "Candidate",
  "note": "$2",
  "applyStatus": "$1",
  "applyAttemptedAt": "2000-01-01T10:00:00+00:00",
@@ -80,6 +94,7 @@ rm -rf "$REPO/reports/daily/$DAY"
 mkdir -p "$RUN" "$REPO/reports/applications"
 : > "$APPLOG"
 write_folder
+write_config true false
 
 # 1. Never opened: the exact 2026-12-07 defect.
 write_report "未开始" "未自动提交：本轮未尝试（流程时间限制，下一轮继续）"
@@ -138,5 +153,72 @@ run_case "submitted claim without evidence is rejected" 1
 # 9. Submitted with a matching log row.
 printf '| 1 | TestCo | Senior Frontend Developer | TestCo | Submitted | 10:00 | [Open](https://example.test/job/1) | confirmation "Application submitted"; CV uploaded |\n' >> "$APPLOG"
 run_case "submitted with log evidence passes" 0
+
+
+# 10. A verified read-only external inspection is complete when externalApply=false.
+write_config false false
+: > "$APPLOG"
+rm -f "$FOLDER/jd.txt" "$FOLDER/cover-letter.json"
+cat > "$FOLDER/fields.json" <<'EOF'
+{
+ "applyType": "external",
+ "applyStatus": "inspected",
+ "applyForm": "inspected",
+ "applyInspectedAt": "2000-01-01T10:00:00+00:00",
+ "applyUrl": "https://example.test/job/1/apply",
+ "applyChannel": "Test ATS",
+ "coverLetterField": false,
+ "applyNote": "externalApply false; read-only inspection only"
+}
+EOF
+printf '| 1 | TestCo | Senior Frontend Developer | TestCo | Inspected | 10:00 | [Open](https://example.test/job/1) | externalApply false; read-only inspection only |\n' >> "$APPLOG"
+write_report "Inspected" "未自动提交：外部表单只读检查"
+run_case "verified external inspection passes without a JD when no letter is needed" 0
+
+# 11. An Inspected label without a timestamp is not verified evidence.
+: > "$APPLOG"
+sed '/applyInspectedAt/d' "$FOLDER/fields.json" > "$FOLDER/fields.tmp"
+mv "$FOLDER/fields.tmp" "$FOLDER/fields.json"
+printf '| 1 | TestCo | Senior Frontend Developer | TestCo | Inspected | 10:00 | [Open](https://example.test/job/1) | externalApply false; read-only inspection only |\n' >> "$APPLOG"
+write_report "Inspected" "未自动提交：外部表单只读检查"
+run_case "inspection without timestamp is rejected" 1
+
+# 12. If the form exposes a cover-letter field, the complete JD must be archived.
+: > "$APPLOG"
+cat > "$FOLDER/fields.json" <<'EOF'
+{
+ "applyType": "external",
+ "applyStatus": "inspected",
+ "applyForm": "inspected",
+ "applyInspectedAt": "2000-01-01T10:00:00+00:00",
+ "applyUrl": "https://example.test/job/1/apply",
+ "applyChannel": "Test ATS",
+ "coverLetterField": true,
+ "applyNote": "externalApply false; read-only inspection only"
+}
+EOF
+printf '| 1 | TestCo | Senior Frontend Developer | TestCo | Inspected | 10:00 | [Open](https://example.test/job/1) | externalApply false; read-only inspection only |\n' >> "$APPLOG"
+write_report "Inspected" "未自动提交：外部表单只读检查"
+run_case "cover-letter field without archived JD is rejected" 1
+
+# 13. The same inspection passes once its JD is archived.
+printf 'complete job description\n' > "$FOLDER/jd.txt"
+run_case "cover-letter field with archived JD passes" 0
+
+# 14. Inspected is not an application outcome when externalApply=true.
+write_config true false
+run_case "read-only inspection is rejected when externalApply is enabled" 1
+
+# 15. A real application does not need jd.txt when no cover letter is configured or exposed.
+: > "$APPLOG"
+rm -f "$FOLDER/jd.txt" "$FOLDER/cover-letter.json"
+write_fields "submitted" "confirmation page verified" '[]'
+printf '| 1 | TestCo | Senior Frontend Developer | TestCo | Submitted | 10:00 | [Open](https://example.test/job/1) | confirmation page verified |\n' >> "$APPLOG"
+write_report "已提交" "Application submitted"
+run_case "submitted application without cover letter does not require JD archive" 0
+
+# 16. When common.isNeededCover=true, every matched row requires its JD archive.
+write_config true true
+run_case "configured cover letter without archived JD is rejected" 1
 
 exit $fail
