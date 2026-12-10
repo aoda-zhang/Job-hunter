@@ -16,7 +16,7 @@ below). The header, P1, P2, P4 and closing are fixed per language, with P1's job
 | Company, short name, role, city | dynamic | from the JD; role loses `(all genders)` / `(m/f/d)` |
 | Salutation | format fixed, name dynamic | `Dear Simon Meyer,` / `Guten Tag Simon Meyer,` (full JD name, no gender title) |
 | P1 — professional positioning + JD responsibility + company context | fixed structure; job channel, one classified JD responsibility and verified company context are dynamic |
-| P2 — proof | fixed per language | The complete Manulife, AI workflow and PawHaven paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
+| P2 — proof | fixed per language | The complete Manulife delivery, AI workflow and open-source project paragraph is inserted verbatim and is never tailored to or evaluated against the JD |
 | P3 — company-specific interest and potential contribution | dynamic | researched company context, why it interests you, and the broad value you could contribute |
 | P4 — practical details | fixed except for relocation city | The A2 sentence is included only when fluent German is explicitly required. |
 
