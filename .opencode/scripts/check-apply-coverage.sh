@@ -219,8 +219,6 @@ def folder_for(company, title):
     exact = []
     loose = []
     for name, info in folders.items():
-        if not info["has_jd"]:
-            continue
         company_ok = bool(c) and (c in info["name"] or info["company"] in c or c in info["company"])
         title_ok = bool(t) and (
             title_match_loose(t, info["role"])
@@ -273,6 +271,32 @@ def attempts_ok(info):
     return True
 
 
+def read_only_external_inspection(info):
+    """A verified discovery inspection is a complete outcome when external apply is disabled."""
+    if external_apply or not info:
+        return False
+    fields = info["fields"]
+    return (
+        norm(fields.get("applyType")) == "external"
+        and norm(fields.get("applyForm")) in {"inspected", "blocked"}
+        and bool(fields.get("applyUrl"))
+        and bool(fields.get("applyChannel"))
+    )
+
+
+def needs_jd(info):
+    """A saved JD is mandatory only when this vacancy needs a cover letter."""
+    if not info:
+        return False
+    fields = info["fields"]
+    return (
+        is_needed_cover
+        or os.path.exists(os.path.join(run, info["folder"], "cover-letter.json"))
+        or bool(fields.get("coverLetterDraft"))
+        or fields.get("coverLetterRequired") is True
+    )
+
+
 def absence_scan_ok(info):
     """The §4e discovery scan: applyControls == 0 AND formFields == 0."""
     for entry in attempts_of(info):
@@ -304,6 +328,8 @@ def classify_form(cell):
     low = c.lower()
     if c.startswith("跳过") or low.startswith("skip"):
         return "skipped"
+    if "inspected" in low or "只读检查" in c or "已检查" in c:
+        return "inspected"
     if "未提交" in c or "not submitted" in low:
         return "none"
     if "已检查" in c or "inspected" in low:
@@ -400,12 +426,12 @@ for row in report_rows:
             continue
 
     if evidence_ok:
-        if not info or not info["has_jd"]:
-            # Attempted, but the JD was never archived under the vacancy folder.
+        if not info or (needs_jd(info) and not info["has_jd"]):
+            # A saved JD is required only when this vacancy needs a cover letter.
             unattempted.append({
                 "company": company, "title": title, "url": row["url"],
-                "reason": "attempted but no jd.txt folder (JD not archived)",
-                "folder": info and next((n for n, i in folders.items() if i is info), ""),
+                "reason": "attempted but required jd.txt was not archived",
+                "folder": info and info["folder"],
             })
             continue
         attempted += 1
