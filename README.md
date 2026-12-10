@@ -16,7 +16,7 @@ A run does three steps:
 
 Everything is saved to `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` — one file per run, named to the minute, never merged across runs.
 
-A one-click apply (LinkedIn Easy Apply, Indeed Quick Apply) is submitted by the agent whenever `applications.enabled` is `true`, one vacancy at a time; a trust signal on LinkedIn or Indeed halts all applications for the day, while any error on an employer/ATS page blocks only that vacancy. When `applications.enabled` is `true`, every matched vacancy gets its own real attempt: the agent never skips or stops the pass because a previous form failed. It never messages recruiters, never opens parallel forms and never changes your account settings, and it uses the browser session you are already logged in with.
+A one-click apply (LinkedIn Easy Apply, Indeed Quick Apply) is submitted by the agent whenever `applications.enabled` is `true`, one vacancy at a time; a trust signal on LinkedIn or Indeed halts all applications for the day, while any error on an employer/ATS page blocks only that vacancy. When `applications.enabled` is `true`, every matched vacancy gets its own recorded outcome: one-click forms are attempted, employer/ATS forms are attempted only when `applications.externalApply` is `true`, and otherwise their verified read-only inspection is retained. The agent never skips or stops eligible applications because a previous form failed. It never messages recruiters, never opens parallel forms and never changes your account settings, and it uses the browser session you are already logged in with.
 
 ## 2. How it works
 
