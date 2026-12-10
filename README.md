@@ -186,7 +186,7 @@ A vacancy applied to on LinkedIn is skipped on Indeed, and the other way round: 
 |---|---|
 | Each discovery run | `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` |
 | LinkedIn feed review (disabled by default) | `reports/linkedin-feed/YYYY-MM-DD.md` |
-| Cover letter drafts | `<run>/<Company>-<JobTitle>/cover-letter.json`, `cover-letter.pdf`, `jd.txt` (complete About the job text) |
+| Cover-letter artifacts (when generated) | `<run>/<Company>-<JobTitle>/cover-letter.json`, `<First>_<Last>_Cover_Letter.pdf`; `jd.txt` is saved when a letter is configured or a form exposes a cover-letter field |
 | Interview preparation | `reports/interviews/<company-slug>/` |
 
 The daily report is grouped by platform in `sources` order (LinkedIn first, then Indeed). Each platform has **one merged matched table** — no Easy Apply / No Easy Apply subheadings. Prompted LinkedIn Premium rows come first, then the configured sort. Every submitted row leaves its source section for a single **Submitted** section placed just before the excluded jobs. The run summary shows the deduped count per search title, then matched/submitted/blocked/skipped counts. A separate `Agency / third-party postings` table contains confirmed third-party postings that pass the same checks, then a review table when needed, and the excluded jobs with the exact reason last. External rows are filled by the agent and, with `externalApply: true`, submitted; when `externalApply` is `false`, external forms remain read-only. Whenever an application form exposes a cover-letter field, the agent provides the letter generated and checked against that exact vacancy's JD: file fields receive that vacancy's PDF, and text fields receive its shortened message. A generic letter or a PDF from another job is never reused. Every job table carries a `JD language` column for information only; the company-size, work-mode, cover-letter, `Saved`, `Posted` and `Easy Apply` columns were removed. The `Source` column is last because each section already names the platform. Any external job that could not be submitted automatically carries the not-submitted marker in Notes, written in `common.preferredReportLanguage` (`Not auto-submitted: <reason>` is only the semantic marker; Chinese uses `未自动提交：<原因>`).
@@ -228,10 +228,12 @@ This phase is manual and never runs during daily discovery.
 .opencode/scripts/daily-run.sh                    launchd entry point
 .opencode/scripts/copy-report-to-desktop.sh       copy an after-18:00 run to the Desktop
 .opencode/scripts/check-apply-policy.sh           fail when the apply docs contradict the config
+.opencode/scripts/check-apply-coverage.sh          verify every matched vacancy has a valid outcome
+.opencode/scripts/report-publish.sh                publish one completed run report
 .opencode/scripts/apply-schedule.sh               sync the schedule config to launchd
 .opencode/scripts/feed-review-run.sh             feed pass entry point (disabled by default)
 .opencode/skills/job-discovery/SKILL.md           phase 1: search, filter, report
-.opencode/skills/job-discovery/references/        report format, index/audit rules
+.opencode/skills/job-discovery/references/        report format, run log and application audit rules
                                                   linkedin.md, indeed.md
 .opencode/skills/job-apply/SKILL.md               fill and submit matched applications
 .opencode/scripts/audit-run-trace.py             independent audit of blocked rows + one retry queue
@@ -239,6 +241,7 @@ This phase is manual and never runs during daily discovery.
 .opencode/skills/linkedin-feed-jobs/SKILL.md      feed hiring posts (off)
 .opencode/skills/company-research/SKILL.md        phase 2: research and interview prep
 .opencode/skills/cover-letter/                     JSON → tailored cover letter PDF
+.opencode/skills/report-cleanup/SKILL.md           report expiry and cleanup
 job-hunter.config.example.json                    template to copy
 job-hunter.config.json                            your settings (git-ignored)
 help.example.json                                 blocked-question queue template
