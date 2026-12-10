@@ -47,12 +47,12 @@ Triggers: the user says they applied, names the jobs, or `job-apply` confirms a 
 ```markdown
 # Applications — YYYY-MM-DD
 
-| # | Company | Title | ATS | Status | Filled at | Link | Notes |
+| # | Company | Title | ATS | Status | Applied at | Link | Notes |
 |---|---|---|---|---|---|---|---|
 | 1 | Example GmbH | Senior Frontend Engineer | Greenhouse | Submitted | 21:48 | [Open](applyUrl) | confirmation page shown |
 ```
 
-Status values: `Inspected`, `Filled (awaiting submit)`, `Submitted`, `Blocked`, `Failed`, `Skipped`. Never write a candidate value or a guessed answer.
+Status values: `Inspected`, `Submitted`, `Blocked`, `Failed`, `Skipped`. Never write a candidate value or a guessed answer.
 
 3. If the job is in the current run's report, append `[applied MM-DD HH:MM]` to its Notes.
 4. If ambiguous, ask one question. Never guess or mark a batch.
