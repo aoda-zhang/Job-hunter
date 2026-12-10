@@ -19,8 +19,8 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
   "first_name": "Qi",
   "last_name": "Zhang",
   "email": "zhangqi20031994@gmail.com",
-  "phone": "+86 191 0263 2826",
-  "city": "Chengdu, China",
+  "phone": "<configured phone>",
+  "city": "<configured city>",
   "salary_expectation": "",
   "note": "apply DONE",
   "verification": {
