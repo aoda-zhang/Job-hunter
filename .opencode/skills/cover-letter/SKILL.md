@@ -72,8 +72,7 @@ This file is the index. Read only the reference the current step needs.
 | P3 — company-specific interest and potential contribution | dynamic (`contribution`) |
 | P4 — practical details | fixed except for the relocation city; A2 sentence is conditional |
 
-P1 uses a fixed sentence structure; job channel, one JD-classified responsibility phrase and verified company business/product context are dynamic. The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`,
-`P4`, `SUBJECT`, `CLOSING`). The A2 sentence is controlled by
+P1 uses a fixed sentence structure; job channel, one JD-classified responsibility phrase and verified company business/product context are dynamic. The fixed sentences exist once per language in `scripts/render.py` (`P1`, `P2_FIXED`, `P4`, `SUBJECT`, `CLOSING`). The A2 sentence is controlled by
 `jd_requires_fluent_german`. The checker enforces language consistency.
 
 ## Hard rules
@@ -129,8 +128,7 @@ P1 uses a fixed sentence structure; job channel, one JD-classified responsibilit
   `Mit freundlichen Grüßen`, date `6. Dezember 2026`, no English leftovers.
 - **No unnecessary repetition.** P1 uses the approved 9+ years of experience and React, TypeScript and Node.js positioning. Do not add another stack list to P3; mention individual technologies there only when they directly support the company-specific contribution.
 - **Transitions are required**: P1→P2 uses the fixed Manulife opening in P2;
-  P2→P3 uses the company-specific technical-value sentence; P3→P4 uses the
-  fixed practical paragraph.
+  P2→P3 moves from fixed candidate evidence to company-specific interest and potential contribution; P3→P4 uses the fixed practical paragraph.
 - **No encyclopedia sentences** (`X is a European consulting company`).
 - Personal facts live in the Git-ignored `cover-letter-personal.json`; never
   rewrite them per application. Company-specific content is researched and expressed in P3's `contribution`.
