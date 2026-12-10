@@ -6,7 +6,7 @@
 
 ## 1. 它能做什么
 
-Job Hunter 由三部分组成：一份 OpenCode Agent 说明、六个 Skill 说明，以及一个属于你自己的配置文件。项目里没有应用代码——不需要后端、数据库、CLI、CI，也不需要任何 API Key。
+Job Hunter 由三部分组成：一份 OpenCode Agent 说明、七个 Skill 说明，以及一个属于你自己的配置文件。项目里没有应用代码——不需要后端、数据库、CLI、CI，也不需要任何 API Key。
 
 一次运行分三个步骤：
 
@@ -52,7 +52,7 @@ cp job-hunter.config.example.json job-hunter.config.json
 cp help.example.json help.json
 ```
 
-然后编辑 `job-hunter.config.json`（它已被 Git 忽略，偏好只留在本地）：
+然后编辑 `job-hunter.config.json`（它已被 Git 忽略，偏好只留在本地）。升级旧配置时，删除 `applications.easyApply`、`applications.excludeThirdParty` 和 `common.thirdPartyPostings`；投递策略检查会拒绝这些旧字段：
 
 1. **`common.searchTitles`**：每次运行逐一搜索的短职位名，一个标题一条查询，例如 `JavaScript Developer`、`Full-Stack Developer`。
 2. **`common.countries` / `common.locations`**：搜索范围。`locations` 为空表示搜索整个国家。
