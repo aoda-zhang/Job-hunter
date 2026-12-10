@@ -485,7 +485,11 @@ for name, info in folders.items():
     if info["role"] and any(title_match_loose(info["role"], role) for role in used_roles):
         continue
     extra_total += 1
-    extra_ok = bool(field_ok(info, ALLOWED) or log_status(info["company"], info["role"]))
+    extra_logged = log_status(info["company"], info["role"])
+    if extra_logged == "inspected":
+        extra_ok = not external_apply and read_only_external_inspection(info)
+    else:
+        extra_ok = bool(field_ok(info, ALLOWED) or extra_logged)
     if extra_ok and info["status"] in {"blocked", "failed"} and not attempts_ok(info):
         extra_ok = False
     if extra_ok:
