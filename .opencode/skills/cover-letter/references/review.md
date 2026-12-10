@@ -12,7 +12,7 @@ python3 .opencode/skills/cover-letter/scripts/check_letter.py <cover-letter.json
 It checks: `language` valid and equal to `jd_language`, required fields, role
 suffix anywhere in the title, `jd_requirements` count and JD grounding, one
 page, the language's word limit
-(German 250–300 recommended / 220–350 allowed; English 200–280 recommended / 200–300 allowed), **grammar**, banned phrases, no fixed sentence from
+(German 220–300 recommended / 200–350 allowed; English 200–280 recommended / 200–300 allowed), **grammar**, banned phrases, no fixed sentence from
 the other language, no Newegg/Hucai, repeated five-word phrases, P1 content,
 personalised salutation, contribution length, JD vocabulary overlap, and the contribution and city appear in the PDF. The script does **not**
 verify that P3 contains accurate company-specific context or names the company.
