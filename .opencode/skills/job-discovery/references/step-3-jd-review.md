@@ -58,10 +58,10 @@ Active only when `common.saveMatchedJobs` is `true`. Skipped entirely when it is
 
 ## 4. Apply control
 
-Record `easyApply` (`yes` / `no` / `unknown`), `applyType` (`easy_apply` / `external` / `unknown`) and `coverLetter` (`yes` / `no` / `unknown`) for every inspected vacancy. They never affect classification.
+Record `easyApply` (`yes` / `no` / `unknown`), `applyType` (`easy_apply` / `external` / `unknown`) and `coverLetter` (`yes` / `no` / `unknown`) for every inspected vacancy. They never affect classification. Set `coverLetterField` to `true` whenever any required or optional cover-letter upload/text field is present.
 
 - `easy_apply` — record `easyApply: Yes` and `applyType: easy_apply`; the modal belongs to `job-apply`. **Discovery never types, uploads or submits.**
-- `external` — click Apply once, confirm the destination leaves the platform, and inspect the employer form read-only: ATS, host, final `applyUrl`, blockers and every field into `fields.json`. `job-apply` files it after the report; an unanswered field/question is written by `job-apply` as `blocked: <reason>` in `fields.json` plus one `help.json` entry (`kind: "field"`, `status: "open"`), while objective blockers go only to `fields.json` and the applications log.
+- `external` — click Apply once, confirm the destination leaves the platform, and inspect the employer form read-only: ATS, host, final `applyUrl`, blockers and every field into `fields.json`; record `applyInspectedAt` and `applyForm: inspected`. `job-apply` records an `Inspected` outcome when `applications.externalApply` is `false`. When it is `true`, it fills/submits the form; unanswered required fields/questions then go to `help.json`, while objective blockers go only to `fields.json` and the applications log.
 - `email` — when the JD explicitly says to apply by email (e.g. `schick uns eine Mail an …`, `send your CV to …`, `apply via email`), record `applyEmail: <address>` and the exact instruction in `fields.json`, and add a concise note in `common.preferredReportLanguage` stating that direct email application is available, including the exact address and required materials. This is an extra note: it does not change the apply decision or replace the normal apply control/channel.
 - `unknown` — record it and leave channel resolution to the apply pass, which must inspect this vacancy's own Apply control before assigning an outcome.
 
