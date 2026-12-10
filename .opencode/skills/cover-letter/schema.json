@@ -84,10 +84,10 @@
       "type": "string",
       "enum": [
         "end-to-end delivery",
-        "RESTful backend servers",
+        "backend servers",
         "frontend applications",
         "End-to-End-Bereitstellung",
-        "RESTful-Backend-Server",
+        "Backend-Server",
         "Frontend-Anwendungen"
       ],
       "description": "Exactly one fixed phrase selected by classifying the JD's primary development responsibilities, not its job title. Microservices are included in backend development; collaboration with the other development side does not make a role full-stack."
