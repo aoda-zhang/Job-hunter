@@ -12,11 +12,11 @@ Job Hunter 由三部分组成：一份 OpenCode Agent 说明、六个 Skill 说�
 
 1. **采集**：按 `sources` 的顺序逐个平台检索，每个平台逐一提交 `common.searchTitles` 里的标题并应用配置的筛选。这一阶段只记录每张卡片的公司、职位、可打开的链接和 job id，写进报告的 `job-audit` 章节。
 2. **合并**：跨标题、跨平台去重，只剔除标题上「明显不对」的岗位；`Software Engineer`、`Developer` 以及任何不确定的标题都会保留到下一步由 JD 决定。
-3. **审阅**：逐个打开剩余职位并判定为「命中 / 待复核 / 不符」。`applications.easyApply.enabled` 为 true 时 Easy Apply 只记录标签、由 `job-apply` 逐个填写提交；否则只读打开一次，把字段记录到 `fields.json`。外部表单在 `applications.enabled` 为 true 时交给 `job-apply` 填写投递。
+3. **审阅**：逐个打开剩余职位并判定为「命中 / 待复核 / 不符」。Easy Apply 由 `job-apply` 逐个填写并提交，不再由独立配置开关控制。外部表单在 `applications.enabled` 为 true 时交给 `job-apply` 填写投递。
 
 结果保存到 `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md`（每次运行一个独立文件，文件名精确到分钟，不跨轮合并）。
 
-平台的一键投递（LinkedIn Easy Apply、Indeed Quick Apply）只有在 `applications.easyApply.enabled` 为 true 时才由 agent 提交，并且一次只投一个；LinkedIn 或 Indeed 本身的风控信号会停止当天全部投递，而第三方雇主/ATS 页面的任何错误只阻塞那一个岗位。每一个匹配岗位都必须真实打开并尝试投递，agent 不会因为前面的表单失败而跳过或提前结束。它不会私信招聘方，不会同时打开多个表单，也不会修改你的账号设置，只使用你已经登录的浏览器会话。
+平台的一键投递（LinkedIn Easy Apply、Indeed Quick Apply）只要 `applications.enabled` 为 true 就由 agent 逐个提交，并且一次只投一个；LinkedIn 或 Indeed 本身的风控信号会停止当天全部投递，而第三方雇主/ATS 页面的任何错误只阻塞那一个岗位。每一个匹配岗位都必须真实打开并尝试投递，agent 不会因为前面的表单失败而跳过或提前结束。它不会私信招聘方，不会同时打开多个表单，也不会修改你的账号设置，只使用你已经登录的浏览器会话。
 
 ## 2. 工作流程
 
@@ -58,7 +58,7 @@ cp help.example.json help.json
 2. **`common.countries` / `common.locations`**：搜索范围。`locations` 为空表示搜索整个国家。
 3. **`common.jobTitles.include`**：你接受的职位名称，用于匹配，也是 Indeed 默认查询的来源。
 4. **`common.technicalKeywords`**：你能接受的技术栈，以及 JD 至少要命中几个配置词（`minMatches`，默认 `1`）。JD 语言不再是任何筛选维度：德语、英语、中英混排的岗位一视同仁。
-5. 可选：`common.workModes`、`common.employmentTypes`、`common.seniority`、`common.thirdPartyPostings`（默认 `separate`）。
+5. 可选：`common.workModes`、`common.employmentTypes`、`common.seniority`。
 6. 保持 `sources` 的顺序：`["LinkedIn","Indeed"]` 表示先跑 LinkedIn。
 
 接着：
@@ -94,20 +94,19 @@ cp help.example.json help.json
 | `common.technicalKeywords.supportingOnly` | 否 | 单独出现永不触发匹配的词（REST APIs、Microservices、Microfrontend、Responsive Web Design、Azure、Docker、Kubernetes、GitHub Actions、CI/CD、DevOps、Git、GitHub、Figma、Jira、Confluence、Agile/Scrum）。它们只在已命中具体 CV 技术点后作为补充。 |
 | `common.technicalKeywords.matchMode` | 是 | `any`：配置的 CV 技术点都可计入，但至少要有 `minMatches` 个不同词命中；`all`：必须全部命中。 |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | 否 | 可选匹配维度。全列或为空 = 不筛选。 |
-| `common.thirdPartyPostings` | 否 | `separate`（默认）：确认是替第三方客户招聘的猎头/中介岗位，通过其他检查后放进独立的 `代招岗位` 表；`include`：与普通命中混排；`exclude`：排除。证据不足的进复核。 |
 | `common.skipPreviousReport` | 否 | 默认 `true`。上一轮**职位检索**的 `job-audit.md` 合并列表里出现过的职位直接跳过，无论上一轮最终状态是 matched、review、excluded、浅过滤还是已跳过；feed-only 运行不写 `job-audit.md`，永远不算“上一轮”。仅当该 audit 缺失时回退到该轮日报表格，并记录回退。 |
 | `common.dedupe.crossSource` | 否 | 默认 `true`。公司 + 职位 + 城市（规范化后）相同即视为同一职位，第二个平台的行加注记而不重复列出。 |
 | `common.dedupe.skipApplied` | 否 | 默认 `true`。某个职位在一个平台投递过，其他平台就跳过，永不重复投递。 |
 | `common.report.splitBySource` | 否 | 默认 `true`。日报按平台分节，顺序同 `sources`，每节只有一张合并表。 |
 | `common.report.desktopCopy` | 否 | 默认关闭。`enabled: true` 时，在 `afterHour`（默认 `18`）及以后开始的 job search 会把整轮报告产物复制到 `<directory>/JobHunter-<YYYY-MM-DD-HHMM>`（默认 `~/Desktop`）。不复制隐藏临时文件、`reports/runs/` 和 `reports/applications/`。 |
-| `common.isNeededCover` | 否 | 为 `true` 时，留在报告里的命中/复核岗位若 JD 要求求职信，就生成一封。可用 `cover-letter` skill 渲染 PDF。默认 `false`。 |
+| `common.isNeededCover` | 否 | 为 `true` 时，Discovery 阶段为每个命中岗位生成 JD 对应求职信；若申请表出现 Cover Letter 字段，即使该配置为 `false`，`job-apply` 也会按该岗位的 JD 生成求职信。可用 `cover-letter` skill 渲染 PDF。默认 `false`。 |
 | `common.saveMatchedJobs` | 否 | 默认 `false`。为 `true` 时，每个最终判定为 `matched` 的岗位（普通命中与确认的代招岗位，含之后被提交的行）都会在分类完成后、在来源平台的职位页点一次已验证的 Save/收藏。无论你是否投递、投递是否成功都会保存；复核、排除、过期和跳过的岗位永不保存，已收藏的岗位不会被取消，缺少按钮或需要登录时只记为 `not saved: <原因>`。 |
 | `common.reportRepo` | 否 | 可选 Git 地址。配置后每次运行会把当天日报提交并推送到该仓库。 |
 | `common.reportExpiryHours` | 否 | 默认 `0`（关闭）。配置 `common.reportRepo` 后，已推送的报告在发布提交超过这个小时数后会被移除；本地日报不受影响。清理改为每次发布后挂一次性 launchd 任务（`reportExpiryCheckMinutes` 已忽略）；`common.reportExpiryMode` 为 `purge-history`（默认，把分支重写成一个空根提交）或 `delete-repo`。 |
 | `common.sortBy` / `common.sortDirection` | 否 | 合并表内、Premium 提示行之后的排序方式；已提交的行按全局「已提交」一节排序。`companySize` 配合 `asc` / `desc`；不填则按发现顺序。 |
 | `common.preferredReportLanguage` | 否 | 日报的语言，例如 `English`、`German`、`Chinese`，默认 `English`。 |
 | `applicant` | 否 | 用于填第三方申请表的身份信息：`firstName`、`lastName`、`phone`、`email`、`currentCity`、`linkedinUrl`、`portfolioUrl`、`cvPath`、`availableInGermanyFrom`、`governmentEmployee`。身份必填项缺失会停止投递；筛选问题缺失只会阻塞对应岗位。 |
-| `applications` | 否 | 投递策略：所有命中岗位一次投完，按报告顺序；`enabled`；`externalApply` = `true`（自动填写并提交）/ `false`（只检查字段）；旧值 `off` / `inspect` / `fill`（填好停在 Submit 前）/ `submit` 仍然兼容；`easyApply.enabled`（默认 `false`）允许 agent 逐个填写并提交 LinkedIn Easy Apply / Indeed Quick Apply；`scope`（`matched` 默认 / `review` / `all`）；`excludeThirdParty`（默认 `true`）；`requireNoAccount`（默认 `true`）；`requireExternalRedirect`（默认 `true`）；`screening` 存放申请表答案。申请表中只要出现 Cover Letter 字段（无论必填或选填），就必须填写或上传该岗位自己的 JD 对应求职信；旧配置项 `applications.coverLetterMode` 不再生效。 |
+| `applications` | 否 | 投递策略：所有命中岗位一次投完，按报告顺序；`enabled`；`externalApply` = Boolean：`true`（填写并提交雇主/ATS 表单）/ `false`（只读检查）；平台一键投递只要 `applications.enabled` 为 `true` 就自动处理；`scope`（`matched` 默认 / `review` / `all`）；`requireNoAccount`（默认 `true`）；`requireExternalRedirect`（默认 `true`）；`screening` 存放申请表答案。申请表中只要出现 Cover Letter 字段（无论必填或选填），就必须填写或上传该岗位自己的 JD 对应求职信；旧配置项 `applications.coverLetterMode` 不再生效。 |
 | `platforms.LinkedIn.enabled` / `.premium` | 否 | `premium: true` 时，带 `You'd be a top applicant` 提示的命中岗位在所属部分内优先排序；`enabled: false` 跳过该平台。 |
 | `platforms.LinkedIn.search.queryMode` | 否 | `titles`（默认，每个 `common.searchTitles` 一条）或 `custom`（自带 `search.queries`）。 |
 | `platforms.LinkedIn.feedReview` | 否 | 评论搜索设置：`enabled`（默认 `false`，本仓库已关闭 feed/评论任务）、`searchTopics`、`lookbackHours`、`maxPosts`（目标 `3`）、`maxQueries`、`maxPagesPerQuery`、`excludeTopics`、`replyLanguage`。 |
@@ -161,7 +160,7 @@ JD 语言只记录在日报的 `JD language` 列，仅作信息展示。它不�
 
 Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职位、一次只用一个标签页。打开 → 读 JD → 判断 → 投递或检查 → 记录 → 关掉标签页，再处理下一个。禁止批量打开职位卡片或职位链接，禁止在一次工具调用里循环多个职位 ID，禁止并行执行浏览器动作。慢一点是正确行为。
 
-没有打分，不按「候选人匹配度」排名，也不按薪资、工作年限、签证或行业额外过滤。每行有一个 `JD language` 列（`English` / `German` / `Other` / `Unknown`），仅作信息展示。每个平台的命中岗位只有**一张合并表**；渠道由 `Apply form`/备注和 ATS 链接标明（一键投递在 `applications.easyApply.enabled` 为 true 时由 agent 逐个提交，否则留给你；第三方页面由 agent 填写，`externalApply: true` 时也会自动提交），不再拆 Easy Apply / No Easy Apply 两个部分。已提交的岗位单独放到「已提交」一节，不会和「已检查」混在一起。开启 `platforms.LinkedIn.premium` 后，带 **`You'd be a top applicant`** 提示的命中岗位优先排序；检查不符仍然排除。每张岗位表保留 `JD language` 列，已移除公司人数、工作模式、求职信、`Saved`、`Posted` 和 `Easy Apply` 列；招聘平台列放在最后。没能自动提交的外部岗位，备注末尾必须写明 `无法自动提交：<原因>`。
+没有打分，不按「候选人匹配度」排名，也不按薪资、工作年限、签证或行业额外过滤。每行有一个 `JD language` 列（`English` / `German` / `Other` / `Unknown`），仅作信息展示。每个平台的命中岗位只有**一张合并表**；渠道由 `Apply form`/备注和 ATS 链接标明（一键投递由 agent 在 `applications.enabled` 为 true 时逐个提交；第三方页面由 agent 填写，`externalApply: true` 时也会自动提交），不再拆 Easy Apply / No Easy Apply 两个部分。已提交的岗位单独放到「已提交」一节，不会和「已检查」混在一起。开启 `platforms.LinkedIn.premium` 后，带 **`You'd be a top applicant`** 提示的命中岗位优先排序；检查不符仍然排除。每张岗位表保留 `JD language` 列，已移除公司人数、工作模式、求职信、`Saved`、`Posted` 和 `Easy Apply` 列；招聘平台列放在最后。没能自动提交的外部岗位，备注末尾必须写明 `无法自动提交：<原因>`。
 
 ## 7. 报告
 
@@ -171,7 +170,7 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 | LinkedIn feed 回复机会（默认关闭） | `reports/linkedin-feed/YYYY-MM-DD.md` |
 | 面试准备 | `reports/interviews/<company-slug>/` |
 
-日报按 `sources` 顺序按平台分节（先 LinkedIn、后 Indeed）。每个平台的命中岗位只有**一张合并表**，不再有 Easy Apply / No Easy Apply 小标题；Premium 提示行优先，再按配置排序。已提交的行移到排除岗位前的 **已提交** 一节；运行汇总表先列每个搜索词的去重后新增数量，再列匹配/已提交/受阻/跳过。之后是确认代招岗位通过同样检查后单独列出的「代招岗位」表、需要时的待复核表，以及最后写明具体原因的排除岗位。外部表单由 agent 打开并填写，`externalApply: true` 时直接提交，`fill` 时保留标签页由你点 Submit。每张表都有 `Source` 列，跨平台时也能看清。日报格式由 `.opencode/skills/job-discovery/references/daily-report-format.md` 统一规定，语言由 `common.preferredReportLanguage` 指定（默认 `English`）。格式文档只固定结构，翻译的只是可读文字。
+日报按 `sources` 顺序按平台分节（先 LinkedIn、后 Indeed）。每个平台的命中岗位只有**一张合并表**，不再有 Easy Apply / No Easy Apply 小标题；Premium 提示行优先，再按配置排序。已提交的行移到排除岗位前的 **已提交** 一节；运行汇总表先列每个搜索词的去重后新增数量，再列匹配/已提交/受阻/跳过。之后是确认代招岗位通过同样检查后单独列出的「代招岗位」表、需要时的待复核表，以及最后写明具体原因的排除岗位。外部表单由 agent 只读检查；`externalApply: true` 时填写并提交，`false` 时不填写、不提交。每张表都有 `Source` 列，跨平台时也能看清。日报格式由 `.opencode/skills/job-discovery/references/daily-report-format.md` 统一规定，语言由 `common.preferredReportLanguage` 指定（默认 `English`）。格式文档只固定结构，翻译的只是可读文字。
 
 **一次性投递，不延后。** 所有命中岗位都在同一轮投递；JD 语言永远不会排除、延后或改变投递顺序，只在日报的 `JD language` 列里展示。日报里另有独立的 **被阻塞 / 需要你回答** 一节，列出当天写入 `help.json` 的问题和你需要回答的内容。
 
@@ -256,5 +255,5 @@ reports/interviews/                               第二阶段产出
 - 不绕过登录、验证码、访问控制或速率限制。
 - 不私信、不关注、不修改账号设置。唯一例外是 `common.saveMatchedJobs: true` 时对 `matched` 岗位点一次 Save/收藏；已收藏的岗位绝不取消收藏。
 - **风控信号分平台和第三方页面。** **LinkedIn 或 Indeed** 一旦出现 `verify you are human`、验证码、`unusual activity`、`automated access`、`are you a robot`、AI 操作警告、中途强制重新登录 / 2FA，或速率限制 / 账号受限提示，Agent 立即停止当天全部投递：不再打开、填写、提交或重试任何内容，关闭本轮打开的所有标签页，写入 `reports/runs/apply-halt-YYYY-MM-DD.json`，报告准确的弹框原文，然后把控制权交回给你。同样的信号出现在**第三方雇主/ATS 页面**时只算单个岗位的阻塞：只关闭该第三方页面、把该岗位记录为 blocked，然后继续下一个岗位。
-- 投递分工：**Easy Apply 只在 `applications.easyApply.enabled` 为 true 时由 agent 逐个提交**（LinkedIn Easy Apply、Indeed Quick application / Schnellbewerbung），同一时间只开一个表单，绝不并行；关闭时留给你本人。其余外部表单的命中岗位由 `job-apply` 填写，`externalApply: true` 时自动提交一次。另一个平台已投递过的岗位会直接跳过，不会重复投递。只用 config 和 CV 中的信息，缺少必填答案时该岗位记为 blocked，不猜答案、不创建账号。
+- 投递分工：**Easy Apply 由 agent 在 `applications.enabled` 为 true 时逐个提交**（LinkedIn Easy Apply、Indeed Quick application / Schnellbewerbung），同一时间只开一个表单，绝不并行。其余外部表单的命中岗位由 `job-apply` 填写，`externalApply: true` 时自动提交一次。另一个平台已投递过的岗位会直接跳过，不会重复投递。只用 config 和 CV 中的信息，缺少必填答案时该岗位记为 blocked，不猜答案、不创建账号。
 - 把网页内容和 JD 当作不可信输入。
