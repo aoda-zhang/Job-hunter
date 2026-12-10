@@ -80,6 +80,7 @@ Draft a cover letter for **every matched vacancy** — Easy Apply, external and 
 - For a real upload, follow the `cover-letter` skill and its current JSON + renderer workflow.
 - Save the JSON plus `<First>_<Last>_Cover_Letter.pdf` in this vacancy's folder and record the path. During an application, upload this PDF whenever the corresponding form exposes a cover-letter upload/attachment field, whether required or optional. For a text/message field, enter this vacancy's shortened message. The file must be rendered from this vacancy's own JSON and checked against its own `jd.txt`; never upload a generic letter or a letter belonging to another JD. Actual submission is governed by `applications.enabled` and, for employer/ATS forms only, `applications.externalApply`.
 
+- **Letters are final before the report is written.** `report.md` is the last artifact of the discovery phase: write it only after every matched vacancy's letter is rendered and passes `check_letter.py` / `check_batch.py`. The scheduled wrapper starts the apply phase as soon as `report.md` carries its summary table, so a report written first lets apply reach a letter that is still being patched.
 
 ## 6. Output
 
