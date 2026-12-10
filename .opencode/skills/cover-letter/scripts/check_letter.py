@@ -67,7 +67,7 @@ def main() -> int:
     data = json.loads(path.read_text(encoding="utf-8"))
 
     required = (
-        "company", "role", "company_city", "core_tech", "job_channel",
+        "company", "company_short", "role", "company_city", "core_tech", "source", "job_channel",
         "job_responsibility", "company_business_or_product", "contribution", "language", "jd_language",
     )
     missing = [k for k in required if not clean(data.get(k))]
@@ -212,7 +212,7 @@ def main() -> int:
         check("like to take care of your" in p1 and "contribute to the sustainable success of your" in p1,
               "P1 uses the approved responsibility and company-context structure")
     else:
-        p1_start = text.find("Ich bin auf die Stelle")
+        p1_start = text.find("Ich bin über")
         p1_end = text.find("In den vergangenen fünf Jahren", p1_start)
         p1 = text[p1_start:p1_end].lower() if p1_start >= 0 and p1_end > p1_start else ""
         check("ich bin über" in p1 and "auf die stelle aufmerksam geworden" in p1,
