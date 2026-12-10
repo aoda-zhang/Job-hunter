@@ -67,7 +67,7 @@ Read the responsibilities section and classify the role by its actual primary de
 | Classification | Typical JD responsibilities | Fixed phrase in English | Fixed phrase in German |
 |---|---|---|---|
 | Full-stack development | Develop both frontend and backend; deliver features end to end; take features from requirements through release | `end-to-end delivery` | `End-to-End-Bereitstellung` |
-| Backend development | Develop backend services or APIs; maintain backend systems; collaborate with frontend developers; develop or maintain microservices | `RESTful backend servers` | `RESTful-Backend-Server` |
+| Backend development | Develop backend services or APIs; maintain backend systems; collaborate with frontend developers; develop or maintain microservices | `backend servers` | `Backend-Server` |
 | Frontend development | Develop frontend applications; build UI and user interactions; collaborate with backend developers | `frontend applications` | `Frontend-Anwendungen` |
 
 Use exactly one category:
