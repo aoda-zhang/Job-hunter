@@ -33,7 +33,11 @@ PY
 
 APPLY_DOC="$REPO/.opencode/skills/job-apply/SKILL.md"
 AGENT_DOC="$REPO/.opencode/agents/job-hunter.md"
-DISCOVERY_DOC="$REPO/.opencode/skills/job-discovery/SKILL.md"
+DOCS=(
+  "$REPO"/.opencode/agents/*.md
+  "$REPO"/.opencode/skills/*/SKILL.md
+  "$REPO"/.opencode/skills/*/references/*.md
+)
 
 for required in \
   "## 4c. Mandatory post-fill verification" \
@@ -56,7 +60,7 @@ for required in \
   fi
 done
 
-if grep -nE 'applications\\.easyApply\\.enabled|applications\\.excludeThirdParty|common\\.thirdPartyPostings' "$APPLY_DOC" "$AGENT_DOC" "$DISCOVERY_DOC"; then
+if grep -nE 'applications\.easyApply\.enabled|applications\.excludeThirdParty|common\.thirdPartyPostings' "${DOCS[@]}"; then
   print -u2 -- "apply-policy: obsolete Easy Apply / third-party config gate remains"
   exit 1
 fi
