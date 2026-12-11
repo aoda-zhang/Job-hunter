@@ -29,14 +29,13 @@ if "thirdPartyPostings" in common:
     obsolete.append("common.thirdPartyPostings")
 if obsolete:
     raise SystemExit("apply-policy: remove obsolete config keys: " + ", ".join(obsolete))
-if not isinstance(applications.get("enabled"), bool):
-    raise SystemExit("apply-policy: applications.enabled must be a boolean")
+if "enabled" in applications:
+    raise SystemExit("apply-policy: remove obsolete config key: applications.enabled (apply always runs after discovery)")
 if not isinstance(applications.get("externalApply"), bool):
     raise SystemExit("apply-policy: applications.externalApply must be a boolean")
 print(
     "apply-policy check: "
-    f"applications.enabled={str(applications['enabled']).lower()} "
-    f"externalApply={str(applications['externalApply']).lower()}"
+    f"externalApply={str(applications['externalApply']).lower()} (apply runs after every discovery)"
 )
 PY
 [ $? -eq 0 ] || exit 2

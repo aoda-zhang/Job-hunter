@@ -8,11 +8,11 @@ Reference for `linkedin-feed-jobs`. Every gate reads its values from `job-hunter
 2. Job title
 3. Location
 4. Time window
-5. Third-party gate (only when `common.thirdPartyPostings` is `exclude`)
+5. Third-party note (never rejects a post)
 6. Validity
 7. Soft notes
 
-Hard gates are 1–6. Step 7 never removes a post.
+Hard gates are 1–4 and 6. Steps 5 and 7 never remove a post.
 
 ## 1. Hiring signal
 
@@ -62,11 +62,9 @@ Do not use a hardcoded city or region list. Verify geography from the post text 
 
 Use the post's rendered relative time. Keep `age <= feed window`. Include `1d` when the feed window is 24 hours and mark `24h boundary`. Reject older or undated posts.
 
-## 5. Third-party gate
+## 5. Third-party note
 
-When `common.thirdPartyPostings` is `exclude`, reject a confirmed staffing agency, headhunter, or "our client"/"on behalf of a client" post, including its local-language equivalent.
-
-When `common.thirdPartyPostings` is `separate` or `include`, keep it and note `third party: <client>` or `third party: client not stated` when the post names or omits the client. Keep and note `poster type unclear` when the poster's relation to the employer is not stated.
+A staffing agency, headhunter, or "our client"/"on behalf of a client" post is kept like any other hiring post; being third-party is never a reason to drop it. Note `third party: <client>` when the post names the client, `third party: client not stated` when it omits it, and `poster type unclear` when the poster's relation to the employer is not stated.
 
 ## 6. Validity
 

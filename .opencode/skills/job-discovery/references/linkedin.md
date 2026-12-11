@@ -75,7 +75,7 @@ Record these while the job page is open; they never affect classification.
 
 **Apply type:** `easy_apply` / `external` / `unknown` from the same button.
 
-**Easy Apply form:** record `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`, which always handles one-click forms when `applications.enabled` is true. In both cases discovery never fills, uploads or submits.
+**Easy Apply form:** record `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`, which always handles one-click forms. In both cases discovery never fills, uploads or submits.
 
 **External form:** click Apply once, confirm the destination is not `linkedin.com`, then inspect read-only: ATS, host, final `applyUrl`, blockers and every field. `job-apply` files it after the report; an unanswered field/question becomes `blocked: <reason>` in `fields.json` plus one `help.json` entry, while objective blockers (login, CAPTCHA, geo-block, unavailable, infrastructure, upload) go only to `fields.json` and the applications log. Draft the cover letter when the form asks for one.
 
@@ -98,4 +98,4 @@ Only when `common.saveMatchedJobs` is `true`, and only for a vacancy the run has
 - Click once, then verify the label changed to `Saved` / `Gespeichert` (or the bookmark is filled). Record `saved` only after that verification; otherwise record `not saved: control did not respond`.
 - Never use the Save icon on a result card or in a list, never save a `review`, `excluded`, expired or skipped job, and never click Save twice or toggle a save off.
 - No Save control visible, or a sign-in prompt in its place → record `not saved: no save control` / `not saved: login required`, continue the row. Never sign in or create an account to save.
-- Saving is unconditional: it does not depend on `applications.enabled`, a fillable form, a successful submission or the user applying later.
+- Saving is unconditional: it does not depend on a fillable form, a successful submission or the user applying later.

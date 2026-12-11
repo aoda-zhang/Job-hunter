@@ -136,14 +136,7 @@ PY
 # Hard postcondition: a phase may not finish while a matched vacancy in its
 # report has no recorded apply outcome. This is a code gate, not prose: the
 # model cannot decide that the rest "would mostly block".
-APPLICATIONS_ENABLED="$(python3 - "$REPO/job-hunter.config.json" <<'PY'
-import json, sys
-with open(sys.argv[1], encoding="utf-8") as fh:
-    cfg = json.load(fh)
-apps = cfg.get("applications") or {}
-print("true" if apps.get("enabled") is True else "false")
-PY
-)"
+# Apply always follows a completed discovery; there is no on/off switch.
 
 # Apply-phase budget. One audit-triggered retry round, then at most one
 # coverage continuation if the audit did not fire. Cost is bounded on purpose:
@@ -159,7 +152,6 @@ run_folder() {
 check_phase_coverage() {
   local phase="$1"
   [[ ",$PHASES," == *",$phase,"* ]] || return 0
-  [[ "$APPLICATIONS_ENABLED" == "true" ]] || return 0
   local folder
   folder="$(run_folder)"
   [ -n "$folder" ] || return 0
@@ -286,7 +278,6 @@ continue_apply_phase() {
   local title="$2"
   local attempt="$3"
   [[ ",$PHASES," == *",$phase,"* ]] || return 0
-  [[ "$APPLICATIONS_ENABLED" == "true" ]] || return 0
   local folder
   folder="$(run_folder)"
   [ -n "$folder" ] || return 0
@@ -303,7 +294,7 @@ continue_apply_phase() {
     "Coverage gate failed for $folder (continuation $attempt). Load job-apply and continue the apply pass only. These matched vacancies have no recorded outcome and MUST be opened on their own URL and attempted now, one at a time, in this order:
 $jobs
 
-Do not redo discovery and do not touch jobs already Submitted or Blocked. Every eligible vacancy above needs its own real attempt: platform one-click forms are processed when applications.enabled is true; employer/ATS forms are opened and filled only when applications.externalApply is true. When externalApply is false, retain the verified read-only inspection and do not reopen the external form. Record each outcome in reports/applications/$RUN_DAY.md and the vacancy's fields.json. A third-party/ATS error blocks only its own vacancy and is never a reason to stop or skip another; keep going to the last one on the list. Never write a time-limit, next-round or 'not attempted' justification: an unattempted matched row fails the gate and the phase is marked incomplete. When the pass ends, run $REPO/.opencode/scripts/check-apply-coverage.sh $folder and report its exact result." \
+Do not redo discovery and do not touch jobs already Submitted or Blocked. Every eligible vacancy above needs its own real attempt: platform one-click forms are always processed; employer/ATS forms are opened and filled only when applications.externalApply is true. When externalApply is false, retain the verified read-only inspection and do not reopen the external form. Record each outcome in reports/applications/$RUN_DAY.md and the vacancy's fields.json. A third-party/ATS error blocks only its own vacancy and is never a reason to stop or skip another; keep going to the last one on the list. Never write a time-limit, next-round or 'not attempted' justification: an unattempted matched row fails the gate and the phase is marked incomplete. When the pass ends, run $REPO/.opencode/scripts/check-apply-coverage.sh $folder and report its exact result." \
     >> "$LOG" 2>&1
   unset JOB_HUNTER_PHASE
   check_phase_coverage "$phase"
@@ -314,10 +305,10 @@ STOP_RULE="Trust-signal rule. On a primary platform page (linkedin.com, indeed.c
 SERIAL_RULE="Work strictly sequentially with ONE working browser tab for the whole run. Create or reuse that tab once and pass its id to every browser call. Never call navigate with a URL and no tab (that opens a new background tab), never open a second tab to try a fallback URL or a UI experiment, and close any accidental extra tab immediately. Reuse the same tab for every query, page turn and JD; before writing the report, list the tabs and close every tab this run opened. One query at a time, one posting at a time. Finish a job (open, read, classify, apply or inspect, record) before opening the next. Never batch-open job cards or job URLs, never loop over several job IDs in one tool call, and never run browser actions in parallel."
 
 LINKEDIN_DISCOVERY_PROMPT="Run only the LinkedIn DISCOVERY phase (JOB_HUNTER_PHASE=discovery). Load job-discovery and follow its SKILL.md and references as the source of truth. Scope this pass to LinkedIn only; mark Indeed skipped and do not open it. Use configured search titles, filters, lookback, dedupe and matching rules. Create this run's report at reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md with start time ${RUN_HUMAN}; never merge it with another run. Do not fill, upload or submit applications and do not publish in discovery. Save matched jobs and generate/archive vacancy-specific cover letters only as configured by the skills. Do not load linkedin-feed-jobs or open the LinkedIn feed. Append the discovery run-audit entry and stop. $SERIAL_RULE $STOP_RULE Report the report path, LinkedIn counts, matched count, cover letters written and limitations."
-LINKEDIN_APPLY_PROMPT="Run only the LinkedIn APPLY phase (JOB_HUNTER_PHASE=apply). Do not search, run discovery or create a report. Read reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md and today's reports/applications/${JOB_HUNTER_RUN_DAY}.md, then load job-apply and follow its SKILL.md and references as the source of truth for every matched LinkedIn row in report order, including confirmed agency/third-party rows. Respect applications.enabled and applications.externalApply: process one-click forms when enabled, submit employer/ATS forms only when externalApply is true, and retain verified read-only Inspected outcomes when it is false. Never apply twice across platforms and do not click Save. Update the report, application log and run audit; run the coverage gate until it passes. Publish this run's report to common.reportRepo at reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md when configured. $SERIAL_RULE $STOP_RULE Report counts, applications filled/submitted/blocked, help.json questions, publish status and limitations."
+LINKEDIN_APPLY_PROMPT="Run only the LinkedIn APPLY phase (JOB_HUNTER_PHASE=apply). Do not search, run discovery or create a report. Read reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md and today's reports/applications/${JOB_HUNTER_RUN_DAY}.md, then load job-apply and follow its SKILL.md and references as the source of truth for every matched LinkedIn row in report order, including confirmed agency/third-party rows. Respect applications.externalApply: process one-click forms always, submit employer/ATS forms only when externalApply is true, and retain verified read-only Inspected outcomes when it is false. Never apply twice across platforms and do not click Save. Update the report, application log and run audit; run the coverage gate until it passes. Publish this run's report to common.reportRepo at reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md when configured. $SERIAL_RULE $STOP_RULE Report counts, applications filled/submitted/blocked, help.json questions, publish status and limitations."
 
 INDEED_DISCOVERY_PROMPT="Run only the Indeed DISCOVERY phase (JOB_HUNTER_PHASE=discovery). Load job-discovery and follow its SKILL.md and references as the source of truth. Scope this pass to Indeed only; do not open LinkedIn Jobs or the LinkedIn feed. Use platforms.Indeed.search, queryMode, lookbackHours and filters exactly as configured. Create this run's report at reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md with start time ${RUN_HUMAN}; never merge it with another run. Do not fill, upload or submit applications and do not publish in discovery. Save matched jobs and generate/archive vacancy-specific cover letters only as configured by the skills. Append the discovery run-audit entry and stop. $SERIAL_RULE $STOP_RULE Report the report path, Indeed counts, matched count, cover letters written and limitations."
-INDEED_APPLY_PROMPT="Run only the Indeed APPLY phase (JOB_HUNTER_PHASE=apply). Do not search, run discovery or create a report. Read reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md and today's reports/applications/${JOB_HUNTER_RUN_DAY}.md, then load job-apply and follow its SKILL.md and references as the source of truth for every matched Indeed row in report order, including confirmed agency/third-party rows. Respect applications.enabled and applications.externalApply: process Indeed one-click forms when enabled, submit employer/ATS forms only when externalApply is true, and retain verified read-only Inspected outcomes when it is false. Never apply twice across platforms and do not click Save. Update the report, application log and run audit; run the coverage gate until it passes. Publish this run's report to common.reportRepo at reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md when configured. $SERIAL_RULE $STOP_RULE Report counts, applications filled/submitted/blocked, help.json questions, already-applied skips, publish status and limitations."
+INDEED_APPLY_PROMPT="Run only the Indeed APPLY phase (JOB_HUNTER_PHASE=apply). Do not search, run discovery or create a report. Read reports/daily/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md and today's reports/applications/${JOB_HUNTER_RUN_DAY}.md, then load job-apply and follow its SKILL.md and references as the source of truth for every matched Indeed row in report order, including confirmed agency/third-party rows. Respect applications.externalApply: process Indeed one-click forms always, submit employer/ATS forms only when externalApply is true, and retain verified read-only Inspected outcomes when it is false. Never apply twice across platforms and do not click Save. Update the report, application log and run audit; run the coverage gate until it passes. Publish this run's report to common.reportRepo at reports/${JOB_HUNTER_RUN_DAY}/${JOB_HUNTER_RUN_STAMP}/report.md when configured. $SERIAL_RULE $STOP_RULE Report counts, applications filled/submitted/blocked, help.json questions, already-applied skips, publish status and limitations."
 
 # The discovery session writes report.md at the very end. A CLI transport error
 # (server restart, upgrade, network drop) kills the front-end while the
@@ -377,8 +368,6 @@ run_phase linkedin "${LINKEDIN_DISCOVERY_PROMPT}" "Job Hunter LinkedIn Discovery
 linkedin_code=$?
 if [ -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
   print -r -- "=== $(date) phase linkedin/apply skipped: halt file present ===" >> "$LOG"
-elif [ "$APPLICATIONS_ENABLED" != "true" ]; then
-  print -r -- "=== $(date) phase linkedin/apply skipped: applications.enabled is false ===" >> "$LOG"
 else
   folder="$(run_folder)"
   wait_for_report "$folder" "${JOB_HUNTER_REPORT_WAIT:-900}" || true
@@ -422,8 +411,6 @@ run_phase indeed "${INDEED_DISCOVERY_PROMPT}" "Job Hunter Indeed Discovery" disc
 indeed_code=$?
 if [ -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
   print -r -- "=== $(date) phase indeed/apply skipped: halt file present ===" >> "$LOG"
-elif [ "$APPLICATIONS_ENABLED" != "true" ]; then
-  print -r -- "=== $(date) phase indeed/apply skipped: applications.enabled is false ===" >> "$LOG"
 else
   folder="$(run_folder)"
   wait_for_report "$folder" "${JOB_HUNTER_REPORT_WAIT:-900}" || true

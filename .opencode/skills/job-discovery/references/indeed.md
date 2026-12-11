@@ -104,7 +104,7 @@ Record while the job is open; these are informational and never affect match/rev
 
 **Cover letter** — `Yes` when the page or JD explicitly requires one, including an explicit instruction such as "make sure to upload your cover letter" or "Anschreiben beifügen"; `No` when explicitly optional or absent; `Unknown` when unstated. Record the instruction wording when it is the only evidence.
 
-**Quick application form** — record `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`, which always handles one-click forms when `applications.enabled` is true. Discovery never fills, uploads or submits it in either mode; in manual mode the row stays with the user.
+**Quick application form** — record `easyApply: Yes` / `applyType: easy_apply` and leave the modal to `job-apply`, which always handles one-click forms. Discovery never fills, uploads or submits it in either mode; in manual mode the row stays with the user.
 
 **External form** — click `Continue to the application` once, record the ATS, host, final `applyUrl` and every field read-only. `job-apply` files it after the report; an unanswered field/question becomes `blocked: <reason>` in `fields.json` plus one `help.json` entry, while objective blockers go only to `fields.json` and the applications log.
 
@@ -134,4 +134,4 @@ Only when `common.saveMatchedJobs` is `true`, and only for a vacancy just classi
 - Indeed usually requires a signed-in account to save. If `Save job` opens a sign-in prompt, closes without changing state, or is absent, record `not saved: login required` / `not saved: no save control`, close the prompt and continue. Never sign in or create an account to save.
 - Click once only, verify the label changed to the saved state, and record `saved`. An unverified click becomes `not saved: control did not respond`.
 - Never toggle a save off, never save a `review`, `excluded`, expired or skipped job, and never use a card-level save icon.
-- Saving is unconditional: it does not depend on `applications.enabled`, a fillable form, a successful submission or the user applying later.
+- Saving is unconditional: it does not depend on a fillable form, a successful submission or the user applying later.

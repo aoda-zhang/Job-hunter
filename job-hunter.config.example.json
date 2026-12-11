@@ -130,7 +130,6 @@
     "currentEmployer": ""
   },
   "applications": {
-    "enabled": false,
     "externalApply": false,
     "scope": "matched",
     "requireNoAccount": true,
