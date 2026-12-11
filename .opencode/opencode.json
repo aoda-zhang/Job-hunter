@@ -6,25 +6,6 @@
   },
   "plugins": [
     {
-      "package": "./plugins/free-model-filter",
-      "options": {
-        "freeOnly": false,
-        "freeMatch": ":free"
-      }
-    },
-    {
-      "package": "./plugins/coding-model-filter",
-      "options": {
-        "requireTools": true
-      }
-    },
-    {
-      "package": "./plugins/context-window-filter",
-      "options": {
-        "minContext": 131072
-      }
-    },
-    {
       "package": "./plugins/auto-model-switch",
       "options": {
         "maxRetries": 1,
