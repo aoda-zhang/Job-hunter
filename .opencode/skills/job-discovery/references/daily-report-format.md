@@ -200,7 +200,8 @@ Write every matched job of the source section in **one table**. Never split it i
 
 Ordering:
 
-- Put top-applicant rows first.
+- Primary order: JD language — `English` first, `German` second, then `Other`, then `Unknown`.
+- Within each language group, put top-applicant rows first.
 - Prefix top-applicant rows' Notes with `Top applicant` when the platform marks them.
 - Then follow `common.sortBy` (currently `companySize`) and `common.sortDirection` (`asc` default).
 - Compare the lower bound: `11-50` → 11, `10001+` → 10001, `9,000` → 9000.
@@ -225,7 +226,7 @@ Columns:
 | Business (localized heading in other report languages) | One short phrase, only when the JD explicitly states the company's product, market or industry, e.g. `B2B logistics SaaS`; `Not stated` when absent; never infer from the company name, domain or another page; ≤ about 40 characters |
 | Title | As published, including `(m/f/d)` and `(all genders)`; replace `|` with `·` |
 | City | Page location as published; `Not specified` when absent; keep multiple cities in the page's order separated by ` · `; never infer or normalize to a configured city |
-| JD language | Dominant language of the description: `English`, `German`, `Other` or `Unknown`. Report information only; never a filter, exclusion, deferral or application-order rule |
+| JD language | Dominant language of the description: `English`, `German`, `Other` or `Unknown`. Never a filter or exclusion. It is the primary display and application-priority key: English, then German, then Other, then Unknown |
 | Matched keywords | Only configured terms actually in the JD, comma-separated |
 | Source | Platform name from `sources`; add the domain when ambiguous. Always the last column: the section heading already names the platform |
 
@@ -254,7 +255,7 @@ Only with at least one confirmed third-party posting that passed every active ch
 
 - Heading: `Agency / third-party postings` (translated in the report language).
 - Same columns, evidence rules, keyword matching and ordering as Matched jobs; one merged table, no Easy Apply / No Easy Apply subheadings. A submitted row leaves this section for the global `Submitted` section. Number `#` from 1 inside this section.
-- Rows from different sources keep `sources` order.
+- Rows from different sources keep `sources` order within each language group. Apply the same language-first ordering as Matched jobs: English, German, Other, Unknown.
 - Confirmed third-party postings always appear in this section; there is no configuration to exclude them or merge them into the direct-posting table.
 - Confirm the poster is a staffing firm, headhunter, agency or platform posting for a client. "Clearly" means the JD states the relation; unclear goes to review.
 - `Company`: the posting company (the agency or platform). Notes start with `Third party: <client>` or `Third party: client not stated` (translated in the report language, e.g. Chinese `代招：<客户>` / `代招：未注明客户`), then one verifiable fact.
