@@ -1028,8 +1028,9 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
   - `daily-report-format.md` defines `fields.json` as containing form-field answers as well as workflow metadata.
   - `job-apply/SKILL.md` fills fields from `applicant` and `applications.screening`, including identity, email, phone, location and other candidate-provided values, and stores form evidence in the vacancy's `fields.json`.
   - `.opencode/scripts/report-publish.sh` explicitly allows and copies every `fields.json` file from a run folder to `common.reportRepo` without redaction or a private-repository check.
+  - `README.md` tells users that only that day's report is committed and pushed, but the publisher allowlist also copies per-vacancy `fields.json`, `cover-letter.json`, PDFs and `jd.txt`; the actual publication scope is broader than that description.
 - Risk: If `common.reportRepo` is public or accessible beyond the user, publishing a run can expose applicant personal data and application answers.
-- Direction: Keep full `fields.json` local. Publish only a deliberately sanitized, non-sensitive projection when needed; do not rely on the report remote being private unless that is explicitly enforced and verified.
+- Direction: Keep full `fields.json` local. Publish only a deliberately sanitized, non-sensitive projection when needed; do not rely on the report remote being private unless that is explicitly enforced and verified. Document the complete published artifact set accurately in all README variants.
 - Acceptance: A publish fixture containing synthetic name, email, phone, address and screening answers in `fields.json` leaves none of those values in the remote; local evidence remains intact.
 
 ### JH-072 — Step 1 still refers to an undefined `appliedOn` skip source
