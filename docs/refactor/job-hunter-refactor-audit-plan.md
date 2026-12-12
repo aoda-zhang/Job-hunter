@@ -28,9 +28,9 @@ Repository state inspected on 2026-12-12 (main):
 
 | File | Size | Loading behavior | Finding |
 |---|---:|---|---|
-| .opencode/agents/job-hunter.md | 30.3 KB / 124 lines | Agent system prompt whenever job-hunter is selected | Contains detailed Discovery, Apply, form, report, and Cover Letter procedures that belong in Skills. |
+| .opencode/agents/job-hunter.md | Before PR #35: 30.3 KB / 124 lines. After PR #35: about 2 KB / 38 lines | Agent system prompt whenever job-hunter is selected | PR #35 merged; now routes tasks and keeps phase boundaries/config/global rules instead of copying Skill procedures. |
 | .opencode/skills/job-discovery/SKILL.md | 16.4 KB / 97 lines | Loaded on Discovery tasks | Already points to stage References, but repeats rules from the Agent and some stage documents. |
-| .opencode/skills/job-apply/SKILL.md | 73.6 KB / 434 lines | Entire body loaded when Apply starts | Monolithic: Easy Apply, external forms, field mapping, verification, retries, ATS playbooks, trace audit, and reporting all load together. |
+| .opencode/skills/job-apply/SKILL.md | Before PR #36: 73.6 KB / 434 lines. PR #36: about 18.6 KB / 110 lines | Skill body loads when Apply starts; References load only when read | PR #36 modularizes procedures into ten conditional References; the always-loaded Skill body is about 75% smaller. |
 | .opencode/skills/cover-letter/SKILL.md | 11.4 KB / 164 lines | Loaded when Cover Letter work starts | Calls itself an index but repeats P1/P2/P3 rules that also live in References and renderer logic. |
 | .opencode/skills/company-research/SKILL.md | 3.2 KB / 59 lines | Loaded only for company/interview research | No significant cross-file duplication found in this pass. |
 | .opencode/skills/report-cleanup/SKILL.md | 3.5 KB / 85 lines | Loaded only for report cleanup | Separate, task-specific workflow; no significant duplication found in this pass. |
@@ -52,36 +52,35 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 ### Other context sources
 
 - daily-run.sh invokes opencode run --agent job-hunter separately for Discovery and Apply phases. Each phase therefore starts a new session; the scheduled flow does not need both Skill bodies in one session.
-- The runner appends long SERIAL_RULE and STOP_RULE text to all four platform/phase prompts. These rules are also present in the Agent and Skills.
-- The runner's continuation prompt repeats Apply rules already defined in job-apply.
-- check-apply-policy.sh explicitly requires some Apply rules to appear in both the Agent and job-apply/SKILL.md, enforcing duplication.
+- Before PR #35, the runner appended long SERIAL_RULE and STOP_RULE text to all four platform/phase prompts and repeated Apply rules in continuation prompts. PR #35 merged and removed those duplicate prompt blocks.
+- Before PR #35, check-apply-policy.sh required some Apply rules to appear in both the Agent and job-apply/SKILL.md, enforcing duplication. PR #35 removed the Agent-copy requirement; PR #36 updates validation to check the authoritative Apply References.
 - opencode.json has no instructions array. No root AGENTS.md was found. The scheduled runner explicitly selects job-hunter.
 
 ## Confirmed findings
 
 ### CTX-01 — Primary Agent duplicates workflow instructions
 
-**Evidence:** The Agent contains detailed Discovery query/filter/dedupe/report rules, Apply queues and form handling, phone mapping, verification, help queue, publishing, and Cover Letter routing details. The same behavior is documented in the owning Skills.
+**Evidence:** Before PR #35, the Agent repeated Discovery, Apply, form, report, and Cover Letter procedures owned by Skills.
 
-**Impact:** The Agent's 30.3 KB system prompt is sent for every scheduled phase, including tasks that do not need most of those instructions. Copies can drift.
+**Impact:** Its 30.3 KB system prompt was sent for every scheduled phase, including tasks that did not need most of those instructions.
 
-**Required change:** Keep only Agent identity, intent-to-Skill routing, phase boundaries, config entry points, and truly global safety rules. Move workflow details to their owning Skill or Reference, then delete duplicate copies.
+**Resolution:** PR #35 merged. The Agent is now about 2 KB / 38 lines and retains intent routing, phase boundaries, config entry points, and global constraints.
 
 ### CTX-02 — Apply Skill loads every Apply detail at once
 
-**Evidence:** The 73.6 KB Skill contains all application channels, form scanning/filling, field mapping, verification, bot-check recovery, ATS playbooks, trace audit, help queue, and report recording. It has no stage-specific References.
+**Evidence:** Before PR #36, the 73.6 KB Skill loaded all application channels, field mapping, verification, recovery, ATS playbooks, trace audit, help queue, and reporting together.
 
-**Impact:** Even a run using only one-click applications loads external ATS procedures and the full field-mapping table. A run with externalApply=false still loads detailed external-form execution instructions.
+**Impact:** One-click-only and read-only runs still loaded procedures for external ATS screens, field filling, account creation, and trace recovery.
 
-**Required change:** Keep job-apply/SKILL.md as a concise controller. Move channel-specific and conditional procedures into References and read each only when needed. Do not split into additional Skills unless a genuinely independent workflow requires separate routing.
+**Resolution:** PR #36 is open as a focused Draft PR. It reduces the always-loaded Skill to about 18.6 KB / 110 lines and moves the remaining procedures into ten on-demand References: routing, account/login, one-click, verification, recovery, apply-control discovery, ATS playbooks, field mapping, cover-letter handling, and recording.
 
 ### CTX-03 — Scheduled prompts repeat Agent and Skill rules
 
-**Evidence:** daily-run.sh injects repeated one-tab/sequential and trust-signal rules into every phase prompt. Discovery and Apply prompts also restate workflow behavior already defined in their Skills. Continuation prompts repeat Apply rules.
+**Evidence:** Before PR #35, daily-run.sh injected repeated one-tab/sequential and trust-signal rules into every phase prompt. Continuation prompts repeated Apply rules.
 
-**Impact:** Every scheduled phase receives duplicated instructions before its Skill is loaded.
+**Impact:** Every scheduled phase received duplicate instructions before its Skill was loaded.
 
-**Required change:** Keep prompts limited to runtime inputs: platform, phase, report/run paths, and the requested outcome. Keep procedural rules in one authoritative Agent/Skill location.
+**Resolution:** PR #35 merged. Runner prompts now focus on platform, phase, run paths, and expected outcomes; procedural rules stay in the owning Skills.
 
 ### CTX-04 — Discovery rules are repeated across Agent and Skill
 
@@ -101,11 +100,11 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 
 ### CTX-06 — Apply policy checker requires duplicated text
 
-**Evidence:** check-apply-policy.sh checks for required Apply statements in both job-hunter.md and job-apply/SKILL.md.
+**Evidence:** Before PR #35, check-apply-policy.sh required some Apply statements in both the Agent and Apply Skill.
 
-**Impact:** The checker prevents the Agent from becoming a concise router because it requires workflow rules to be copied there.
+**Impact:** The checker prevented the Agent from becoming a concise router.
 
-**Required change:** Check the authoritative Apply location only. Keep the checker aligned with the final Reference layout; do not weaken the actual policy checks.
+**Resolution:** PR #35 removed the Agent-copy requirement. PR #36 updates the checker to validate verification and account/login policies in their authoritative References while retaining the core Apply safety checks.
 
 ## Target ownership
 
@@ -116,7 +115,12 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 | Discovery workflow | job-discovery/SKILL.md |
 | Discovery stage/platform/report detail | Corresponding Discovery Reference |
 | Apply orchestration and gates | job-apply/SKILL.md |
-| Apply channel, field, verification, recovery, and recording detail | Corresponding Apply Reference, loaded conditionally |
+| Apply channel routing | job-apply/references/application-routing.md |
+| Account creation/login | job-apply/references/account-and-login.md, loaded only when encountered |
+| One-click, verification, recovery, and ATS details | Corresponding Apply Reference, loaded conditionally |
+| Candidate field mapping | job-apply/references/field-mapping.md, loaded only when filling |
+| Vacancy-specific cover-letter application | job-apply/references/cover-letter-application.md, loaded only when needed |
+| Application records and reporting | job-apply/references/recording.md, loaded when recording outcomes |
 | Cover Letter workflow | cover-letter/SKILL.md |
 | P1/P2/P3 writing detail | Corresponding Cover Letter Reference |
 | Exact fixed letter wording and deterministic validation | Renderer/checker |
