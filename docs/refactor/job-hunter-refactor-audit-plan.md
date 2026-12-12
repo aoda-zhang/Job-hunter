@@ -1299,6 +1299,19 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change the user's configured notice period or invent a fallback when it is missing; the missing-period behavior remains covered by JH-021.
 - Acceptance: (1) Tests cover one month from short and long months; (2) tests cover end-of-month dates and leap years; (3) day and week durations remain exact; (4) output matches the defined calendar-month rule and is not affected by machine locale.
 
+
+### JH-094 — Delayed model refresh timers survive plugin cleanup
+
+- Status: Confirmed lifecycle-cleanup gap on current main; unload-timing fixture remains outstanding.
+- Evidence:
+  - `.opencode/plugins/auto-model-switch/index.ts` schedules three one-shot callbacks at 3, 10 and 30 seconds using `setTimeout()`, but does not retain the timer handles.
+  - The plugin cleanup returned from `setup` only calls `controller.abort()` for the event subscription. It does not cancel the pending timers or guard their callbacks after disposal.
+  - The official OpenCode server-plugin lifecycle documentation defines the returned cleanup function as the unload hook and demonstrates clearing scheduled work from that cleanup.
+- Risk: If the plugin is disabled or reloaded before a delayed check fires, the old instance can still call `refreshAndReload()` against its stale context after unload, causing unnecessary or overlapping model-registry refreshes.
+- Direction: Retain all timeout handles and clear them in the returned cleanup; add a disposed guard if an asynchronous refresh may already be in flight.
+- Non-goals: Do not change the 3/10/30-second delays or the model-refresh policy.
+- Acceptance: (1) Unloading before each scheduled delay prevents the old callback from listing or reloading models; (2) active plugin instances still run each delayed check; (3) cleanup remains safe when called more than once.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1319,6 +1332,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 ## 9. Change log
 
 | Date | Change |
+| 2026-12-12 | Rechecked auto-model-switch lifecycle cleanup: recorded JH-094 because the three delayed model-refresh timers are not retained or cleared by the plugin unload hook. Static lifecycle comparison with OpenCode's documented cleanup contract; unload-timing fixture remains outstanding. |
 | 2026-12-12 | Rechecked form-profile date arithmetic: recorded JH-093 because notice periods expressed in months are converted to fixed 30-day blocks rather than calendar months. Expanded JH-021 evidence for hardcoded consent and U.S.-person answers. Static source comparison; date-boundary fixtures remain outstanding. |
 | 2026-12-12 | Rechecked form-upload targeting and verification: recorded JH-092 because the helper clicks a label-matched control but independently selects the first file input, then reports success if any file input contains a file. Static source confirmation; multi-file browser fixtures remain outstanding. |
 | 2026-12-12 | Inspected auto-model-switch cache invalidation: recorded JH-091 because the cache key includes only provider/model IDs while ranking also depends on context, name, reasoning capability and output limit; metadata-only updates therefore leave the ranked cache stale. Static source confirmation; provider-refresh fixtures remain outstanding. |
