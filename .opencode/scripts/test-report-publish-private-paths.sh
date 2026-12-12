@@ -87,4 +87,31 @@ if JOB_HUNTER_CONFIG="$FIXTURE/job-hunter.config.json" \
   exit 1
 fi
 
-print -r -- "PASS: private paths were pruned and rejected as publish sources."
+assert_private_destination_rejected() {
+  local destination="$1"
+  if JOB_HUNTER_CONFIG="$FIXTURE/job-hunter.config.json" \\
+     JOB_HUNTER_REPORT_CACHE="$CACHE" \\
+     JOB_HUNTER_PUBLISH_LOG="$TMP_DIR/publish.log" \\
+     "$FIXTURE/.opencode/scripts/report-publish.sh" "$SOURCE" "$destination"; then
+    print -u2 -- "publisher accepted private destination: $destination"
+    exit 1
+  fi
+}
+
+assert_private_destination_rejected "reports/applications/leak"
+assert_private_destination_rejected "reports/runs"
+assert_private_destination_rejected "./reports/applications/leak"
+assert_private_destination_rejected "reports//runs/leak"
+# The legacy report.md alias resolves to its parent and must be checked too.
+assert_private_destination_rejected "reports/runs/leak/report.md"
+
+print -r -- "single-file report" > "$TMP_DIR/single-report.md"
+if JOB_HUNTER_CONFIG="$FIXTURE/job-hunter.config.json" \\
+   JOB_HUNTER_REPORT_CACHE="$CACHE" \\
+   JOB_HUNTER_PUBLISH_LOG="$TMP_DIR/publish.log" \\
+   "$FIXTURE/.opencode/scripts/report-publish.sh" "$TMP_DIR/single-report.md" "reports/applications/leak.md"; then
+  print -u2 -- "publisher accepted a file destination under reports/applications"
+  exit 1
+fi
+
+print -r -- "PASS: private report sources and destinations are rejected; old private paths are pruned."
