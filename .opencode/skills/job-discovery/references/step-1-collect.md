@@ -56,7 +56,7 @@ For every card, and nothing more:
 
 **Do not open the posting, do not read the JD, do not judge the title in this step.**
 
-Cards in the previous-run or applied sets defined in `job-index-and-audit.md` are not opened or judged; record their required skip status.
+Cards in the previous-run or applied sets defined in `dedupe.md` are not opened or judged; record their required skip status.
 
 ## 5. job-audit output
 
