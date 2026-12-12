@@ -1270,3 +1270,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared the mandatory job-audit artifact with previous-run dedupe and scheduler readiness: recorded JH-063 because a present-but-partial merged list is trusted without a completion or integrity check, bypassing the documented report fallback. |
 | 2026-12-12 | Compared multi-city deduplication across Discovery, step-2 merge, application-log rules and Cover Letter / Apply: recorded JH-058 because one-location-per-role conflicts with the explicit never-merge-different-cities rule. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
+
+## 9. Audit activity log
+
+| 2026-12-12 | Revalidated the scheduler findings against current `main`: JH-048 still runs post-discovery lifecycle code for unselected sources because `run_phase()` returns success without guarding its caller; JH-049 still uses one shared daily halt file and the scheduler / Agent / Discovery / Apply instructions still contain global-stop wording, contrary to the user's platform-isolation requirement; JH-061 / JH-062 control-flow asymmetries remain present. This is a fresh static source confirmation only; no local runtime reproduction or regression fixture execution is claimed. |
