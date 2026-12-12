@@ -86,6 +86,7 @@ Read only the procedure needed for the current vacancy and stage:
 - When an apply control is missing, its destination is unknown, or the form appears broken, read `references/apply-control-discovery.md`.
 - When a known ATS screen is reached, read `references/ats-playbook.md` only if its matching screen is listed.
 - Before filling fields, read `references/field-mapping.md`, including its form-specific hard rules. Do not load it for read-only inspection.
+- If `common.isNeededCover` is `true` or a form exposes a cover-letter field, read `references/cover-letter-application.md`.
 - Before writing outcomes or changing report/log/help files, read `references/recording.md`.
 
 Do not preload every reference. Keep the current application channel and observed page state as the basis for deciding what to read. All existing policy gates and the coverage gate remain mandatory.
@@ -101,5 +102,6 @@ Do not preload every reference. Keep the current application channel and observe
 | `apply-control-discovery.md` | Apply-control discovery, empty-form checks, standard pipeline |
 | `ats-playbook.md` | Known ATS-specific screens |
 | `field-mapping.md` | Candidate/config-to-form field mapping |
+| `cover-letter-application.md` | Vacancy-specific letter generation, validation and form upload, only when required |
 | `recording.md` | Application log, report, help queue, final summary |
 
