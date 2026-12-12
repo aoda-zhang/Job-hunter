@@ -100,7 +100,7 @@ cp help.example.json help.json
 | `common.report.splitBySource` | 否 | 默认 `true`。日报按平台分节，顺序同 `sources`，每节只有一张合并表。 |
 | `common.report.desktopCopy` | 否 | 默认关闭。`enabled: true` 时，在 `afterHour`（默认 `18`）及以后开始的 job search 会把整轮报告产物复制到 `<directory>/JobHunter-<YYYY-MM-DD-HHMM>`（默认 `~/Desktop`）。不复制隐藏临时文件、`reports/runs/` 和 `reports/applications/`。 |
 | `common.isNeededCover` | 否 | 为 `true` 时，Discovery 阶段为每个命中岗位生成 JD 对应求职信；若申请表出现 Cover Letter 字段，即使该配置为 `false`，`job-apply` 也会按该岗位的 JD 生成求职信。可用 `cover-letter` skill 渲染 PDF。默认 `false`。 |
-| `common.reportRepo` | 否 | 可选 Git 地址。配置后每次运行会把当天日报提交并推送到该仓库。 |
+| `common.reportRepo` | 否 | 可选 Git 地址。配置后每次运行会发布日报 Markdown、职位 JD、求职信 JSON 和 PDF；完整表单答案、申请日志和内部运行记录只保留在本地。 |
 | `common.reportExpiryHours` | 否 | 默认 `0`（关闭）。配置 `common.reportRepo` 后，已推送的报告在发布提交超过这个小时数后会被移除；本地日报不受影响。清理改为每次发布后挂一次性 launchd 任务（`reportExpiryCheckMinutes` 已忽略）；`common.reportExpiryMode` 为 `purge-history`（默认，把分支重写成一个空根提交）或 `delete-repo`。 |
 | `common.sortBy` / `common.sortDirection` | 否 | 合并表内、Premium 提示行之后的排序方式；已提交的行按全局「已提交」一节排序。`companySize` 配合 `asc` / `desc`；不填则按发现顺序。 |
 | `common.preferredReportLanguage` | 否 | 日报的语言，例如 `English`、`German`、`Chinese`，默认 `English`。 |
@@ -168,7 +168,7 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 
 同一职位在 LinkedIn 投递过，就不会在 Indeed 再次出现或再次投递；未投递的重复职位只加注记，不合并。
 
-`job-hunter.config.json` 和 `reports/daily/` 都被 Git 忽略。如果配置了 `common.reportRepo`，每次运行后只会把当天日报提交并推送到你指定的仓库。配置 `common.reportExpiryHours` 后，已推送的副本超过该小时数会再次被删除；本地日报永远不会被删除。
+`job-hunter.config.json` 和 `reports/daily/` 都被 Git 忽略。如果配置了 `common.reportRepo`，每次运行后会推送日报 Markdown、职位 JD、求职信 JSON 和 PDF。完整表单答案、申请日志和内部运行记录只保留在本地。配置 `common.reportExpiryHours` 后，已推送的副本超过该小时数会再次被删除；本地日报永远不会被删除。
 
 **本地记忆。** 这些文件只留在你的机器上，永远不会被推送：
 

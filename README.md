@@ -115,7 +115,7 @@ The file has three layers: `sources` (run order), `common` (shared preferences),
 | `common.report.splitBySource` | no | Default `true`. Writes the daily report as one matched section per platform, in `sources` order, each with one merged table. |
 | `common.report.desktopCopy` | no | Default off. When `enabled` is `true` and the job search started at or after `afterHour` (default `18`), copies the run's report artifacts to `<directory>/JobHunter-<YYYY-MM-DD-HHMM>` (default `~/Desktop`). Hidden scratch files, `reports/runs/` and `reports/applications/` are never copied. |
 | `common.isNeededCover` | no | When `true`, every matched job gets a JD-specific cover letter during discovery. If an application form exposes a cover-letter field, `job-apply` generates that vacancy's letter on demand regardless of this setting. The `cover-letter` skill renders the PDF (`python3 .opencode/skills/cover-letter/scripts/render.py <json>`). Default `false`. |
-| `common.reportRepo` | no | Optional Git URL. When set, the day's report is committed and pushed there after each run. |
+| `common.reportRepo` | no | Optional Git URL. Publishes report Markdown, vacancy JD text, cover-letter JSON and PDFs. Application-form fields, application logs and run traces stay local. |
 | `common.reportExpiryHours` | no | Default `0` (off). With `common.reportRepo` set, a pushed report is removed from that repo once its publishing commit is older than this many hours. The local report is never deleted. Expiry is armed per publish as a one-shot launchd job (`reportExpiryCheckMinutes` is ignored); `common.reportExpiryMode` is `purge-history` (default: rewrite the branch to one empty root commit) or `delete-repo`. |
 | `common.sortBy` / `common.sortDirection` | no | Ordering inside the merged table, after prompted rows; submitted rows use the global Submitted section order. `companySize` with `asc` or `desc`; omit for discovery order. |
 | `common.preferredReportLanguage` | no | Language of the daily report, e.g. `English`, `German`, `Chinese`. Defaults to `English`. |
@@ -189,7 +189,7 @@ The daily tables do **not** include `Saved`, `Posted` or `Easy Apply` columns. T
 
 Reports follow the fixed format reference at `.opencode/skills/job-discovery/references/daily-report-format.md` and are written in `common.preferredReportLanguage` (default `English`). The reference fixes the structure; only the human-readable text is translated.
 
-`job-hunter.config.json`, `help.json` and `reports/daily/` are Git-ignored. If you set `common.reportRepo`, only that day's report is committed and pushed to your chosen repository after each run. With `common.reportExpiryHours` set, that pushed copy is deleted again once it is older than that many hours; the local report is never deleted.
+`job-hunter.config.json`, `help.json` and `reports/daily/` are Git-ignored. If you set `common.reportRepo`, report Markdown, vacancy JD text, cover-letter JSON and PDFs are pushed after each run. Full application-form fields, application logs and run traces remain local. With `common.reportExpiryHours` set, that pushed copy is deleted again once it is older than that many hours; the local report is never deleted.
 
 **Local memory.** These files stay on your machine and are never pushed:
 

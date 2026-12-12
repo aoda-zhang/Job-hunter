@@ -146,7 +146,7 @@ Der Tagesbericht ist nach Plattformen in `sources`-Reihenfolge gegliedert (zuers
 
 **Ein Durchgang, keine Zurückstellung.** Jede passende Stelle wird im selben Lauf beworben; die JD-Sprache schließt nichts aus, verschiebt nichts und ändert die Reihenfolge nicht. Die Spalte `JD language` dient nur der Information. Der Bericht enthält zusätzlich den Abschnitt **Blockiert / braucht deine Antwort** mit den heutigen `help.json`-Fragen.
 
-`job-hunter.config.json` und `reports/daily/` sind per Git ignoriert. Ist `common.reportRepo` gesetzt, wird nach jedem Lauf nur der Tagesbericht committet und in dein gewähltes Repository gepusht. Mit `common.reportExpiryHours` wird diese Kopie nach Ablauf der Stunden wieder gelöscht; der lokale Bericht bleibt erhalten.
+`job-hunter.config.json` und `reports/daily/` sind per Git ignoriert. Ist `common.reportRepo` gesetzt, werden nach jedem Lauf Bericht-Markdown, JD-Texte, Anschreiben-JSON und PDFs veröffentlicht. Vollständige Formularantworten, Bewerbungsprotokolle und interne Laufdaten bleiben lokal. Mit `common.reportExpiryHours` wird diese Kopie nach Ablauf der Stunden wieder gelöscht; der lokale Bericht bleibt erhalten.
 
 **Lokales Gedächtnis.** Diese Dateien bleiben auf deinem Rechner und werden nie gepusht:
 

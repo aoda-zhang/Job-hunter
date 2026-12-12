@@ -10,8 +10,8 @@
 #       reports/2026-11-24/2026-11-24-1500
 #
 # A run folder is published as a filtered tree: only report artifacts
-# (report.md, job-audit.md, per-vacancy
-# fields.json / cover-letter.json / jd.txt / *.pdf) are copied. Hidden scratch files
+# (Markdown, PDFs, per-vacancy cover-letter.json and jd.txt) are copied.
+# Form answers in fields.json and internal application / run data stay local. Hidden scratch files
 # (.step2.py, .q1.tsv, .DS_Store, ...) never reach the report repo. A legacy
 # destination ending in report.md publishes the folder that contains it, so old
 # invocations keep working without creating a directory named report.md.
@@ -39,11 +39,50 @@ if [ -z "$SRC" ] || [ -z "$DEST" ]; then
   exit 2
 fi
 [ -e "$SRC" ] || { print -u2 -- "source not found: $SRC"; exit 2; }
-SRC_ABS="$(cd "$(dirname "$SRC")" && pwd)/${SRC:t}"
+SRC_ABS="$(cd "$(dirname "$SRC")" && pwd -P)/${SRC:t}"
+if [ -d "$SRC_ABS" ]; then
+  SRC_ABS="$(cd "$SRC_ABS" && pwd -P)"
+fi
+case "$SRC_ABS" in
+  */reports/applications|*/reports/applications/*|*/reports/runs|*/reports/runs/*)
+    print -u2 -- "private report source cannot be published: $SRC"
+    exit 2
+    ;;
+  */fields.json)
+    print -u2 -- "fields.json is local-only and cannot be published"
+    exit 2
+    ;;
+esac
+
+# Normalize harmless path spelling before enforcing destination boundaries.
+while :; do
+  normalized="$(print -r -- "$DEST" | sed -E 's#^(\./)+##; s#//+#/#g; s#/\./#/#g; s#/\.$##; s#/$##')"
+  [ "$normalized" = "$DEST" ] && break
+  DEST="$normalized"
+done
+[ -n "$DEST" ] || { print -u2 -- "invalid destination: empty path"; exit 2; }
 
 # Keep every write inside the report cache.
 case "/$DEST/" in
   //*|*/../*|*/..) print -u2 -- "invalid destination: $DEST"; exit 2 ;;
+esac
+
+# A legacy run-folder destination ending in report.md resolves to its parent.
+DEST_CHECK="$DEST"
+if [ -d "$SRC_ABS" ] && [ "${DEST_CHECK:t}" = "report.md" ]; then
+  DEST_CHECK="${DEST_CHECK:h}"
+fi
+case "$DEST_CHECK" in
+  reports/applications|reports/applications/*|reports/runs|reports/runs/*)
+    print -u2 -- "private report destination cannot be published: $DEST"
+    exit 2
+    ;;
+esac
+case "$DEST" in
+  fields.json|*/fields.json)
+    print -u2 -- "fields.json is local-only and cannot be published"
+    exit 2
+    ;;
 esac
 
 if ! command -v jq >/dev/null 2>&1; then
@@ -107,6 +146,8 @@ fi
 prune_report_repo() {
   local f rel
   [ -d reports ] || return 0
+  # These paths are local-only personal / operational data, never report artifacts.
+  rm -rf reports/applications reports/runs
   # Heal the old bug where a run folder was copied into a directory named
   # report.md: a report file name is never a directory.
   find reports -type d -name '*.md' -prune -exec rm -rf {} + 2>/dev/null || true
@@ -116,7 +157,7 @@ prune_report_repo() {
       .*) rm -f "$f"; continue ;;
     esac
     case "$rel" in
-      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
+      *.md|*.pdf|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
       *) rm -f "$f" ;;
     esac
   done < <(find reports -type f 2>/dev/null)
@@ -134,7 +175,7 @@ copy_report_tree() {
       .*) skipped=$((skipped + 1)); continue ;;
     esac
     case "$rel" in
-      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
+      *.md|*.pdf|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
       *) skipped=$((skipped + 1)); continue ;;
     esac
     mkdir -p "$target/${rel:h}"
