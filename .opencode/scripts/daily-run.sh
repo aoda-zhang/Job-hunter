@@ -362,6 +362,9 @@ print(m.group(1) if m else 0)
 PY
 }
 
+linkedin_code=0
+indeed_code=0
+if [[ ",$PHASES," == *",linkedin,"* ]]; then
 run_phase linkedin "${LINKEDIN_DISCOVERY_PROMPT}" "Job Hunter LinkedIn Discovery" discovery
 linkedin_code=$?
 if [ -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
@@ -404,7 +407,11 @@ else
 fi
 publish_run_folder
 copy_desktop_report linkedin
+else
+  print -r -- "=== $(date) LinkedIn skipped (JOB_HUNTER_PHASES=$PHASES) ===" >> "$LOG"
+fi
 
+if [[ ",$PHASES," == *",indeed,"* ]]; then
 run_phase indeed "${INDEED_DISCOVERY_PROMPT}" "Job Hunter Indeed Discovery" discovery
 indeed_code=$?
 if [ -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
@@ -443,6 +450,9 @@ else
 fi
 publish_run_folder
 copy_desktop_report indeed
+else
+  print -r -- "=== $(date) Indeed skipped (JOB_HUNTER_PHASES=$PHASES) ===" >> "$LOG"
+fi
 
 print -r -- "=== $(date) daily run finished (linkedin=$linkedin_code indeed=$indeed_code) ===" >> "$LOG"
 
