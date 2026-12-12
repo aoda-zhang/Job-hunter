@@ -242,7 +242,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014, JH-015 and JH-016 confirmed; continue reviewing P1/P2/P4 invariants and script/test alignment |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 requires a two-source report-preservation test; also verify manual vs scheduled paths, source ordering, continuation, failure propagation and exit codes |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 identifies an invalid enabled/empty-credential example in PR #18; complete the field-by-field schema inventory before changing any |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Verify script/reference contracts, input/output schemas, submit gating and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
@@ -255,12 +255,24 @@ These areas were identified as needing further inspection. They are not declared
 
 - Status: Potential; report preservation behavior not yet reproduced.
 - Evidence:
-  - `.opencode/scripts/daily-run.sh` creates one `JOB_HUNTER_RUN_STAMP` before the LinkedIn cycle and reuses it for the later Indeed cycle.
+  - `.opencode/scripts/daily-run.sh` defaults `JOB_HUNTER_PHASES` to `linkedin,indeed`; when both are enabled in one invocation, it creates one `JOB_HUNTER_RUN_STAMP` and reuses it for the LinkedIn cycle and the later Indeed cycle.
   - Both source-specific Discovery prompts target the same `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` path.
-  - The wrapper runs LinkedIn Discovery → Apply before Indeed Discovery → Apply, while the report format defines one report containing source sections.
+  - `.opencode/scripts/apply-schedule.sh` normally installs separate launchd jobs with `JOB_HUNTER_PHASES=linkedin` and `JOB_HUNTER_PHASES=indeed`, so those scheduled invocations receive separate run stamps. The shared-folder concern applies to combined/manual wrapper invocations, not the normal separately scheduled jobs.
+  - The report format defines one report containing source sections.
 - Risk: If the Indeed Discovery session treats the existing report as a new report and overwrites it, LinkedIn results and application updates could be lost. If it intentionally updates the same report, the current instructions should make that preservation contract explicit.
-- Required verification: Trace the report-writing path for a second source when `report.md` and `job-audit.md` already exist. Use a two-source fixture with LinkedIn rows and application outcomes already present, then run the Indeed Discovery update and assert that all LinkedIn rows, statuses, notes, audit entries and source order survive.
+- Required verification: Trace the report-writing path for a second source when `JOB_HUNTER_PHASES=linkedin,indeed` and `report.md` / `job-audit.md` already exist. Use a two-source fixture with LinkedIn rows and application outcomes already present, then run the Indeed Discovery update and assert that all LinkedIn rows, statuses, notes, audit entries and source order survive. Separately confirm the two launchd jobs use independent run folders.
 - Do not change the shared run stamp or report-writing behavior until this is reproduced and the intended report lifecycle is confirmed.
+
+### Potential JH-P03 — simultaneous launchd source schedules may cause one source run to be rejected
+
+- Status: Potential; no overlapping schedule has been reproduced.
+- Evidence:
+  - `.opencode/scripts/apply-schedule.sh` installs separate launchd jobs for LinkedIn and Indeed, each invoking `.opencode/scripts/daily-run.sh`.
+  - `daily-run.sh` uses one shared `reports/runs/.daily-run.lock`; if another invocation is active, the new invocation exits with code 3 rather than waiting or queueing.
+  - The schedule generator accepts independent times for the two jobs and does not visibly enforce a minimum gap between them.
+- Risk: If LinkedIn and Indeed are configured for the same or overlapping start times, one source may be rejected by the lock and not retried automatically.
+- Required verification: Generate a dry-run plist with both source schedules at the same time; confirm whether launchd can start both and whether the second job is reliably retried or is lost. Check staggered schedules and long-running first-source runs as well.
+- Do not remove the lock or allow concurrent browser sessions as a workaround. Any fix must preserve single-browser ownership and make skipped source execution observable/recoverable.
 
 ## 5. Proposed implementation PR sequence
 
@@ -367,7 +379,8 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Revalidated language-ordering scope against current main and scheduler: recorded JH-008, a confirmed contradiction between cross-source global-queue instructions and source-scoped scheduled Discovery/Apply cycles. |
 | 2026-12-12 | Continued JH-A01 inspection: recorded JH-009, a confirmed wording conflict between JD-language classification and the required post-classification report ordering. |
 | 2026-12-12 | Reviewed PR #18's config diff and extracted account policy: recorded JH-010, an enabled account-creation example with blank credentials and a fallback condition that does not apply when the empty block exists. |
-| 2026-12-12 | Scheduler review identified Potential JH-P01: LinkedIn and Indeed source sessions reuse one report folder; report preservation across the second Discovery remains to be reproduced before any code change. |
+| 2026-12-12 | Scheduler review identified Potential JH-P01: combined LinkedIn + Indeed wrapper invocations reuse one report folder; report preservation across the second Discovery remains to be reproduced before any code change. |
+| 2026-12-12 | Reviewed apply-schedule.sh and daily-run.sh lock behavior; recorded Potential JH-P03 because simultaneous or overlapping LinkedIn / Indeed launchd jobs may cause one source invocation to exit on the shared lock without an automatic retry. |
 | 2026-12-12 | Completed a focused Discovery instruction comparison and recorded JH-011: matching rules are duplicated across the top-level Skill and the mandatory step-2 / step-3 references. |
 | 2026-12-12 | Reviewed PR #18's Primary Agent diff against Discovery entrypoints and recorded JH-012: the manual-run live scheduler-lock check is removed but not relocated. |
 | 2026-12-12 | Compared Apply's general coverage-loop rule with §4g and PR #18's extracted retry reference; recorded JH-013, a confirmed conflict between manual continuation and post-audit stop instructions. |
