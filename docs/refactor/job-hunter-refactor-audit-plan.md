@@ -473,7 +473,7 @@ These areas were identified as needing further inspection. They are not declared
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011, JH-012, JH-072 and JH-074 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
-| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-016 is confirmed on current main; JH-014, JH-015 and JH-017 apply only to the PR #14 diff; JH-076 and JH-077 are confirmed on current main; complete remaining P1/P2/P4 and renderer/schema alignment checks |
+| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-016 is confirmed on current main; JH-014, JH-015 and JH-017 apply only to the PR #14 diff; JH-076–JH-079 are confirmed on current main; complete remaining P1/P2/P4 and renderer/schema alignment checks |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-064 confirmed; JH-065 is a conditional shared-lock constraint, not an active issue under the user's current schedule; JH-050 and JH-066 record the user's intentional rolling job-audit dedupe and manual catch-up workflow, not implementation defects; Potential JH-P01 (combined-run report preservation) requires reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and JH-075 undefined `excludeWords` contract confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023–JH-046 and JH-071 confirmed; continue checking remaining outcome and report-integrity cases |
@@ -1093,6 +1093,31 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change the approved P3 ranges or fixed paragraph text.
 - Acceptance: Boundary fixtures cover English 59/60/85/86 words, German 29/30/45/46 words, and German with A2 24/25/35/36 words; only the documented ranges pass.
 
+### JH-078 — P3 company-name requirement is not enforced by the validators
+
+- Status: Confirmed validation-contract gap on current main.
+- Evidence:
+  - `p3-guidance.md` requires the target company name in P3.
+  - `check_letter.py` checks only that `contribution` has at least eight words and that it shares at least one content word with the selected JD requirements; it does not check that the contribution names the target company.
+  - `check_batch.py`'s module docstring claims the per-letter checker requires P3 to name the company and use at least two JD-specific terms, but the current per-letter checker does not implement those checks.
+  - `review.md`'s manual checklist does not explicitly ask the reviewer to verify that the target company is named in P3.
+- Risk: A P3 that never names the target employer can pass the required automated checks, while the batch checker documentation gives a false impression that this invariant is enforced.
+- Direction: Enforce the approved P3 company-name requirement in the per-letter checker, using the normalized target company name and a clear failure message. Correct the batch-check docstring to describe only checks actually performed; do not introduce a new two-term requirement unless it is explicitly adopted in the guidance.
+- Non-goals: Do not require the company name to appear in every sentence; do not accept generic company-swappable P3 text merely because the name is inserted mechanically.
+- Acceptance: A P3 naming the correct target company passes; a P3 omitting it fails; a P3 naming a different company fails; natural punctuation/case variants are handled without false negatives.
+
+### JH-079 — Batch cover-letter check can exit successfully after unreadable input
+
+- Status: Confirmed batch-validation failure handling defect on current main.
+- Evidence:
+  - `check_batch.py` prints `FAIL unreadable` when a `cover-letter.json` cannot be parsed, but it does not add that failure to a collection used to determine the final result.
+  - The final exit status is computed only as `ok = not duplicates`, so a batch containing an unreadable letter and no duplicate P3 returns exit code 0.
+  - The batch script only compares exact `contribution` strings; it does not invoke `check_letter.py` for each letter. `review.md` presents `check_batch.py` as the batch command without separately requiring a per-letter check loop.
+- Risk: A batch can be reported as passing while one or more letters are unreadable or have not undergone the per-letter language, layout, P1/P4, grammar and JD-alignment checks.
+- Direction: Make every unreadable input a hard batch failure and ensure batch review runs the per-letter checker for every discovered letter before checking cross-letter P3 duplication, or explicitly require and document both commands as mandatory batch gates.
+- Non-goals: Do not change duplicate-P3 matching semantics or the per-letter validation rules.
+- Acceptance: A batch with one valid letter passes; unreadable JSON, missing PDF, per-letter validation failure and duplicate P3 each produce a non-zero exit; the final summary reports all failed paths.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1178,6 +1203,8 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared title-filter references with the example config and top-level Skill: recorded JH-075 because the stage references consume `jobTitles.excludeWords`, but no active config contract or tracked example defines it. |
 | 2026-12-12 | Reviewed the Cover Letter JD-alignment gate: recorded JH-076 because full-stack roles are forced to include React, TypeScript and Node.js in `core_tech` even when the JD does not mention all three, while the same gate rejects ungrounded stack terms. |
 | 2026-12-12 | Compared P3 word budgets with the mandatory automated review path: recorded JH-077 because `check_letter.py` enforces only an eight-word minimum for `contribution` and does not enforce the documented language-specific P3 ranges. |
+| 2026-12-12 | Compared the P3 company-name rule and batch-check claims with actual validators: recorded JH-078 because neither per-letter validation nor the batch script enforces the required target-company mention, despite the batch docstring claiming it does. |
+| 2026-12-12 | Inspected `check_batch.py` failure handling: recorded JH-079 because unreadable JSON files are printed as failures but do not affect the final exit code, and batch mode does not run the per-letter checker. |
 | 2026-12-12 | Compared report-publisher pruning with the private application-log policy: recorded JH-068 because the publisher's broad Markdown allowlist preserves any existing `reports/applications/*.md` files in the remote repo. |
 | 2026-12-12 | Compared Desktop-copy implementation with trace-audit outputs: recorded JH-069 because the recursive copy loop includes non-hidden `audit/trace.json`, `audit/retry.json` and `audit/trace.txt`, beyond the documented report-artifact scope. |
 | 2026-12-12 | Traced fields.json contents from Apply form answers to report publishing: recorded JH-070 because applicant-provided values can be copied to the configured report remote without redaction. |
