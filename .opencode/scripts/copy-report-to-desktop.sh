@@ -8,9 +8,9 @@
 #   afterHour - only runs whose folder timestamp starts at/after this hour (default 18)
 #   directory - destination root (default ~/Desktop)
 #
-# Only report artifacts are copied: every non-hidden file in the run folder
-# (*.md, *.pdf, per-vacancy fields.json / cover-letter.json). Hidden scratch
-# helpers and reports/runs, reports/applications are never copied.
+# Only report artifacts are copied: Markdown, PDFs, per-vacancy fields.json,
+# cover-letter.json and jd.txt. Hidden scratch helpers, audit traces and logs
+# are never copied.
 set -u
 setopt NULL_GLOB
 
