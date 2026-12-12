@@ -1,8 +1,6 @@
 # Cover letter review
 
-Use this file only for the final review step. Detailed writing rules live in
-`SKILL.md`, `structure.md` and `p3-guidance.md`; automated checks belong to
-the Python scripts.
+Use this file only for the final review step. Writing rules live in `structure.md`, `jd-analysis.md` and `p3-guidance.md`; field definitions live in `fields.md`. Automated checks belong to the Python scripts.
 
 ## 1. Run automated checks
 
