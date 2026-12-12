@@ -69,13 +69,19 @@ run_phase() {
   local prompt="$2"
   local title="$3"
   local role="${4:-$phase}"
+  local halt_file="$REPO/reports/runs/apply-halt-$phase-$RUN_DAY.json"
   if [[ ",$PHASES," != *",$phase,"* ]]; then
     print -r -- "=== $(date) phase $phase/$role skipped (JOB_HUNTER_PHASES=$PHASES) ===" >> "$LOG"
+    return 0
+  fi
+  if [ -f "$halt_file" ]; then
+    print -r -- "=== $(date) phase $phase/$role skipped: platform halt file present ===" >> "$LOG"
     return 0
   fi
   print -r -- "=== $(date) phase $phase/$role start ===" >> "$LOG"
   # The agent branches on this: a discovery session must stop before applying.
   export JOB_HUNTER_PHASE="$role"
+  export JOB_HUNTER_PLATFORM="$phase"
   opencode run \
     --agent job-hunter \
     --model "$MODEL" \
@@ -85,7 +91,7 @@ run_phase() {
     "$prompt" \
     >> "$LOG" 2>&1
   local code=$?
-  unset JOB_HUNTER_PHASE
+  unset JOB_HUNTER_PHASE JOB_HUNTER_PLATFORM
   print -r -- "=== $(date) phase $phase/$role exit $code ===" >> "$LOG"
   return $code
 }
@@ -150,6 +156,7 @@ run_folder() {
 check_phase_coverage() {
   local phase="$1"
   [[ ",$PHASES," == *",$phase,"* ]] || return 0
+  [ -f "$REPO/reports/runs/apply-halt-$phase-$RUN_DAY.json" ] && return 0
   local folder
   folder="$(run_folder)"
   [ -n "$folder" ] || return 0
@@ -192,6 +199,7 @@ PY
 retry_thin_phase() {
   local phase="$1"
   local title="$2"
+  [ -f "$REPO/reports/runs/apply-halt-$phase-$RUN_DAY.json" ] && return 0
   local folder
   folder="$(run_folder)"
   [ -n "$folder" ] || return 0
@@ -208,6 +216,7 @@ PY
   [ -n "$jobs" ] || return 0
   print -r -- "=== $(date) phase $phase trace-audit retry (1 round) ===" >> "$LOG"
   export JOB_HUNTER_PHASE=apply
+  export JOB_HUNTER_PLATFORM="$phase"
   opencode run \
     --agent job-hunter \
     --model "$MODEL" \
@@ -220,7 +229,7 @@ $jobs
 This is the single audit retry round. Reconcile each vacancy with its allowed apply channel in this order: attempt platform one-click forms; attempt employer/ATS forms only when applications.externalApply is true. When externalApply is false, retain discovery's read-only inspection as the final outcome and do not reopen or fill that form. For an eligible attempt, find the real apply control by waiting for render, scrolling and enumerating every link/button and iframe (job-apply §4e). Do not treat the earlier blocked note as evidence and do not borrow another vacancy's outcome. If the page truly has no application form or is a real wall, record the §4e scan numbers in that vacancy's fields.json attempts[] (applyControls, formFields, waitedMs) and keep it blocked with the exact on-screen text. Do not touch rows already submitted and do not search for new jobs. Update this run's report and reports/applications/$RUN_DAY.md, then run $REPO/.opencode/scripts/check-apply-coverage.sh $folder and report its exact result." \
     >> "$LOG" 2>&1
   local code=$?
-  unset JOB_HUNTER_PHASE
+  unset JOB_HUNTER_PHASE JOB_HUNTER_PLATFORM
   print -r -- "=== $(date) phase $phase trace-audit retry exit $code ===" >> "$LOG"
   return $code
 }
@@ -275,6 +284,7 @@ continue_apply_phase() {
   local phase="$1"
   local title="$2"
   local attempt="$3"
+  [ -f "$REPO/reports/runs/apply-halt-$phase-$RUN_DAY.json" ] && return 0
   [[ ",$PHASES," == *",$phase,"* ]] || return 0
   local folder
   folder="$(run_folder)"
@@ -283,6 +293,7 @@ continue_apply_phase() {
   jobs="$(unattempted_list "$folder")"
   print -r -- "=== $(date) phase $phase coverage gate failed; continuation $attempt for $folder ===" >> "$LOG"
   export JOB_HUNTER_PHASE=apply
+  export JOB_HUNTER_PLATFORM="$phase"
   opencode run \
     --agent job-hunter \
     --model "$MODEL" \
@@ -294,11 +305,11 @@ $jobs
 
 Do not redo discovery and do not touch jobs already Submitted or Blocked. Every eligible vacancy above needs its own real attempt: platform one-click forms are always processed; employer/ATS forms are opened and filled only when applications.externalApply is true. When externalApply is false, retain the verified read-only inspection and do not reopen the external form. Record each outcome in reports/applications/$RUN_DAY.md and the vacancy's fields.json. A third-party/ATS error blocks only its own vacancy and is never a reason to stop or skip another; keep going to the last one on the list. Never write a time-limit, next-round or 'not attempted' justification: an unattempted matched row fails the gate and the phase is marked incomplete. When the pass ends, run $REPO/.opencode/scripts/check-apply-coverage.sh $folder and report its exact result." \
     >> "$LOG" 2>&1
-  unset JOB_HUNTER_PHASE
+  unset JOB_HUNTER_PHASE JOB_HUNTER_PLATFORM
   check_phase_coverage "$phase"
 }
 
-STOP_RULE="Trust-signal rule. On a primary platform page (linkedin.com, indeed.com, smartapply.indeed.com), a verify-you-are-human prompt, CAPTCHA, unusual activity, automated access, are-you-a-robot prompt, AI-agent warning, or forced re-login/2FA stops the entire run immediately: no further navigation, search, apply, submit or retry; keep what is written, report the exact dialog text and hand control back. On a third-party/employer/ATS page (any other host), the same signal is a per-job blocker, not a stop-all: close only that third-party tab, record the vacancy as blocked (pending retry) with the exact text in fields.json and the applications log, and keep it out of help.json. Continue with the next posting, then at the end of the same apply pass retry the deferred vacancies in order, up to 2 attempts each, using normal recovery only (reload, let an automatic interstitial finish, reopen the employer's direct apply URL) — never solve a CAPTCHA puzzle, never use stealth, proxies or another session. A retry that clears the check is filled, verified and submitted normally; after 2 failed retries write the final Notes marker in `common.preferredReportLanguage`, naming the bot check and retry count. Never retry a primary-platform signal."
+STOP_RULE="Trust-signal rule. On a primary platform page (linkedin.com, indeed.com, smartapply.indeed.com), a verify-you-are-human prompt, CAPTCHA, unusual activity, automated access, are-you-a-robot prompt, AI-agent warning, or forced re-login/2FA halts only the current platform for the rest of the day: stop all navigation, search, apply, submit and retry on that platform; record reports/runs/apply-halt-$JOB_HUNTER_PLATFORM-$RUN_DAY.json with scope platform, the exact text, URL and reason; do not revisit that platform today. If another platform is selected, continue its independent workflow. On a third-party/employer/ATS page (any other host), the same signal is a per-job blocker: close only that third-party tab, record the vacancy as blocked (pending retry) with the exact text in fields.json and the applications log, and keep it out of help.json. Continue with the next posting, then at the end of the same apply pass retry deferred vacancies in order, up to 2 attempts each, using normal recovery only — never solve a CAPTCHA puzzle, use stealth, proxies or another session. A retry that clears the check is filled, verified and submitted normally; after 2 failed retries write the final Notes marker in common.preferredReportLanguage. Never retry a primary-platform signal."
 
 SERIAL_RULE="Work strictly sequentially with ONE working browser tab for the whole run. Create or reuse that tab once and pass its id to every browser call. Never call navigate with a URL and no tab (that opens a new background tab), never open a second tab to try a fallback URL or a UI experiment, and close any accidental extra tab immediately. Reuse the same tab for every query, page turn and JD; before writing the report, list the tabs and close every tab this run opened. One query at a time, one posting at a time. Finish a job (open, read, classify, apply or inspect, record) before opening the next. Never batch-open job cards or job URLs, never loop over several job IDs in one tool call, and never run browser actions in parallel."
 
@@ -364,7 +375,7 @@ PY
 
 run_phase linkedin "${LINKEDIN_DISCOVERY_PROMPT}" "Job Hunter LinkedIn Discovery" discovery
 linkedin_code=$?
-if [ -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
+if [ -f "$REPO/reports/runs/apply-halt-linkedin-$RUN_DAY.json" ]; then
   print -r -- "=== $(date) phase linkedin/apply skipped: halt file present ===" >> "$LOG"
 else
   folder="$(run_folder)"
@@ -407,7 +418,7 @@ copy_desktop_report linkedin
 
 run_phase indeed "${INDEED_DISCOVERY_PROMPT}" "Job Hunter Indeed Discovery" discovery
 indeed_code=$?
-if [ -f "$REPO/reports/runs/apply-halt-$RUN_DAY.json" ]; then
+if [ -f "$REPO/reports/runs/apply-halt-indeed-$RUN_DAY.json" ]; then
   print -r -- "=== $(date) phase indeed/apply skipped: halt file present ===" >> "$LOG"
 else
   folder="$(run_folder)"
