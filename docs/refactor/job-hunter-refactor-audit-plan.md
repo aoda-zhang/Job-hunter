@@ -132,12 +132,14 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Evidence:
   - `.opencode/agents/job-hunter.md` instructs Apply to process English, then German, then Other/Unknown "across every source" and to build one global queue across all sources.
   - `.opencode/skills/job-discovery/SKILL.md` says the Apply phase uses one global language-priority queue across all sources and posting types.
+  - `.opencode/skills/job-apply/SKILL.md` also requires a global queue across all source sections in its current-main `§1` / `§1a` rules.
   - `.opencode/scripts/daily-run.sh` executes a complete LinkedIn discovery → LinkedIn apply cycle before starting the Indeed discovery → Indeed apply cycle. It does not discover all sources first and then apply globally.
   - The user-approved requirement is language ordering within each Discovery run, not a cross-source global queue.
+  - PR #18 changes the Agent and extracted Apply policy to the correct per-Discovery scope, but does not change `job-discovery/SKILL.md`; therefore it does not fully resolve the contradiction.
 - Risk: The instructions promise an ordering the scheduler cannot implement. They can also cause the agent to wait for jobs from a source whose Discovery has not started, or misrepresent the actual application order.
 - Direction: Align the Agent and Discovery Skill with the existing source-scoped scheduler: after each source's Discovery, apply that source's matched jobs in English → German → Other/Unknown order, preserving report order within each language group. Do not introduce cross-source buffering or change scheduler phase order.
 - Non-goals: Do not change JD language classification, matching eligibility, source schedules, source order, or the user's English-before-German preference within each Discovery run.
-- Acceptance: Agent, Discovery Skill and scheduler prompts describe the same source-scoped lifecycle; tests or a deterministic fixture prove language ordering within one source; a two-source scenario proves LinkedIn Apply completes before Indeed Discovery/Apply begins and no cross-source queue is implied.
+- Acceptance: Agent, Discovery Skill, Apply Skill / policy reference and scheduler prompts describe the same source-scoped lifecycle; the policy checker covers all authoritative files; tests or a deterministic fixture prove language ordering within one source; a two-source scenario proves LinkedIn Apply completes before Indeed Discovery/Apply begins and no cross-source queue is implied.
 
 ### JH-009 — JD-language classification text contradicts report ordering
 
@@ -148,6 +150,17 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not change language detection, match results, report sort keys beyond the already approved language-first ordering, or source order.
 - Acceptance: The JD-review rule, Discovery Skill and report format consistently distinguish classification from post-classification ordering; a German JD remains eligible under the same matching checks as an English JD.
 
+### JH-010 — PR #18 enables account creation with empty example credentials
+
+- Status: Confirmed in the proposed PR #18 diff; not present as this exact config block on current main.
+- Evidence:
+  - PR #18 changes `job-hunter.config.example.json` from `applications.requireNoAccount` to `applications.accountCreation` with `enabled: true`, `email: ""` and `password: ""`.
+  - PR #18's extracted application policy says to register with `applications.accountCreation.email` and `.password`, falling back to `applicant.email` only when the accountCreation block is absent. The example block is present, so that fallback does not apply.
+- Risk: A new user copying the example config receives an enabled account-creation policy with unusable blank credentials. The policy checker currently checks for the presence of the accountCreation key/rule, not that enabled credentials are usable.
+- Direction: Do not ship an enabled account-creation block with blank credentials. Define and validate an explicit safe default and fallback contract; if account creation is enabled, require a non-empty email (or a documented fallback) and password before any registration attempt. Keep credentials in the ignored personal config only.
+- Non-goals: Do not expose credentials in tracked files, invent a password, or silently enable account creation for users who have not configured it.
+- Acceptance: Example config and schema agree; enabled account creation with missing credentials fails before browser interaction with a clear config error; disabled account creation never attempts registration; fallback behavior is explicit and tested; policy checker catches invalid enabled configuration.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -157,7 +170,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008 and JH-009 confirmed; continue checking stage ownership, conditional reference loading, duplicated filters and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Identify duplicated/contradictory rules; preserve the approved four-paragraph structure and fixed P2 behavior |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | Verify manual vs scheduled paths, source ordering, continuation, failure propagation and exit codes |
-| JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Build a field-by-field schema inventory; identify stale, unused or undocumented fields before changing any |
+| JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 identifies an invalid enabled/empty-credential example in PR #18; complete the field-by-field schema inventory before changing any |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Verify script/reference contracts, input/output schemas, submit gating and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
@@ -237,6 +250,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-007 | Apply extraction PR | Report status and audit semantics preserved exactly |
 | JH-008 | Agent / Discovery policy alignment PR | Source-scoped scheduler lifecycle and per-Discovery language ordering; no cross-source queue |
 | JH-009 | Discovery language-rule clarification PR | Language does not affect classification; it only orders matched rows after classification |
+| JH-010 | Config / account-creation safety PR | Never enable registration with empty credentials; validate the explicit fallback contract |
 
 ## 8. Current implementation PR handling
 
@@ -262,3 +276,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Initial P0 findings and proposed review workflow recorded. Confirmed findings are based on the initial inspection and must be revalidated against the latest main before implementation. |
 | 2026-12-12 | Revalidated language-ordering scope against current main and scheduler: recorded JH-008, a confirmed contradiction between cross-source global-queue instructions and source-scoped scheduled Discovery/Apply cycles. |
 | 2026-12-12 | Continued JH-A01 inspection: recorded JH-009, a confirmed wording conflict between JD-language classification and the required post-classification report ordering. |
+| 2026-12-12 | Reviewed PR #18's config diff and extracted account policy: recorded JH-010, an enabled account-creation example with blank credentials and a fallback condition that does not apply when the empty block exists. |
