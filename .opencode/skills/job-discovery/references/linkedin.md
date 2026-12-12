@@ -64,7 +64,7 @@ Record the displayed result count when shown, plus pages opened and the stop rea
 ## 6. Access boundaries
 
 
-**A trust or automation-suspicion signal on LinkedIn stops everything.** `verify you are human`, CAPTCHA, `unusual activity` / `unusual traffic`, `automated access`, `are you a robot`, an AI-agent warning, or a forced re-login/2FA mid-run: stop the whole run immediately — no navigation, retry, refresh, filling or Submit. Record the exact dialog text and tell the user to take over. The same signal on an employer/ATS page opened from LinkedIn is handled by `job-apply`: close only that third-party tab, record the blocker, and continue. It never affects another posting, even one on the same ATS.
+**A trust or automation-suspicion signal halts LinkedIn for the rest of the day.** `verify you are human`, CAPTCHA, `unusual activity` / `unusual traffic`, `automated access`, `are you a robot`, an AI-agent warning, or a forced re-login/2FA mid-run: stop all LinkedIn navigation, retry, refresh, filling and Submit. Write `reports/runs/apply-halt-linkedin-YYYY-MM-DD.json` with the exact dialog text, time and URL. Do not revisit LinkedIn that day. Indeed remains independent and may run when selected. The same signal on an employer/ATS page opened from LinkedIn is handled by `job-apply`: close only that third-party tab, record the blocker, and continue. It never affects another posting, even one on the same ATS.
 
 ## 7. Application-process fields
 
