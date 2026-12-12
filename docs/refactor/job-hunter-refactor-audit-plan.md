@@ -460,7 +460,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050, JH-052 and JH-053 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050, JH-052, JH-053 and JH-054 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
@@ -795,6 +795,20 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) Previously Submitted duplicate is skipped without opening a page and passes coverage with explicit prior-application evidence; (2) duplicate-location skip is accepted without a fabricated attempt timestamp; (3) a genuine ATS-based Skipped outcome still requires its own observed page evidence; (4) coverage rejects a no-open skip with no concrete reason or prior-vacancy reference; (5) timestamps clearly distinguish skip decision time from actual application attempt time.
 - Non-goals: Do not weaken evidence for ATS-based Skipped outcomes after opening a vacancy; do not convert a prior Submitted outcome into a new application attempt.
 
+
+### JH-054 — Needs-registration vacancies are excluded from the coverage gate
+
+- Status: Confirmed coverage omission for a documented matched-vacancy section.
+- Evidence:
+  - `.opencode/skills/job-discovery/references/daily-report-format.md` §6b says `Needs registration / login` contains vacancies whose only remaining obstacle is a portal account; these rows still carry `applyStatus: blocked` and full evidence in their `fields.json`. It is a user work list, not a different outcome.
+  - The same report format says every matched vacancy with an apply control gets a per-vacancy folder, but `jd.txt` is saved only when a cover letter is needed or a form exposes a cover-letter field.
+  - `.opencode/scripts/check-apply-coverage.sh` includes `needs registration` in `SKIP_SECTION`, so rows in that section are not added to `report_rows`.
+  - Its fallback scan counts unclaimed folders only when they contain `jd.txt`; therefore a Needs registration row with no required JD archive is neither a report row nor an extra-folder candidate.
+- Risk: A matched vacancy blocked by registration/login can disappear from coverage accounting when no `jd.txt` is required. The gate may report full coverage even though this matched vacancy was not evaluated by the gate.
+- Direction: Do not exclude `Needs registration / login` from coverage. Parse its rows using the same vacancy identity and evidence rules as other matched rows, or explicitly include that section in a shared in-scope section allowlist. Keep `Needs manual review` excluded because it is not a match. Do not make `jd.txt` presence a prerequisite for counting a matched vacancy.
+- Acceptance: (1) A Needs registration row with a matching concrete Blocked outcome is counted; (2) the same row without a valid log/fields outcome fails coverage; (3) the result is the same with and without `jd.txt`; (4) Needs manual review remains out of matched coverage; (5) a Submitted row remains counted once in the global Submitted section.
+- Non-goals: Do not change the business classification of registration/login blockers; do not treat Needs manual review as matched.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -862,4 +876,5 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Enumerated repository test scripts and scenarios: recorded JH-051 because the only test script has 16 coverage-gate cases and no scheduler halt-isolation or multi-day Submitted-dedupe regression tests. |
 | 2026-12-12 | Traced the third-party bot-check retry state through Apply Skill and scheduler continuation: recorded JH-052 because pending-retry Blocked entries are explicitly skipped by continuation instructions. |
 | 2026-12-12 | Compared no-open dedupe skips with the apply evidence schema and coverage gate: recorded JH-053 because legitimate Skipped outcomes are required to carry an actual-attempt timestamp despite no page being opened. |
+| 2026-12-12 | Traced the Needs registration / login report section through Coverage Gate parsing: recorded JH-054 because the section is excluded while its rows remain matched vacancies, and non-JD folders are not covered by the fallback scan. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
