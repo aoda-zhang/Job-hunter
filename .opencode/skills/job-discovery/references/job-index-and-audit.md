@@ -35,7 +35,7 @@ Soft dedup: compare `normalized company + normalized title + city`, without the 
 Cross-source dedup (`common.dedupe.crossSource` / `.skipApplied`, default `true`):
 
 - Before opening a card on a platform, look up its normalized key in today's application log. When that entry belongs to another platform, skip the card and count it as **applied on another platform (skipped)**. It never becomes a match, review or excluded row, and `job-apply` must never file it again.
-- A cross-source hit that is not applied stays eligible; write `⚠️ same job on <other source>` in Notes and keep both rows only when they are genuinely different postings.
+- With `crossSource: true`, the same normalized `company + title + city` on two platforms is one vacancy: keep the first source's row and annotate the later source's row `⚠️ same job on <source>`. Keep the audit rows separate; do not merge their evidence or change a decision.
 - With `skipApplied: false`, cross-source duplicates are still annotated but not skipped.
 - With `crossSource: false`, do not apply company/title/city cross-source dedupe; only canonical URL / job ID dedupe applies across platforms.
 
