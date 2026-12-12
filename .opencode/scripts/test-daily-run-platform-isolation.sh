@@ -16,6 +16,7 @@ run_case() {
   local phases="$2"
   local halt_platform="$3"
   local expected="$4"
+  local preexisting="${5:-false}"
   local case_root="$TMP_DIR/$name"
   local project="$case_root/project"
   local home="$case_root/home"
@@ -73,6 +74,10 @@ STUB
   chmod +x "$bin/"*
 
   : > "$calls"
+  if [ "$preexisting" = "true" ]; then
+    mkdir -p "$project/reports/runs"
+    printf '{"platform":"%s","scope":"platform"}\n' "$halt_platform" > "$project/reports/runs/apply-halt-$halt_platform-$(date +%Y-%m-%d).json"
+  fi
   (
     cd "$project"
     HOME="$home" \
@@ -92,5 +97,7 @@ run_case "indeed-only" "indeed" "" $'indeed/discovery\nindeed/apply'
 run_case "both" "linkedin,indeed" "" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery\nindeed/apply'
 run_case "linkedin-halt" "linkedin,indeed" "linkedin" $'linkedin/discovery\nindeed/discovery\nindeed/apply'
 run_case "indeed-halt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery'
+run_case "linkedin-prehalt" "linkedin,indeed" "linkedin" $'indeed/discovery\nindeed/apply' "true"
+run_case "indeed-prehalt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply' "true"
 
 print -r -- "PASS: source selection and platform-scoped halt fixtures."
