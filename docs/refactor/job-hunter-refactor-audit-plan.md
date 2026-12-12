@@ -702,6 +702,8 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-095 | No implementation | Withdrawn as duplicate of JH-029 / JH-030 |
 | JH-096 | Regression-harness filesystem isolation | Run fixtures under isolated temporary paths; preserve pre-existing report data |
 | JH-P02 | Project default-agent self-containment | Select a tracked primary agent or track the intended orchestrator; verify in a clean environment |
+| JH-P01 | No implementation | Superseded by JH-064; combined-source report ownership is tracked there |
+| JH-P03 | No implementation | Superseded by JH-065 after the sequential-schedule clarification |
 
 ### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
 
