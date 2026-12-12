@@ -328,12 +328,14 @@ report_ready() {
   local folder="$1"
   local report="$folder/report.md"
   [ -f "$report" ] || return 1
-  python3 - "$report" <<'PY'
+  python3 - "$report" <<'PY' || return 1
 import re
 import sys
 text = open(sys.argv[1], encoding="utf-8").read()
 sys.exit(0 if re.search(r"\|\s*(?:匹配|Matched|Matches)\s*\|\s*\d+\s*\|", text) else 1)
 PY
+  python3 "$REPO/.opencode/scripts/validate-job-audit.py" "$folder" >/dev/null 2>&1 || return 1
+  return 0
 }
 
 wait_for_report() {
