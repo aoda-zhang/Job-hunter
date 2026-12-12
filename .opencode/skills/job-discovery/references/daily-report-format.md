@@ -5,7 +5,7 @@ Format baseline for `reports/daily/`. Read before writing or updating a report. 
 ## 1. File and language
 
 - **One folder per run**: `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/`, containing `report.md` plus one folder per appliable vacancy (`<Company>-<JobTitle>/`). `HHMM` is the run's local start time (24h, `Asia/Shanghai` unless configured otherwise). A run starting 21:01 writes `reports/daily/2026-11-20/2026-11-20-2101/report.md`.
-- Every matched vacancy with an apply control gets `<run>/<Company>-<JobTitle>/fields.json` with the inspected form fields and apply-channel evidence.
+- Every matched vacancy with an apply control gets a local-only `<run>/<Company>-<JobTitle>/fields.json` with the inspected form fields and apply-channel evidence.
 - Save `jd.txt` whenever `common.isNeededCover` is `true` or a form exposes a cover-letter field; it contains the complete About the job text used to ground the letter. Add `cover-letter.json` and `<First>_<Last>_Cover_Letter.pdf` when the letter is generated.
 
 ```json
@@ -40,7 +40,7 @@ The folder exists for every matched row that has an apply control. One-click for
 - The same run keeps one folder: a later step of that run (`job-apply`) edits the files the run created, not "today's report".
 - Create the directories when missing.
 - Deduplicate inside a run's report by canonical URL; without one, use `source + company + title + location` and flag a possible duplicate.
-- Keep `runs/` and `reports/applications/` out of the report and out of `common.reportRepo`. Run folders (report plus per-job `fields.json`, `cover-letter.json`, `jd.txt` and the PDF) are published. `report-publish.sh` copies only `*.md`, `*.pdf`, `fields.json`, `cover-letter.json` and per-vacancy `jd.txt`, so hidden scratch helpers (`.step2.py`, `.q1.tsv`, `.DS_Store`, JSON/TSV dumps) are never pushed.
+- Keep `runs/` and `reports/applications/` out of the report and out of `common.reportRepo`. `fields.json`, `reports/applications/` and `reports/runs/` are local-only. The publisher copies report Markdown, PDFs, per-vacancy `cover-letter.json` and `jd.txt`; it never publishes form answers or application logs.
 
 Write human-readable text in `common.preferredReportLanguage`; fall back to English when absent or unsupported.
 
