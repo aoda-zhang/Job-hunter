@@ -113,6 +113,8 @@ def validate(run_dir: Path) -> int:
         return FALLBACK
     if merged_rows is None:
         raise AuditError("Merged list heading exists but its table is missing")
+    if not merged_heading:
+        raise AuditError("Merged list table is missing its heading")
 
     title_rows = read_table(lines, TITLE_HEADER)
     if title_rows is None:
@@ -129,6 +131,8 @@ def validate(run_dir: Path) -> int:
 
     run_id, titles_raw, cards_raw, unique_raw = marker.groups()
     titles, cards, unique = int(titles_raw), int(cards_raw), int(unique_raw)
+    if titles < 1:
+        raise AuditError("at least one configured search title is required")
     if run_id != run_dir.name:
         raise AuditError(f"run_id {run_id!r} does not match folder {run_dir.name!r}")
 
@@ -151,6 +155,8 @@ def validate(run_dir: Path) -> int:
         raise AuditError(f"unique count mismatch: marker={unique}, merged rows={len(merged_rows)}")
     if unique > cards:
         raise AuditError("unique count cannot exceed total cards")
+    if cards > 0 and unique == 0:
+        raise AuditError("non-zero cards require a merged-list row")
 
     for expected_number, row in enumerate(merged_rows, start=1):
         if row[0] != str(expected_number):
