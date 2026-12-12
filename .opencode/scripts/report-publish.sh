@@ -39,7 +39,16 @@ if [ -z "$SRC" ] || [ -z "$DEST" ]; then
   exit 2
 fi
 [ -e "$SRC" ] || { print -u2 -- "source not found: $SRC"; exit 2; }
-SRC_ABS="$(cd "$(dirname "$SRC")" && pwd)/${SRC:t}"
+SRC_ABS="$(cd "$(dirname "$SRC")" && pwd -P)/${SRC:t}"
+if [ -d "$SRC_ABS" ]; then
+  SRC_ABS="$(cd "$SRC_ABS" && pwd -P)"
+fi
+case "$SRC_ABS" in
+  */reports/applications|*/reports/applications/*|*/reports/runs|*/reports/runs/*)
+    print -u2 -- "private report source cannot be published: $SRC"
+    exit 2
+    ;;
+esac
 
 # Keep every write inside the report cache.
 case "/$DEST/" in
@@ -107,6 +116,8 @@ fi
 prune_report_repo() {
   local f rel
   [ -d reports ] || return 0
+  # These paths are local-only personal / operational data, never report artifacts.
+  rm -rf reports/applications reports/runs
   # Heal the old bug where a run folder was copied into a directory named
   # report.md: a report file name is never a directory.
   find reports -type d -name '*.md' -prune -exec rm -rf {} + 2>/dev/null || true
