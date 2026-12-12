@@ -288,6 +288,18 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not change matching thresholds, previous-run dedupe semantics, application scope, platform filters or application-channel behavior as part of documentation cleanup.
 - Acceptance: Every key in the example config has one active consumer and a documented meaning, or is explicitly marked deprecated with a removal path; README and example agree with the active Skill/scripts; a static check detects unknown/stale config keys and required active keys.
 
+### JH-071 — Citizenship fields are mapped to the nationality value
+
+- Status: Confirmed on current main.
+- Evidence:
+  - `job-apply/SKILL.md` distinguishes free-text `applicant.nationality` from country-of-citizenship selections sourced from `applicant.citizenships`.
+  - `.opencode/scripts/form-fill.js` has one rule `/(staatsangehörigkeit|nationality|citizenship)/i` that maps both nationality and citizenship labels to the `nationality` key.
+  - `.opencode/scripts/form-fill.sh` passes `applicant.nationality` into the profile but does not pass `applicant.citizenships` or a distinct citizenship key.
+- Risk: A country-of-citizenship field can receive a nationality adjective (for example, `Chinese`) instead of the configured country option (for example, `China`), or fail to select the correct option. This conflates two distinct candidate facts.
+- Direction: Split nationality and citizenship into distinct field mappings. Use `applicant.nationality` only for free-text nationality; use the configured `applicant.citizenships` list for country selections and the explicitly documented citizenship-based yes/no derivation. If a form asks for one country and multiple citizenships are configured without a clear selection rule, leave it unresolved rather than guessing.
+- Non-goals: Do not infer citizenship from nationality, residence, phone country or job location; do not change the user's configured citizenship values.
+- Acceptance: Fixtures with nationality `Chinese` and citizenship `China` prove the free-text field receives `Chinese` and the country selector receives `China`; missing citizenship data remains unanswered; multi-citizenship selection follows only an explicit configured rule.
+
 ### JH-020 — Form pipeline hardcodes China and can truncate a valid local phone number
 
 - Status: Confirmed on current main.
@@ -464,7 +476,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-064 confirmed; JH-065 is a conditional shared-lock constraint, not an active issue under the user's current schedule; JH-050 and JH-066 record the user's intentional rolling job-audit dedupe and manual catch-up workflow, not implementation defects; Potential JH-P01 (combined-run report preservation) requires reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023–JH-046 and JH-071 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | In progress: preserve IDs, status semantics, report shape, dedupe and traceability; JH-068–JH-070 record publisher privacy-boundary and desktop-copy scope gaps |
 | JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | In progress: feed paths are disabled by default and isolated from normal job discovery; JH-067 confirms a stale `job-index.json` lookup in Feed Jobs; complete remaining enabled-path and report-ownership checks |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | In progress: only test-coverage-guard.sh exists under scripts with 16 run_case scenarios; scheduler phase / platform-halt isolation and previous-run audit-integrity regression coverage remain outstanding (JH-051, JH-063) |
@@ -1057,6 +1069,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared current-main and PR #18 Primary Agent routes; recorded JH-018 because explicit standalone Cover Letter requests no longer route to the cover-letter skill. |
 | 2026-12-12 | Compared the config example and README against active Discovery / Apply / Indeed instructions; recorded JH-019 for stale or unsupported settings and mismatched documentation. |
 | 2026-12-12 | Audited form-fill.sh / form-fill.js against the candidate-data rules; recorded JH-020 (hardcoded China and unsafe phone-prefix stripping) and JH-021 (fabricated personal answers). |
+| 2026-12-12 | Compared the form filler’s nationality/citizenship mapping with the Apply field contract: recorded JH-071 because citizenship fields are mapped to the free-text nationality value and the configured citizenship list is not passed to the filler. |
 | 2026-12-12 | Reviewed the current-main repository test tree and open PR validation statements; recorded JH-022 because regression tests are concentrated on the Apply coverage gate and most critical workflows lack automated coverage. |
 | 2026-12-12 | Added a concise-writing standard: short, direct, non-repetitive instructions with one authoritative rule location; preserve all behavior and safety constraints. |
 | 2026-12-12 | Continued JH-A05 form-pipeline audit: recorded JH-023 (filler processes fields across all visible forms) and JH-024 (failed select matching falls back to option index 1). |
