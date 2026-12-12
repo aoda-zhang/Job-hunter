@@ -75,6 +75,34 @@ if [ "$JOB_HUNTER_PHASE" = "discovery" ]; then
   else
     printf '| Matched | 1 |\n' > "$folder/report.md"
   fi
+  if [ "$TEST_REPORT_STATE" != "partial" ] && [ "$TEST_REPORT_STATE" != "missing" ]; then
+    if [ "$TEST_REPORT_STATE" = "zero" ]; then
+      cards=0
+      unique=0
+      row=""
+    else
+      cards=1
+      unique=1
+      row="| 1 | Example GmbH | Frontend Engineer | [Open](https://example.com/jobs/1) | JavaScript Developer | sent to JD review |"
+    fi
+    cat > "$folder/job-audit.md" <<AUDIT
+# Job audit
+
+**Per-title table**
+| Search title | Results | Pages | Cards | New after dedupe |
+|---|---|---|---|---|
+| JavaScript Developer | 1 result | 1 | $cards | $cards |
+
+**Merged list**
+| # | Company | Title | Link | Search titles | Status / reason |
+|---|---|---|---|---|---|
+$row
+
+This run: 1 search titles · $cards cards · $unique unique · 0 removed by shallow filter
+
+<!-- JOB_AUDIT_COMPLETE run_id=$JOB_HUNTER_RUN_STAMP titles=1 cards=$cards unique=$unique -->
+AUDIT
+  fi
   if [ "$TEST_HALT_PLATFORM" = "$JOB_HUNTER_PLATFORM" ]; then
     mkdir -p reports/runs
     printf '{"platform":"%s","scope":"platform"}\n' "$JOB_HUNTER_PLATFORM" > "reports/runs/apply-halt-$JOB_HUNTER_PLATFORM-$JOB_HUNTER_RUN_DAY.json"
