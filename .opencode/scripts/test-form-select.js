@@ -15,8 +15,10 @@ const selectExactOption = sandbox.selectExactOption;
   {
     const calls = [];
     const handle = {
-      async selectOption(option) {
-        calls.push(option);
+      async selectOption(option) { calls.push(option); },
+      locator(selector) {
+        assert.equal(selector, "option:checked");
+        return { async textContent() { return "Germany"; } };
       },
     };
 
@@ -27,17 +29,24 @@ const selectExactOption = sandbox.selectExactOption;
   {
     const calls = [];
     const handle = {
-      async selectOption(option) {
-        calls.push(option);
-        throw new Error("No exact option");
-      },
+      async selectOption(option) { calls.push(option); throw new Error("No exact option"); },
+      locator() { throw new Error("must not inspect after failed selection"); },
     };
 
     assert.equal(await selectExactOption(handle, "Germany"), false);
     assert.equal(JSON.stringify(calls), JSON.stringify([{ label: "Germany" }]));
   }
 
-  process.stdout.write("PASS: dropdown selection uses the exact configured label only.\n");
+  {
+    const handle = {
+      async selectOption() {},
+      locator() { return { async textContent() { return "Austria"; } }; },
+    };
+
+    assert.equal(await selectExactOption(handle, "Germany"), false);
+  }
+
+  process.stdout.write("PASS: dropdown selection verifies the exact configured label and never falls back.\n");
 })().catch((error) => {
   process.stderr.write(`${error.stack || error}\n`);
   process.exitCode = 1;
