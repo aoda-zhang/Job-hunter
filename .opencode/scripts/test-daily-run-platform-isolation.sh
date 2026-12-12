@@ -19,6 +19,7 @@ run_case() {
   local preexisting="${5:-false}"
   local report_state="${6:-matched}"
   local expected_exit="${7:-0}"
+  local discovery_exit="${8:-0}"
   local case_root="$TMP_DIR/$name"
   local project="$case_root/project"
   local home="$case_root/home"
@@ -77,6 +78,9 @@ if [ "$JOB_HUNTER_PHASE" = "discovery" ]; then
     printf '{"platform":"%s","scope":"platform"}\n' "$JOB_HUNTER_PLATFORM" > "reports/runs/apply-halt-$JOB_HUNTER_PLATFORM-$JOB_HUNTER_RUN_DAY.json"
   fi
 fi
+if [ "$JOB_HUNTER_PHASE" = "discovery" ] && [ "$TEST_DISCOVERY_EXIT" -ne 0 ]; then
+  exit "$TEST_DISCOVERY_EXIT"
+fi
 exit 0
 STUB
   chmod +x "$bin/"*
@@ -94,6 +98,7 @@ STUB
     JOB_HUNTER_AUDIT=false \
     JOB_HUNTER_REPORT_WAIT=0 \
     TEST_REPORT_STATE="$report_state" \
+    TEST_DISCOVERY_EXIT="$discovery_exit" \
     TEST_HALT_PLATFORM="$halt_platform" \
     CALL_LOG="$calls" \
     zsh "$project/.opencode/scripts/daily-run.sh"
@@ -114,5 +119,7 @@ run_case "linkedin-prehalt" "linkedin,indeed" "linkedin" $'indeed/discovery\nind
 run_case "indeed-prehalt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply' "true"
 run_case "partial-report" "linkedin" "" "linkedin/discovery" "false" "partial" "1"
 run_case "zero-match" "linkedin" "" "linkedin/discovery" "false" "zero" "0"
+run_case "linkedin-transport-recovered" "linkedin" "" $'linkedin/discovery\nlinkedin/apply' "false" "matched" "0" "7"
+run_case "indeed-transport-recovered" "indeed" "" $'indeed/discovery\nindeed/apply' "false" "matched" "0" "7"
 
 print -r -- "PASS: source selection and platform-scoped halt fixtures."
