@@ -496,7 +496,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A08 | Local regression checks | scripts, fixtures and run traces | Static test inventory complete: only test-coverage-guard.sh exists with 16 coverage cases; local regression fixtures for scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope are missing (JH-051, JH-063, JH-082); no runtime tests are claimed |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Static source review complete: JH-P02 confirms the project default depends on an untracked global `orchestrator`; scheduled entrypoints explicitly select job-hunter; clean-runtime verification remains |
 | JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | Static documentation / link review complete: JH-009, JH-019, JH-049, JH-050, JH-070 and JH-083 record policy drift and broken paths; relative-link scan across all 34 Markdown files found no additional missing links; documentation fixes remain separate implementation work |
-| JH-A11 | OpenCode documentation and runtime conformance | Config schema, Agents, Skills, plugins, CLI commands and all OpenCode-facing docs | Initial static review confirms Feed instructions remain in the primary Agent and Feed Skills remain discoverable; JH-085 records V2 plugin API-contract drift; schema, discovery, type-check and runtime checks remain outstanding |
+| JH-A11 | OpenCode documentation and runtime conformance | Config schema, Agents, Skills, plugins, CLI commands and all OpenCode-facing docs | Static review confirms Feed instructions remain in the primary Agent and Feed Skills remain discoverable; JH-085 records V2 Session API drift and JH-086 records incorrect model-transform documentation; full schema validation, clean discovery, SDK type-check and runtime checks remain outstanding |
 
 ### JH-P01 — source-specific scheduler sessions reuse one report folder
 
@@ -1185,11 +1185,26 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
   - Because the attempted resend path depends on finding a message payload in the get() result, it is likely unreachable with the documented response shape. Even if a payload were found, send/submit/resubmit/retryTurn are not methods in the documented SessionContext interface; ctx.session.prompt(...) is the documented user-prompt admission method.
   - The README's statement that the failed message is not resent automatically is consistent with the documented behavior of the current implementation; the dead/unsupported resend attempt should be removed unless automatic resubmission is deliberately selected and tested.
   - The event names used by the plugin — model.updated, session.model.selected, session.step.failed and session.execution.failed — are present in the current OpenCode event schema. Do not classify these event names as API mismatches.
+  - JH-086 records a separate documentation mismatch: both plugin READMEs claim model transforms do not see earlier removals and that `editor.list()` always returns the raw model set. The current official V2 server-plugin docs say transforms build on earlier registrations, `ctx.model.list()` reflects registrations so far, and model transforms run in order over the active-provider candidate collection.
   - Official references: https://opencode.ai/docs/build/plugins/server/ and https://github.com/anomalyco/opencode/blob/dev/packages/schema/src/session-event.ts
 - Risk: The `any` cast hides API drift and leaves dead, undocumented retry code in the plugin. This is not evidence that the failed prompt is currently retried; the documented behavior remains a model switch for the next prompt.
 - Direction: Preserve the README's current next-prompt-only behavior unless the user explicitly chooses otherwise. Remove the message-history lookup and undocumented resend probes; if resubmission is later required, retrieve messages with `ctx.session.context()` and use the documented `ctx.session.prompt()` method with deliberate duplicate-delivery semantics.
 - Non-goals: Do not change model ranking, retry thresholds, or failure-event selection as part of this API-conformance finding.
 - Acceptance: Type-check against the supported @opencode/plugin version with no any-based API probing; fixture/runtime checks prove the chosen next-prompt or resubmission behavior; README matches the observed behavior.
+
+### JH-086 — Plugin documentation misstates model-transform ordering and visibility
+
+- Status: Confirmed documentation/API-contract mismatch on current main; no runtime behavior change is asserted.
+- Evidence:
+  - `.opencode/plugins/auto-model-switch/README.md` says model transforms run against the raw model set, do not observe earlier removals, and that `editor.list()` would return all raw models.
+  - `.opencode/plugins/README.md` repeats that `editor.list()` always returns the raw set and that transforms do not see each other's removals.
+  - The current official V2 server-plugin documentation says transforms build on earlier registrations; registry reads reflect registrations so far; and model transforms run in order over the complete active-provider candidate collection. Therefore `editor.list()` inside a later model transform reflects earlier registered model-transform changes.
+  - The auto-model-switch implementation currently ranks from `ctx.model.list()`; this finding does not prove that its ranking output is wrong.
+  - Official reference: https://opencode.ai/docs/build/plugins/server/
+- Risk: Maintainers may preserve unnecessary caching/workarounds or change plugin ordering based on an incorrect description of OpenCode's transform contract.
+- Direction: Rewrite both READMEs to describe the current V2 transform lifecycle accurately. Reassess whether the asynchronous `ctx.model.list()` cache is still necessary only after a separate behavior-preserving review; do not change ranking behavior in this documentation fix.
+- Non-goals: Do not alter model scoring, filter behavior, plugin ordering, default selection or fallback behavior based only on this finding.
+- Acceptance: Every statement about transform ordering, `editor.list()` and `ctx.model.list()` matches the official docs and a test against the supported SDK version; the existing ranked model set and labels remain unchanged.
 
 ## 8. Current implementation PR handling
 
@@ -1291,7 +1306,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared multi-city deduplication across Discovery, step-2 merge, application-log rules and Cover Letter / Apply: recorded JH-058 because one-location-per-role conflicts with the explicit never-merge-different-cities rule. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
 
-## 9. Audit activity log
+## 9. Audit activity log\n\n| 2026-12-12 | Compared both active-plugin READMEs with the current official OpenCode V2 server-plugin transform contract: recorded JH-086 because they incorrectly claim model transforms do not observe earlier removals and that `editor.list()` always returns the raw model set. Official docs state transforms build on earlier registrations and run in order over the active-provider candidate collection. Static documentation comparison only; no SDK/runtime test was run. |\n\n
 
 | 2026-12-12 | Revalidated the scheduler findings against current `main`: JH-048 still runs post-discovery lifecycle code for unselected sources because `run_phase()` returns success without guarding its caller; JH-049 still uses one shared daily halt file and the scheduler / Agent / Discovery / Apply instructions still contain global-stop wording, contrary to the user's platform-isolation requirement; JH-061 / JH-062 control-flow asymmetries remain present. This is a fresh static source confirmation only; no local runtime reproduction or regression fixture execution is claimed. |
 
