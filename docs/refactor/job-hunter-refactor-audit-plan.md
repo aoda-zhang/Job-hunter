@@ -188,6 +188,18 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not change the scheduler lock format, scheduled-run behavior, or introduce a new locking service.
 - Acceptance: The manual Discovery entrypoint checks the lock before any browser tool call; a live-lock fixture proves it stops with no browser interaction; a stale-lock fixture follows the documented stale-lock behavior without deleting a live lock.
 
+### JH-013 — Manual Apply completion rule conflicts with the trace-audit stop rule
+
+- Status: Confirmed on current main and remains in the proposed PR #18 extraction.
+- Evidence:
+  - Current-main `.opencode/skills/job-apply/SKILL.md` §1 says a failed coverage gate is the next work queue: continue applying the remaining vacancies and re-run the gate until it passes; manual runs end only when all matched vacancies have outcomes, a primary-platform halt occurs, or the user stops.
+  - The same Skill's §4g says that after the one trace-audit retry, if the coverage gate still fails, stop and report remaining rows as `not_started`.
+  - PR #18 moves the same stop instruction into `references/retry-and-audit.md`, while `references/application-policy.md` still says manual runs continue until every vacancy has an outcome.
+- Risk: A manual Apply run can receive contradictory instructions about whether it must continue processing unattempted matched jobs or stop after one audit retry. This can produce avoidable incomplete runs.
+- Direction: Separate the trace-audit retry budget from the overall manual coverage loop. The audit may run once and may retry only its listed thin/fabricated outcomes; after that, manual Apply must continue with genuinely unattempted rows until the coverage gate passes or an explicit stop condition occurs. Scheduled runs remain bounded by the wrapper and must mark any remaining rows incomplete.
+- Non-goals: Do not add repeated trace audits, repeat the same audit retry list, or increase the scheduled continuation cap.
+- Acceptance: Manual and scheduled scenarios are tested separately: manual runs continue processing unattempted rows after the one audit retry until coverage passes; scheduled runs obey the configured continuation cap and report incomplete when it is exhausted.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -291,6 +303,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-010 | Config / account-creation safety PR | Never enable registration with empty credentials; validate the explicit fallback contract |
 | JH-011 | Discovery instruction deduplication PR | One authoritative location per matching rule; prove identical classification results |
 | JH-012 | Discovery concurrency-safety PR | Restore the manual-run live-lock check before any browser interaction |
+| JH-013 | Apply completion-policy PR | Separate one-time trace audit retry from manual coverage loop; retain bounded scheduled behavior |
 
 ## 8. Current implementation PR handling
 
@@ -320,3 +333,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Scheduler review identified Potential JH-P01: LinkedIn and Indeed source sessions reuse one report folder; report preservation across the second Discovery remains to be reproduced before any code change. |
 | 2026-12-12 | Completed a focused Discovery instruction comparison and recorded JH-011: matching rules are duplicated across the top-level Skill and the mandatory step-2 / step-3 references. |
 | 2026-12-12 | Reviewed PR #18's Primary Agent diff against Discovery entrypoints and recorded JH-012: the manual-run live scheduler-lock check is removed but not relocated. |
+| 2026-12-12 | Compared Apply's general coverage-loop rule with §4g and PR #18's extracted retry reference; recorded JH-013, a confirmed conflict between manual continuation and post-audit stop instructions. |
