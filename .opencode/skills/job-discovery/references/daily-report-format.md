@@ -343,25 +343,9 @@ Only on a failed, interrupted or largely unusable run; always at the end. Cover 
 - The top-applicant marker is ordering metadata only; it never creates or removes a job.
 - Never output candidate-fit, salary or visa judgments.
 
-## 12. Previous-run dedupe
+## 12. Deduplication ownership
 
-A report is a single run's snapshot. The skip source is the **single most recent earlier run** (same day or previous day, whichever is newer): every job ID / canonical URL in that run's `job-audit.md` **merged list** is skipped before opening — regardless of the status it ended with last time (matched, review, excluded, shallow-filtered or skipped) — and appears nowhere in this run's report. Only when that audit file is missing or has no merged list does the skip source fall back to the previous `report.md` tables; record that fallback in `limitations`.
-
-With `common.dedupe.previousRunOnly` (`true` by default) no older run is read — the 24-hour window cannot reach it. With `common.dedupe.checkAppliedHistory` (`false` by default) the applied history is not scanned; applications from the previous run are covered because that run's audit is the previous-run set.
-
-| Situation | Handling |
-|---|---|
-| Key in the most recent earlier run's `job-audit.md` merged list | Do not open, judge or list; count as previously reported (skipped) |
-| Key only in that run's `report.md` (no audit) | Same handling, after the documented fallback |
-| Applied in that earlier run | Already covered by the row above; never listed, never applied again |
-| Same vacancy on two platforms, not applied (and `common.dedupe.crossSource` is `true`) | Keep the first source's row; annotate the second `⚠️ same job on <source>` |
-| Explicit re-check override | Exempt the named keys; list normally and append `[reported MM-DD HH:MM]` |
-| No earlier run | Check every card |
-
-- A previous `review` or `excluded` row is not re-opened: the run that judged it is the authority for the 24-hour window. A config change or a failed page does not retroactively reopen it; only an explicit re-check override does.
-- Markers never reduce today's opened count.
-- The same URL appears once per run file; a repeated vacancy may appear again in a later run only as `[reported MM-DD HH:MM]` after an explicit override.
-- Use `MM-DD HH:MM` in markers so a repeat points at the exact run.
+The report reflects Discovery's final decisions; it does not make new deduplication decisions. The run skip sets are prepared in `step-1-collect.md`, and card merging / cross-source handling are owned by `step-2-merge-filter.md`. Follow those references when deciding which rows appear. Use this file only for report presentation and evidence rules.
 
 ## 13. Update an existing report
 
