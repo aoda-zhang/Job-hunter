@@ -407,6 +407,15 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not use broad page-wide selectors or select the first matching field when multiple controls share a name.
 - Acceptance: Fixtures cover a unique name-only field, duplicate names in separate forms, and an unidentifiable field; only the unique application-form field is filled, while ambiguous cases are skipped with explicit reasons.
 
+### JH-032 — Required marker detection can leak across neighboring fields
+
+- Status: Confirmed on current main.
+- Evidence: In `.opencode/scripts/form-scan.js`, `labelOf` falls back to the nearest ancestor's full `innerText` when no explicit, wrapping or ARIA label is found. `isRequired` then treats any asterisk in that returned text as a required marker. The ancestor text can contain labels for multiple sibling fields.
+- Risk: An optional field can be marked required because a neighboring field in the same container has an asterisk, producing false blockers and inaccurate application-form reports.
+- Direction: Determine required status from the field's own associated label and explicit required attributes. Do not use broad ancestor/container text as evidence of required status; retain container text only as a low-confidence descriptive label if needed.
+- Non-goals: Do not weaken native `required` or `aria-required` detection, or infer mandatory status from unrelated page text.
+- Acceptance: A fixture with two sibling fields (one required and one optional) inside a shared container proves only the required field is marked required; explicit and localized label markers remain supported when attached to the correct field.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -417,7 +426,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030 and JH-031 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031 and JH-032 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -552,6 +561,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-029 | Required-field detection consistency fix | Share required detection so label-marked mandatory fields are not omitted |
 | JH-030 | Required-answer blocker reporting fix | Include mapped required fields with missing values or failed fills in blocker output |
 | JH-031 | Stable field locator fix | Support unique name-based locators when fields have no id; fail closed on ambiguity |
+| JH-032 | Required-marker association fix | Associate label markers with their own field, not shared ancestor text |
 
 ## 8. Current implementation PR handling
 
@@ -600,3 +610,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared required-field detection in form-scan.js and form-fill.js: recorded JH-029 because the filler ignores required markers present only in the associated label. |
 | 2026-12-12 | Reviewed form-fill.js result construction: recorded JH-030 because required fields with a known mapping but no configured value appear in skipped, not unmappedRequired. |
 | 2026-12-12 | Reviewed ordinary field locator logic: recorded JH-031 because fields without an id are skipped even when the scanner identifies a usable name. |
+| 2026-12-12 | Reviewed scanner label fallback and required detection: recorded JH-032 because asterisk detection can consume shared ancestor text containing neighboring field labels. |
