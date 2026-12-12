@@ -88,6 +88,14 @@ The Apply Skill instructs the Agent when to read each. In particular, account ha
 
 **Current design:** `job-index-and-audit.md` is the single owner of previous-run/applied skip sets, dedupe rules and application-log/run-audit schemas. Step 1 and Step 2 reference it. The Discovery Skill owns schedule/config routing; stage References own their steps; `daily-report-format.md` owns report presentation. Do not move dedupe rules into a second location.
 
+### CTX-06 — Report format duplicated and contradicted audit dedupe
+
+**Evidence:** Before PR #40, `daily-report-format.md` defined a second report-level dedupe key and said excluded URLs must not be used cross-day. `job-index-and-audit.md` §1 is the authoritative dedupe source and explicitly includes excluded rows in the previous-run set.
+
+**Impact:** The report formatter could make a different skip decision from Discovery and could reopen excluded rows inconsistently.
+
+**Proposed resolution — PR #40:** Remove report-level dedupe decisions and point to `job-index-and-audit.md` §1 for within-run, cross-source and cross-day dedupe.
+
 ### CTX-05 — Cover Letter rules repeated across Discovery and writing References
 
 **Remaining issue — PR #40 open (Draft):**
