@@ -99,6 +99,8 @@ assert_private_destination_rejected "reports/applications/leak"
 assert_private_destination_rejected "reports/runs"
 assert_private_destination_rejected "./reports/applications/leak"
 assert_private_destination_rejected "reports//runs/leak"
+assert_private_destination_rejected "reports///applications/leak"
+assert_private_destination_rejected "reports/./runs/leak"
 # The legacy report.md alias resolves to its parent and must be checked too.
 assert_private_destination_rejected "reports/runs/leak/report.md"
 
