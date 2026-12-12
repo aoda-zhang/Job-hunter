@@ -131,7 +131,8 @@ const onlyDigits = (v) => String(v || "").replace(/[^\d+]/g, "");
 async function selectExactOption(handle, label) {
   try {
     await handle.selectOption({ label });
-    return true;
+    const selectedLabel = await handle.locator("option:checked").textContent();
+    return (selectedLabel || "").trim() === String(label).trim();
   } catch {
     return false;
   }
