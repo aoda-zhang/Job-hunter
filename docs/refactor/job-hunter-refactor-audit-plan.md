@@ -1056,14 +1056,13 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change the user's configured search scope, matching rules or platform-specific filter mappings.
 - Acceptance: Fixtures cover 24-hour / Full-time, 48-hour / Full-time, 7-day / multiple employment types, empty employment types and a lookback above the platform's date-filter range; the expected active pills follow config exactly.
 
-### JH-075 — Title-filter references use an undefined `excludeWords` config key
+### JH-075 — Title-filter `excludeWords` is missing from the tracked config contract
 
 - Status: Confirmed configuration-contract gap on current main.
 - Evidence:
-  - `.opencode/skills/job-discovery/references/step-2-merge-filter.md` uses `common.jobTitles.excludeWords` in both the shallow title filter and `earlyStrictMatch` behavior.
-  - `.opencode/skills/job-discovery/references/step-3-jd-review.md` also uses `jobTitles.excludeWords` as a strict title mismatch condition.
-  - `.opencode/skills/job-discovery/SKILL.md`, `job-hunter.config.example.json` and the README's config reference do not define or document `excludeWords`; they document `include`, `shallowExclude` and `earlyStrictMatch` instead.
-- Risk: It is unclear whether Lead / Staff / Principal and related title exclusions are a configurable set, a hardcoded default, or an optional field. A missing key can silently disable the intended gate or cause the agent to apply an undocumented hardcoded interpretation.
+  - `.opencode/agents/job-hunter.md`, `.opencode/skills/job-discovery/references/step-2-merge-filter.md`, `.opencode/skills/job-discovery/references/step-3-jd-review.md` and the README all refer to `common.jobTitles.excludeWords` as an active title gate.
+  - `job-hunter.config.example.json` does not include `excludeWords`, and the repository does not define a default value or a canonical list for the key. The top-level Discovery Skill documents `include`, `shallowExclude` and `earlyStrictMatch` but does not define the `excludeWords` contract.
+- Risk: A clean configuration copied from the tracked example has no `excludeWords` value, so the title gate's behavior depends on an undocumented absent-key/default interpretation. The listed Lead / Staff / Principal exclusions may be silently disabled or applied as an implicit hardcoded list.
 - Direction: Choose one explicit contract: either define `excludeWords` with documented defaults and add it to the example/config validation, or make the exclusion list a fixed rule owned by the stage reference and remove the nonexistent config-key references. Do not silently mix both models.
 - Non-goals: Do not change the user's accepted role family or broaden/narrow title matching as part of this audit finding.
 - Acceptance: The active Skill, stage references, example config, README and config validator agree on whether excluded seniority/role words are configurable; tests cover both the default and any configured override.
