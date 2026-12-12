@@ -44,7 +44,7 @@ The folder exists for every matched row that has an apply control. One-click for
 
 Write human-readable text in `common.preferredReportLanguage`; fall back to English when absent or unsupported.
 
-**This applies to the report only.** It never changes what an employer receives: application fields, free-text answers and uploaded documents are written in **English**, and the cover letter follows the **JD's language** (German JD → German letter, English JD → English letter, `Other`/`Unknown` → English).
+**This applies to the report only.** For employer-facing application fields and cover-letter language, follow the authoritative Apply and Cover Letter Skills.
 
 Translate: title, headings, table headers, labels, status values, relative times, and every Notes annotation marker — `Not auto-submitted:` becomes e.g. `未自动提交：` (Chinese) and `Third party:` becomes e.g. `代招：` (Chinese). The English forms in this file are semantic markers, never literals in a non-English report.
 
@@ -240,6 +240,7 @@ A single top-level section, always immediately before the excluded table (sectio
 
 | # | Company | Notes | Apply form | Link | Business | Title | City | JD language | Matched keywords | Source |
 |---|---|---|---|---|---|---|---|---|---|---|
+```
 
 - Heading: `Submitted` (translated in the report language).
 - Only matched rows whose application was submitted (`applyStatus: "submitted"` / `appliedOn` set, `Apply form` = `Submitted`); excluded and review rows never appear here.
