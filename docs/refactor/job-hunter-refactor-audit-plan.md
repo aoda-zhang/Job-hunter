@@ -278,7 +278,7 @@ Review every instruction change for behavioral completeness and unnecessary word
 
 - Status: Confirmed on current main for the listed settings; full config inventory still required.
 - Evidence:
-  - `job-hunter.config.example.json` includes `common.skipPreviousReport`, `common.technicalKeywords.matchMode`, `applications.scope`, `applications.requireExternalRedirect`, `applications.screening.germanLevelPolicy`, and `platforms.Indeed.search.filters.language/quickApply`.
+  - `job-hunter.config.example.json` includes `common.skipPreviousReport`, `common.technicalKeywords.matchMode`, `applications.scope`, `applications.requireNoAccount`, `applications.requireExternalRedirect`, `applications.screening.germanLevelPolicy`, and `platforms.Indeed.search.filters.language/quickApply`.
   - The active Discovery rules use `common.dedupe.previousRunOnly` / `checkAppliedHistory` defaults and `technicalKeywords.minMatches`; they do not define `skipPreviousReport` or `matchMode`.
   - The active Apply Skill does not define `applications.scope` or `applications.requireExternalRedirect`; the matching and apply scope is governed by the current matched-row workflow and `applications.externalApply`.
   - The active Indeed Discovery instructions do not use language or Quick Apply as search filters; JD language is metadata and one-click channel detection happens on the posting.
