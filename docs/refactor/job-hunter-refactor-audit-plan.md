@@ -491,7 +491,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Static source review complete: JH-016 and JH-076–JH-079 are current-main findings; JH-014, JH-015 and JH-017 are historical PR #14-only findings, not implementation candidates; regression fixtures remain in A08 |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | Static source review complete: JH-048, JH-049 and JH-052–JH-064 recorded; JH-059 is conditional on overlapping runs; JH-064 applies only to combined-source wrapper invocations, not normal source-specific schedules; JH-P01 is superseded by JH-064; JH-065 is not a current defect; JH-050 / JH-066 are user-confirmed behavior; runtime reproductions remain in A08 |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Static inventory complete: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and missing central schema, JH-075 missing `excludeWords` contract; config validation fixtures remain in A08 |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Static source review complete: JH-020, JH-021, JH-023–JH-046, JH-071, JH-084, JH-089, JH-092 and JH-093 recorded; regression fixtures remain in A08 |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Static source review complete: JH-020, JH-021, JH-023–JH-046, JH-071, JH-084, JH-089, JH-092, JH-093 and JH-095 recorded; regression fixtures remain in A08 |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Static source review complete: JH-063 and JH-068–JH-070 recorded alongside existing status / identity / coverage findings; regression and remote-visibility checks remain in A08 |
 | JH-A07 | Feed feature removal | Feed scripts, Skills, references, config, launchd scheduling, report outputs and README sections | User decision: remove the entire optional LinkedIn Feed feature set; do not repair, retain, test or re-enable it. Removal scope is recorded below; verify no feed-only references or scheduler artifacts remain after implementation |
 
@@ -1316,6 +1316,19 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change the 3/10/30-second delays or the model-refresh policy.
 - Acceptance: (1) Unloading before each scheduled delay prevents the old callback from listing or reloading models; (2) active plugin instances still run each delayed check; (3) a rejected delayed reload is handled without an unhandled promise rejection; (4) cleanup remains safe when called more than once.
 
+
+### JH-095 — Form scanner and filler disagree on required-field detection
+
+- Status: Confirmed static contract mismatch on current main; browser fixture remains outstanding.
+- Evidence:
+  - `.opencode/scripts/form-scan.js` marks a field required when the native `required` attribute is set, `aria-required="true"` is present, or its discovered label contains an asterisk / required marker (including English, German and French variants).
+  - `.opencode/scripts/form-fill.js` builds its own field inventory but sets `required` only from the native `required` property or `aria-required="true"`; it does not apply the scanner's label-marker rule.
+  - When a field has no configured value, `fillOne()` adds it to `skipped` only when this narrower `f.required` is true. A field visually marked required in the scanner can therefore disappear from the filler’s unresolved-required output when the page omits native required metadata.
+- Risk: The scan can correctly show a required field while the fill result omits it from `skipped` / `unmappedRequired`, weakening the final verification and allowing a required unanswered field to be overlooked.
+- Direction: Share one required-field detector between scan and fill (or apply identical rules in both); preserve evidence of the source used to classify requiredness. Required unresolved fields must remain visible in the fill result and must block the workflow's pre-submit gate.
+- Non-goals: Do not infer requiredness from generic surrounding text or mark every visible field required. Keep the current explicit native, ARIA and label-marker signals.
+- Acceptance: (1) Native-required, ARIA-required and label-asterisk fixtures are consistently classified by both tools; (2) missing values for any required fixture appear in the unresolved output; (3) optional empty fields remain unblocked; (4) no Submit action is introduced.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1501,3 +1514,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Added mandatory OpenCode conformance audit area A11. Checked current official Config, schema, Agents, Skills, Commands, Instructions and Plugins documentation. Updated JH-P02's fallback description to current official behavior. Initial static check: config schema URL and `experimental.todo` are valid; tracked agent/skill layouts follow documented forms; `default_agent: orchestrator` remains unresolved; active plugin uses the V2 SDK entrypoint but its individual APIs need type/runtime validation. |
 
 | 2026-12-12 | Revalidated JH-A07 against the recursive current-main tree and source files: Feed runner, both Feed Skills/references, config keys, LaunchAgent generation, report-format section, scheduler / Agent / README instructions and report-expiry handling remain tracked. Removal is still outstanding; these are explicit deletion targets, not fixes to retain. Repaired the activity-log newline encoding so entries render as separate Markdown rows. |
+| 2026-12-12 | Compared the scanner's required-field detector with the filler inventory: recorded JH-095 because the scanner honors label asterisks / required markers but the filler only checks native and ARIA required attributes, so a visually required empty field may not be reported as unresolved by the filler. Static source comparison; browser fixtures remain outstanding. |
