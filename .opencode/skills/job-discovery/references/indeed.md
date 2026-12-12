@@ -8,7 +8,7 @@ The UI varies by country, language and A/B test, and changes often. Confirm a co
 
 - Domain: `platforms.Indeed.domain` when set, otherwise the domain matching `common.countries` (`Germany` → `de.indeed.com`). Never reuse job IDs or URLs across domains.
 - Location field: `common.locations` when non-empty, otherwise the country name or empty for country-wide.
-- Queries: resolve from `platforms.Indeed.search` (`SKILL.md` §3). `queryMode: "titles"` (default) submits one query per `common.searchTitles` entry, one at a time; `custom` uses `search.queries`. There is no prompt mode. Indeed takes short keyword phrases — never submit a natural-language paragraph.
+- Queries: resolve from `platforms.Indeed.search` (`SKILL.md` §1). `queryMode: "titles"` (default) submits one query per `common.searchTitles` entry, one at a time; `custom` uses `search.queries`. There is no prompt mode. Indeed takes short keyword phrases — never submit a natural-language paragraph.
 - One query per search. Re-submitting replaces the active filters, so verify them again after every new query.
 - `search.lookbackHours` overrides `common.lookbackHours` for Indeed only.
 
