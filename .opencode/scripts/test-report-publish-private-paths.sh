@@ -78,4 +78,13 @@ if JOB_HUNTER_CONFIG="$FIXTURE/job-hunter.config.json" \
 fi
 [ -d "$FIXTURE/reports/runs" ] || { print -u2 -- "local runs source was changed"; exit 1; }
 
+ln -s "$FIXTURE/reports/applications" "$TMP_DIR/private-applications-link"
+if JOB_HUNTER_CONFIG="$FIXTURE/job-hunter.config.json" \\
+   JOB_HUNTER_REPORT_CACHE="$CACHE" \\
+   JOB_HUNTER_PUBLISH_LOG="$TMP_DIR/publish.log" \\
+   "$FIXTURE/.opencode/scripts/report-publish.sh" "$TMP_DIR/private-applications-link" "reports/leak"; then
+  print -u2 -- "publisher accepted a symlink to reports/applications"
+  exit 1
+fi
+
 print -r -- "PASS: private paths were pruned and rejected as publish sources."
