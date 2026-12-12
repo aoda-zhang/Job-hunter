@@ -2,6 +2,18 @@
 
 Read this file when starting a run. It builds the `job-audit` list: every card the platforms returned, with no JD opened.
 
+## Run setup and skip sets
+
+Before the first platform, build these sets once and reuse them for every selected source:
+
+- **Previous-run set:** every job ID and canonical URL in the merged list of the single most recent earlier job-search run's `<run>/job-audit.md`, regardless of its status. A previous `review`, `excluded` or shallow-filtered row is not reopened. Only when that audit is missing or has no merged list, fall back to the previous job-search `report.md` tables and record the fallback in `limitations`.
+- **Applied set:** every row in today's `reports/applications/YYYY-MM-DD.md`, keyed by normalized `company + title + city`. This prevents a vacancy already applied to today from being reopened on another platform.
+- With `common.dedupe.previousRunOnly` (`true` by default), do not read older run audits. With `common.dedupe.checkAppliedHistory` (`false` by default), do not scan older application logs.
+- Only an explicit user request naming jobs, a company or a status may exempt keys for this run; record the override in `limitations`.
+- With no earlier run and no application log, check every eligible card.
+
+Scope: require one non-empty `common.countries`. A non-empty `common.locations` limits the run to those cities; an empty list means the whole country. Never narrow scope silently.
+
 ## 0. One tab
 
 Open the platform once and keep that tab's id for the whole step. Every query, filter change and page turn happens in that same tab.
@@ -39,7 +51,7 @@ If a filter cannot be applied, stop that source instead of reading unfiltered re
 
 ## 3. Pagination
 
-Advance until results end or `maxPagesPerQuery` is reached. Stop when the page returns fewer cards than a full page, the platform reports no more results, or the same postings repeat. A login wall, CAPTCHA or rate limit on a primary platform is the stop-all rule, not a pagination stop.
+Advance until results end or `maxPagesPerQuery` is reached. Stop when the page returns fewer cards than a full page, the platform reports no more results, or the same postings repeat. Apply the primary-platform trust-signal rule in the Discovery Skill; do not treat such a signal as a normal pagination stop.
 
 Record the displayed result count verbatim (`99+ results`, `not shown` when absent) and the pages opened.
 
@@ -61,7 +73,7 @@ For every card, and nothing more:
 
 **Do not open the posting, do not read the JD, do not judge the title in this step.**
 
-Cards in the previous-run set or with `appliedOn` set are not opened or judged: record them with status `previously reported` / `already applied (skipped)`.
+Cards in the previous-run or applied set are not opened or judged: record them with status `previously reported` / `already applied (skipped)`.
 
 ## 5. job-audit output
 
