@@ -460,7 +460,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 and JH-048 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
@@ -714,6 +714,16 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change the per-job handling of trust signals on third-party ATS pages; do not automatically clear the halt file or resume the run later the same day.
 - Acceptance: Add scheduler-level tests for a halt file created during LinkedIn Discovery and during LinkedIn Apply. In both cases, Indeed Discovery and all later browser phases must not start. With no halt file, the existing LinkedIn → Indeed phase order must remain unchanged.
 
+
+### JH-048 — Indeed-only scheduled runs are marked incomplete by the skipped LinkedIn phase
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/apply-schedule.sh` creates a separate Indeed launchd job with `JOB_HUNTER_PHASES=indeed`. In `.opencode/scripts/daily-run.sh`, `run_phase linkedin ... discovery` correctly returns success after logging that LinkedIn is skipped, but the caller then continues into LinkedIn report handling without checking whether the phase was enabled. On a normal Indeed-only invocation there is no run folder/report yet, so the wrapper logs `LinkedIn discovery wrote no report` and sets `linkedin_code=1`. It later runs Indeed normally, but the final exit condition includes the spurious LinkedIn failure and exits 1.
+- Risk: Every Indeed-only scheduled invocation can be reported to launchd as failed even when Indeed Discovery/Apply completes successfully. This creates false failure alerts and obscures actual Indeed errors.
+- Direction: Skip the entire source lifecycle (discovery post-processing, apply, audit, coverage, publish and desktop copy) when that source is not in `JOB_HUNTER_PHASES`. Do not treat an intentionally skipped source as an incomplete run.
+- Non-goals: Do not change the separate LinkedIn and Indeed launchd jobs, their schedules, or the source-specific Discovery → Apply order.
+- Acceptance: Run the scheduler with `JOB_HUNTER_PHASES=indeed` and no pre-existing run folder: LinkedIn must be reported as skipped, Indeed must run, and the final exit code must reflect only Indeed's result. Repeat with `JOB_HUNTER_PHASES=linkedin` and with both sources enabled.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -776,3 +786,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed the audit-triggered retry return path: recorded JH-045 because daily-run.sh discards retry_thin_phase's exit status and subsequently relies only on the weaker outcome-presence coverage gate. |
 | 2026-12-12 | Compared trace-audit report parsing with Discovery's section contract: recorded JH-046 because Needs manual review rows enter the trace-audit population and dilute its blocked-rate denominator. |
 | 2026-12-12 | Rechecked scheduler halt propagation: recorded JH-047 because a primary-platform halt suppresses LinkedIn Apply but does not prevent the subsequent Indeed Discovery phase from starting. |
+| 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
