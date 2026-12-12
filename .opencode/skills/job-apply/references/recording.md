@@ -25,15 +25,7 @@ Do not write `reports/job-index.json` (legacy). Record the same facts in `report
 - `verification`: `pass` only when `verification.md` passed every item; otherwise `fail: <item>` (and no submission). Also store the per-item object in the job's `fields.json`.
 - `appliedOn`: set only when the application was actually submitted (user-confirmed, or `applications.externalApply: true`).
 
-Write `reports/applications/YYYY-MM-DD.md` (create the directory when missing), merge with an existing file, never delete rows:
-
-```markdown
-# Applications — YYYY-MM-DD
-
-| # | Company | Title | ATS | Status | Applied at | Link | Notes |
-| 1 | Example GmbH | Senior Frontend Engineer | Greenhouse | Submitted | 21:48 | [Open](applyUrl) | confirmation received |
-|---|---|---|---|---|---|---|---|
-```
+Write or append `reports/applications/YYYY-MM-DD.md` using `job-discovery/references/job-index-and-audit.md` §2 as the single authoritative log schema. Create the file when missing, merge with existing rows and never delete rows. Do not duplicate the table template or log status definitions here.
 
 ## 6a. Blocked-field queue (`help.json`)
 
@@ -76,14 +68,8 @@ Rules:
 
 ## 6b. Blocked section in the daily report
 
-Every run that appends a question to `help.json` must also write the report's dedicated **Blocked / needs your answer** section (see `job-discovery/references/daily-report-format.md` §9). It lists question blockers only; objective blockers stay in their job row/Notes and the applications log.
-
-1. Read `help.json` and take every `open` `kind: "field"` question. There is no date or company filter: the queue is global.
-2. Write one row per entry: `id`, the exact question, why it blocks, and the action needed (`answer the question in help.json` / `retry next run`). Never include login, CAPTCHA, unavailable, infrastructure or upload blockers here.
-3. Link `help.json` by path and state the open question count. Never paste applicant values into the report.
-4. The section exists only when there is at least one open question; never write an empty section. A `fixed` entry may be listed as `Resolved`.
-5. Keep the section in sync after any later field question is appended in the same run.
+When `help.json` has at least one open field question, rebuild the report's **Blocked / needs your answer** section using `job-discovery/references/daily-report-format.md` §9. Read that Reference only when a question blocker exists. Include every open `kind: "field"` entry; the queue is global, not date- or company-scoped. Objective blockers stay in their job row/Notes and the applications log. Omit the section when no open field question exists; never paste applicant values into the report.
 
 ## 7. Report back
 
-State: attempted, submitted, blocked, failed, skipped; the per-job status list with links; today's `help.json` questions with their ids and the exact question/config key needed to unblock each; . `attempted` counts only rows with an `attempts[]` record and an outcome read from their own page; a row that was opened but never reached a landing page is reported as `not_started`, not as attempted. Also state the exact number of matched vacancies that were never attempted, if any, and the explicit reason the pass ended. A pass that ended with matched jobs unattempted is incomplete and must be reported as such — never as done. Never claim a submit that was not confirmed on the page.
+State: attempted, submitted, blocked, failed, skipped; the per-job status list with links; today's `help.json` questions with their ids and the exact question/config key needed to unblock each. `attempted` counts only rows with an `attempts[]` record and an outcome read from their own page; a row that was opened but never reached a landing page is reported as `not_started`, not as attempted. Also state the exact number of matched vacancies that were never attempted, if any, and the explicit reason the pass ended. A pass that ended with matched jobs unattempted is incomplete and must be reported as such — never as done. Never claim a submit that was not confirmed on the page.
