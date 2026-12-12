@@ -465,7 +465,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
-| JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
+| JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | In progress: only test-coverage-guard.sh exists under scripts with 16 run_case scenarios; no scheduler halt-isolation or lifetime application-dedupe regression tests (JH-051) |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Confirm configured default agent exists and all entrypoints select the intended agent |
 | JH-A10 | Documentation and references | README, all Skill/Reference links and scripts | Find broken paths, stale instructions and references to removed sections |
 
@@ -754,6 +754,16 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not make every historical discovery result a permanent skip; only durable application outcomes (especially Submitted) need lifetime protection. Do not treat an old Inspected outcome as Submitted.
 - Acceptance: (1) A previously Submitted vacancy is skipped after any number of intervening runs and across date boundaries; (2) canonical URL/job ID changes are reconciled without fuzzy false positives; (3) a prior Blocked/Failed outcome does not become a permanent skip; (4) explicit user-requested reapplication is the only path that reopens a Submitted vacancy, with the new attempt recorded without erasing history.
 
+
+### JH-051 — Scheduler halt isolation and lifetime dedupe have no regression tests
+
+- Status: Confirmed test-coverage gap on current main.
+- Evidence: `.opencode/scripts` contains only one test script, `test-coverage-guard.sh`, with 16 `run_case` scenarios. Those scenarios exercise apply-coverage evidence (unstarted rows, excuses, login blockers, no-form scans, missing attempts, Submitted evidence, and read-only inspection). There are no test scripts or scenarios for `daily-run.sh` source-phase isolation, platform-specific halt behavior, or deduplication of a previously Submitted vacancy across multiple dates / intervening runs.
+- Risk: The cross-platform halt coupling (JH-049) and historical Submitted lookup gap (JH-050) can regress without deterministic tests. Existing coverage tests do not execute or assert either behavior.
+- Direction: Add focused scheduler tests using stubbed `opencode` / browser phases and isolated temporary report directories; add dedupe fixtures with multiple dated application logs and intervening run audits. Keep these separate from the coverage-gate test script where practical.
+- Acceptance: Tests prove LinkedIn and Indeed halt isolation in both directions; skipped phases do not create false failures (JH-048); Submitted vacancies remain skipped across arbitrary intervening runs unless explicitly reopened; Blocked/Failed outcomes remain retryable under policy.
+- Non-goals: Do not treat test absence alone as proof of another runtime defect; do not claim the tests pass until actually run in the repository environment.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -818,4 +828,5 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | User clarified platform isolation: withdrew original JH-047 defect classification; a LinkedIn trust halt must stop LinkedIn only and must not suppress an otherwise-clear Indeed phase. Follow-up is to scope halt records and STOP_RULE by platform. |
 | 2026-12-12 | Traced the shared apply-halt file through daily-run.sh and canonical skills: recorded JH-049 because one platform's halt skips the other platform's Apply phase and current STOP_RULE explicitly couples both platforms. |
 | 2026-12-12 | Compared the lifetime 'never submit one job twice' rule with the two-source rolling dedupe window: recorded JH-050 because a prior Submitted application can disappear from both lookup sets after one intervening run. |
+| 2026-12-12 | Enumerated repository test scripts and scenarios: recorded JH-051 because the only test script has 16 coverage-gate cases and no scheduler halt-isolation or multi-day Submitted-dedupe regression tests. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
