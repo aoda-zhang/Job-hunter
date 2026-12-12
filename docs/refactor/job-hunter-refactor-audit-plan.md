@@ -1314,6 +1314,8 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 
 | 2026-12-12 | Compared the scheduled `opencode run` invocation with the current official CLI reference. Confirmed the wrapper's `--agent`, `--model`, `--auto` and `--archived` flags are documented and that it changes to the repository root before invoking OpenCode. The current CLI page delegates the complete flag list to the installed binary's `opencode run --help` and does not enumerate `--title`; recorded this as a version-specific runtime verification item, not a confirmed defect. |
 
+| 2026-12-12 | Parsed `.opencode/opencode.json` from current main: JSON syntax is valid; it declares only `$schema`, `default_agent`, `experimental` and `plugins`, with the tracked local plugin path and `experimental.todo`. This is syntax verification only, not full JSON Schema validation; JH-P02 remains open. |
+
 ## 10. OpenCode documentation and runtime conformance (mandatory audit area)
 
 **Requirement:** Job-hunter is primarily operated through OpenCode. All OpenCode-facing files and instructions must conform to the current official OpenCode documentation and the current published configuration schema. A README or skill must not describe unsupported fields, obsolete APIs, incorrect discovery paths, or behavior that differs from the installed OpenCode runtime. Official documentation and schema are the source of truth; third-party guides are not authoritative.
