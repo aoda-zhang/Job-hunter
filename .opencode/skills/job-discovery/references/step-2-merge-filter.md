@@ -8,7 +8,7 @@ Read this file after every source in step 1 is collected. It turns the raw `job-
 2. Then deduplicate by normalized `company + title + city` across this pass's titles.
 3. One vacancy = one row. Keep every search title that returned it in `Search titles`.
 4. Cross-source duplicates are handled by the rules in §2 of this reference — never merged into a different vacancy or decided differently.
-5. A same-platform duplicate with a different job ID (multi-city, repost, bilingual) is flagged `⚠️ possible duplicate`; add `possibly applied MM-DD` when the earlier twin was applied to. Use the known set from `SKILL.md` §2 plus this run's rows.
+5. A same-platform duplicate with a different job ID (multi-city, repost, bilingual) is flagged `⚠️ possible duplicate`; add `possibly applied MM-DD` when the earlier twin was applied to. Use the previous-run and applied sets prepared in `step-1-collect.md`, plus this run's rows.
 
 ## 2. Apply prepared skip sets and cross-source rules
 
