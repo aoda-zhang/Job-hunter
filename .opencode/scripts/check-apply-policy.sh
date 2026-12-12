@@ -68,7 +68,7 @@ if ! grep -qF -- "## 4c. Mandatory post-fill verification" "$FORM_DOC"; then
 fi
 
 for required in \
-  "Every matched JD gets a real attempt; third-party errors are per job." \
+  "Within this Discovery run, process English first, German second, then Other/Unknown" \
   "Scheduled Apply is bounded by the wrapper's continuation policy"; do
   if ! grep -qF -- "$required" "$AGENT_DOC"; then
     print -u2 -- "apply-policy: job-hunter agent is missing required execution rule: $required"
