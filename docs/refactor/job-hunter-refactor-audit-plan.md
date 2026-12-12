@@ -462,7 +462,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037 and JH-038 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039 and JH-040 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -604,6 +604,8 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-036 | Attempt-entry schema validation | Require timestamp, URL, action and result for every attempts[] entry |
 | JH-037 | Duplicate report-row coverage | Prevent one application-log outcome from satisfying duplicate vacancy rows |
 | JH-038 | Retry outcome precedence | Ensure a later explicit retry outcome supersedes stale historical status for coverage |
+| JH-039 | Stable vacancy identity for coverage | Match outcomes by canonical vacancy identity; reject incomplete or colliding company/title matches |
+| JH-040 | Escape-aware Markdown table parsing | Parse escaped pipe characters without shifting report or application-log columns |
 
 ### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
 
@@ -622,6 +624,24 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Direction: Define log event ordering and vacancy identity; resolve the authoritative outcome using the latest valid event (or a separate immutable event history plus explicit current-state projection). Preserve historical submission evidence without allowing it to override a later retry result.
 - Non-goals: Do not delete historical application events or treat unrelated same-company roles as the same vacancy.
 - Acceptance: A fixture with an earlier Submitted row followed by a later Failed/Blocked retry for the same vacancy must not pass as Submitted; a later successful retry must resolve to Submitted; separate roles must remain independent.
+
+### JH-039 — Coverage outcomes are matched without a stable vacancy identity
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/check-apply-coverage.sh` parses the report row's URL, company, title and section, but `log_status(company, title)` matches application-log rows using only normalized company and title. It does not compare the report URL, source or location, although the daily-report format defines within-run vacancy identity using canonical URL, or `source + company + title + location` when no canonical URL exists. More seriously, `log_status()` treats an empty company or title on a log row as a wildcard (`not c or not row["company"]`, and the equivalent title condition), so an incomplete Submitted row can match unrelated vacancies. The normalization also removes punctuation, collapsing distinct titles such as `C++ Developer` and `C# Developer` to the same normalized text.
+- Risk: One outcome can be lent to a different vacancy, including a different location, source or technically distinct title. A malformed log row with missing identity fields can falsely cover otherwise unrelated report rows.
+- Direction: Resolve outcomes using a stable vacancy identity: canonical job URL/ID where available; otherwise the documented source, company, title and location tuple. Reject incomplete identity records instead of treating missing fields as wildcards. Preserve meaningful title characters during normalization and fail closed on ambiguous matches.
+- Non-goals: Do not treat every same-company/same-title posting as identical; do not merge distinct locations or job URLs solely because their display titles match. Cross-platform duplicates may share an outcome only when the canonical vacancy identity confirms they are the same job.
+- Acceptance: (1) Same company/title at different locations or canonical URLs cannot share one Submitted log row. (2) A log row missing company or title cannot match any report row. (3) `C++ Developer` and `C# Developer` remain distinct. (4) The same canonical vacancy represented across platforms is reconciled once, not double-counted.
+
+### JH-040 — Markdown table parsing does not respect escaped pipe characters
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/check-apply-coverage.sh` implements `cells_of(line)` as `line.strip().strip("|").split("|")`. This splits on every pipe, including a Markdown-escaped pipe (`\\|`) that belongs inside a cell. The helper is used for both the daily report and applications log. A valid table cell containing an escaped pipe therefore creates extra columns and shifts positional reads such as company, Apply form, title, status or Notes.
+- Risk: A legitimate company name, title or note containing a pipe can cause the gate to read the wrong columns, fail to match valid evidence, or associate a status with the wrong vacancy.
+- Direction: Replace the raw split with an escape-aware Markdown table-cell parser (or a narrowly defined parser for the repository's table format) and use the same parsing contract for both files.
+- Non-goals: Do not introduce a full Markdown rendering dependency if a small deterministic parser covers the supported table syntax; do not silently normalize malformed rows into valid evidence.
+- Acceptance: Add fixtures with escaped pipes in report Notes/title/company and application-log Notes/company/title; assert the expected columns remain intact and the correct vacancy outcome is resolved.
 
 ## 8. Current implementation PR handling
 
@@ -676,3 +696,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Continued attempts[] validation review: recorded JH-036 because the coverage gate accepts entries missing required action or result fields, despite the Skill defining both as mandatory per-step evidence. |
 | 2026-12-12 | Reviewed daily-report and applications-log coverage matching; recorded JH-037 because duplicate report rows can reuse one matching applications-log outcome and each count as attempted. |
 | 2026-12-12 | Reviewed explicit retry semantics against applications-log matching; recorded JH-038 because log_status() stops at a historical Submitted row and can ignore a later Failed/Blocked retry outcome. |
+| 2026-12-12 | Continued Coverage Gate boundary review: recorded JH-039 because log outcomes are matched by incomplete company/title identity (including blank-field wildcards and lossy title normalization), and JH-040 because Markdown escaped pipes are split as column delimiters. |
