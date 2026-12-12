@@ -90,13 +90,13 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 
 **Resolution:** PR #37 is open. It reduces the Skill to 6.5 KB / 69 lines, keeps workflow/config/schedule/phase routing there, and moves dedupe/application-log ownership to `job-index-and-audit.md`. Step and report references now point to the owner instead of restating the policy.
 
-### CTX-05 — Cover Letter Skill is not a concise index
+### CTX-05 — Cover Letter Skill repeats writing guidance
 
-**Evidence:** cover-letter/SKILL.md repeats immutable P2, P1 structure, P3 research limits, language, and transition rules that also appear in its References and renderer/checker.
+**Evidence:** Before PR #38, the Skill repeated JD-language rules, P1/P2/P3/P4 constraints, research limits, word budgets, transitions and validation details already owned by References and scripts.
 
-**Impact:** The same letter constraints are loaded more than once and are harder to maintain.
+**Impact:** The full 11.4 KB Skill body loaded even when a task needed only one writing or review step.
 
-**Required change:** Keep the Skill as a short stage router. Put writing guidance in the relevant Reference and exact fixed wording/validation in the renderer and checker. Remove duplicate prose without weakening constraints.
+**Resolution:** PR #38 is open. The Skill is reduced to 2.1 KB / 39 lines and routes each step to `jd-analysis.md`, `p3-guidance.md`, `fields.md`, `structure.md` and `review.md`. Fixed wording/layout and deterministic checks remain in the existing scripts.
 
 ### CTX-06 — Apply policy checker requires duplicated text
 
