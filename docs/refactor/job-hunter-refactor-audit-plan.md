@@ -163,6 +163,18 @@ One instruction removed from Discovery Step 3 is not explicit in the new Cover L
 
 **Required:** put the expand-before-capture rule in `cover-letter/references/jd-analysis.md`, its canonical owner. This preserves the old behavior across Discovery, Apply recovery and standalone cover-letter requests without keeping a duplicate in Step 3.
 
+## Default-agent configuration dependency
+
+The local config sets `default_agent: "orchestrator"`, but the repository's `.opencode/agents/` directory currently defines only `job-hunter.md` (`mode: primary`). No local `orchestrator` definition is present.
+
+OpenCode's current Agent documentation says the configured default must exist, be visible and support primary use; otherwise it falls back to `build`, then the first visible primary-capable Agent. Therefore:
+
+- If the user's global config supplies a visible primary `orchestrator`, this project setting may be intentional.
+- If it does not, a manual session may fall back to `build` instead of selecting the repository's `job-hunter` routing Agent.
+- The scheduled runner explicitly passes `--agent job-hunter`, so this uncertainty concerns manual sessions.
+
+**Status: environment-dependent, not yet confirmed as a defect.** Verify the actual merged OpenCode configuration before changing the default or adding another Agent. Do not duplicate the global orchestrator inside this repository without evidence.
+
 ## Target ownership
 
 | Concern | Single authoritative location |
