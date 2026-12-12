@@ -98,7 +98,6 @@
     "reportExpiryHours": 0,
     "reportExpiryMode": "purge-history",
     "isNeededCover": false,
-    "saveMatchedJobs": false,
     "dedupe": {
       "crossSource": true,
       "skipApplied": true

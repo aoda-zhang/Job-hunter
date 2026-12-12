@@ -69,6 +69,20 @@ for required in \
   fi
 done
 
+for required in \
+  "Account creation and sign-in are allowed." \
+  "applications.accountCreation"; do
+  if ! grep -qF -- "$required" "$APPLY_DOC"; then
+    print -u2 -- "apply-policy: job-apply lost the account-creation policy: $required"
+    exit 1
+  fi
+done
+
+if grep -nE 'Never create an account|never create an account|abandoned: record .blocked: registration required.' "${DOCS[@]}"; then
+  print -u2 -- "apply-policy: obsolete no-account-creation rule remains"
+  exit 1
+fi
+
 if grep -nE 'applications\.easyApply\.enabled|applications\.excludeThirdParty|common\.thirdPartyPostings' "${DOCS[@]}"; then
   print -u2 -- "apply-policy: obsolete Easy Apply / third-party config gate remains"
   exit 1

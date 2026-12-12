@@ -312,7 +312,7 @@ def absence_scan_ok(info):
 
 # ---------------------------------------------------------------- report rows
 SKIP_SECTION = re.compile(
-    r"^(受阻|blocked|需要你回答|说明|notes|limitations|"
+    r"^(受阻|blocked|需要注册|needs registration|需要登录|需要你回答|说明|notes|limitations|"
     r"每个搜索词|结果|per-search|results|feed-sourced|feed-sourced jobs)",
     re.I,
 )

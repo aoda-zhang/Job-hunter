@@ -286,6 +286,24 @@ Only with at least one matching feed hiring post. Never write an empty section. 
 - Deduplicate against matched, review and existing feed rows. One job = one section.
 - Renumber `#` after merging.
 
+## 6b. Needs registration / login
+
+A dedicated section for vacancies whose only remaining obstacle is a portal account: registration, sign-in, SSO, or an email verification link. They are separated from ordinary blockers so the user can clear the account once and unlock every vacancy on that portal.
+
+```markdown
+## Needs registration / login
+
+| # | Company | Portal | What is needed | Link | Title | City | Source |
+|---|---|---|---|---|---|---|---|
+| 1 | Munich Re | SuccessFactors (career55.sapsf.eu) | Create account + confirm email | [Open](url) | AI Engineer Intern | Not specified | LinkedIn |
+```
+
+- Write it only when at least one such vacancy exists; never write an empty section.
+- `Portal` names the ATS and host. `What is needed` is one of `Create account`, `Confirm email link`, `Sign in`, `SSO (Google/LinkedIn)`, or a combination — the concrete action, not a generic "login".
+- These rows still carry `applyStatus: blocked` and full evidence in their `fields.json`; the section is a work list for the user, not a different outcome.
+- A vacancy whose account the agent created successfully but which then failed on another step belongs in the ordinary blocked table, not here.
+- Translation: translate the heading, the intro line and every column header into `common.preferredReportLanguage`; keep portal and ATS names as-is.
+
 ## 7. Needs manual review
 
 Only with entries. Use the matched table. In Notes, name the unknown check (title / keywords / work mode / employment type) and the concrete reason (JD did not load, too short, truncated, field not exposed). Group rows by source in `sources` order, then order them as in Matched jobs; start top-applicant rows' Notes with `Top applicant`. An unknown check never becomes a match or an exclusion. Review rows are never saved.

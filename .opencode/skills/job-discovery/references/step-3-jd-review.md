@@ -45,18 +45,7 @@ Disabled checks are skipped. Confirmed mismatch → `not_matched`, stop. Any `un
 
 **Third-party postings.** Confirmed third-party postings are displayed in the dedicated agency/third-party section when they pass the same active checks as direct postings. Poster type itself is never a rejection reason.
 
-## 3. Save matched postings
-
-Active only when `common.saveMatchedJobs` is `true`. Skipped entirely when it is `false` or absent.
-
-1. Immediately after a vacancy is classified `matched` — normal or confirmed agency/third-party — and **before** touching any Apply control, click that page's Save/bookmark control once.
-2. Save is unconditional: it does not depend on the apply form being fillable, on the form being submitted, or on the user ever applying. `review`, `excluded`, expired and skipped rows are never saved. A save controlled from the search-result card is never used.
-3. One click per vacancy. If the page already shows the saved state (`Saved` / `Gespeichert`, a filled bookmark icon), do not click — record `already saved`; never toggle an existing save off.
-4. Verify after the click: the control must read `Saved` (localized `Gespeichert`, `收藏` etc.). Only then record `saved`. If the click left the page unchanged, record `not saved: control did not respond`.
-5. Save only in the logged-in session you are already using. A login wall, account prompt or missing Save control is recorded as `not saved: login required` / `not saved: no save control` and the run continues — it is not a stop-all signal. Never create an account to save.
-6. Where the Save control sits is platform-specific: see `linkedin.md` §9 and `indeed.md` §10.
-
-## 4. Apply control
+## 3. Apply control
 
 Record `easyApply` (`yes` / `no` / `unknown`), `applyType` (`easy_apply` / `external` / `unknown`) and `coverLetter` (`yes` / `no` / `unknown`) for every inspected vacancy. They never affect classification. Set `coverLetterField` to `true` whenever any required or optional cover-letter upload/text field is present.
 
@@ -67,7 +56,7 @@ Record `easyApply` (`yes` / `no` / `unknown`), `applyType` (`easy_apply` / `exte
 
 The daily report carries only the short `Apply form` status, never a field table.
 
-## 5. Cover letters
+## 4. Cover letters
 
 When `common.isNeededCover` is `true`, draft a cover letter for **every matched vacancy** — one-click, external and confirmed agency/third-party rows — whether or not the form exposes a field. This setting controls generation, not whether the application is submitted in the current run.
 
@@ -82,13 +71,12 @@ When `common.isNeededCover` is `true`, draft a cover letter for **every matched 
 
 - **Letters are final before the report is written.** `report.md` is the last artifact of the discovery phase: write it only after every matched vacancy's letter is rendered and passes `check_letter.py` / `check_batch.py`. The scheduled wrapper starts the apply phase as soon as `report.md` carries its summary table, so a report written first lets apply reach a letter that is still being patched.
 
-## 6. Output
+## 5. Output
 
 - `matched` and `review` rows go to the report tables; `not_matched` goes to the excluded table. Every row that was inspected is recorded in this run's report and audit only.
 - An email option (`applyEmail`) is recorded in the report Notes in `common.preferredReportLanguage`, including the exact address and required materials; it does not change the apply decision. The normal apply control/channel is still used.
 - Record `jdLanguage` (`English` / `German` / `Other` / `Unknown`) for every inspected vacancy. It never changes the match verdict or the application order, but it does decide the cover letter language.
 - Record `posterType` for every inspected vacancy; record `business` only from an explicit JD statement. For `third_party`, the client goes in Notes.
-- Record the `saved` state (`saved` / `already saved` / `not saved: <reason>`) in the job audit; review and excluded rows are never saved.
 - Read the top-applicant marker only when the platform reference defines it and the config enables it (LinkedIn: `platforms.LinkedIn.premium`). It orders rows and is never a check.
 - Never score fit, never filter on years, salary, visa, industry, architecture or company size. Record only page facts.
 
