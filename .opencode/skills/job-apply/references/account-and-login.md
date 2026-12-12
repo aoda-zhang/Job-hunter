@@ -1,6 +1,6 @@
 # Account creation and login
 
-Load only when an employer/ATS page presents a login, registration, SSO, email-verification, or guest-entry screen. These are the authoritative account-handling rules.
+Load when a platform one-click flow presents a login, registration, SSO, email-verification, or guest-entry screen, or when an employer/ATS form presents one while `applications.externalApply` is `true`. When `externalApply` is `false`, employer/ATS forms remain read-only and this account procedure does not apply.
 
 - **Account creation and sign-in are allowed.** The user's standing instruction is to complete the application even when a portal demands an account (`applications.accountCreation.enabled: true`). Register with `applications.accountCreation.email` and `applications.accountCreation.password` (fall back to `applicant.email` when the block is absent), sign in with the same credentials when an account already exists, accept the portal's privacy/terms consent, and continue the form. Do not record `registration required` for a login or sign-up wall: complete it.
   - Only these two steps are handed back to the user: an **email verification link/code** that must arrive in their inbox (`emailVerification: "handoff"`) and a **CAPTCHA/2FA challenge** (`captcha: "handoff"`). Use `browse.handoff` once with the exact action, wait for `continued`, then re-read the page and finish the application.
