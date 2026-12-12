@@ -475,7 +475,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011, JH-012, JH-072 and JH-074 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-064 confirmed; JH-065 is a conditional shared-lock constraint, not an active issue under the user's current schedule; JH-050 and JH-066 record the user's intentional rolling job-audit dedupe and manual catch-up workflow, not implementation defects; Potential JH-P01 (combined-run report preservation) requires reproduction; verify remaining phase isolation and failure paths |
-| JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
+| JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and JH-075 undefined `excludeWords` contract confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023–JH-046 and JH-071 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | In progress: preserve IDs, status semantics, report shape, dedupe and traceability; JH-068–JH-070 record publisher privacy-boundary and desktop-copy scope gaps |
 | JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | In progress: feed paths are disabled by default and isolated from normal job discovery; JH-067 confirms a stale `job-index.json` lookup in Feed Jobs; complete remaining enabled-path and report-ownership checks |
@@ -1056,6 +1056,18 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change the user's configured search scope, matching rules or platform-specific filter mappings.
 - Acceptance: Fixtures cover 24-hour / Full-time, 48-hour / Full-time, 7-day / multiple employment types, empty employment types and a lookback above the platform's date-filter range; the expected active pills follow config exactly.
 
+### JH-075 — Title-filter references use an undefined `excludeWords` config key
+
+- Status: Confirmed configuration-contract gap on current main.
+- Evidence:
+  - `.opencode/skills/job-discovery/references/step-2-merge-filter.md` uses `common.jobTitles.excludeWords` in both the shallow title filter and `earlyStrictMatch` behavior.
+  - `.opencode/skills/job-discovery/references/step-3-jd-review.md` also uses `jobTitles.excludeWords` as a strict title mismatch condition.
+  - `.opencode/skills/job-discovery/SKILL.md`, `job-hunter.config.example.json` and the README's config reference do not define or document `excludeWords`; they document `include`, `shallowExclude` and `earlyStrictMatch` instead.
+- Risk: It is unclear whether Lead / Staff / Principal and related title exclusions are a configurable set, a hardcoded default, or an optional field. A missing key can silently disable the intended gate or cause the agent to apply an undocumented hardcoded interpretation.
+- Direction: Choose one explicit contract: either define `excludeWords` with documented defaults and add it to the example/config validation, or make the exclusion list a fixed rule owned by the stage reference and remove the nonexistent config-key references. Do not silently mix both models.
+- Non-goals: Do not change the user's accepted role family or broaden/narrow title matching as part of this audit finding.
+- Acceptance: The active Skill, stage references, example config, README and config validator agree on whether excluded seniority/role words are configurable; tests cover both the default and any configured override.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1138,6 +1150,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Audited the opt-in LinkedIn feed workflows and their references: recorded JH-067 because Feed Jobs still reads the retired `reports/job-index.json` despite the active audit contract forbidding that lookup. |
 | 2026-12-12 | Compared Step 1's `appliedOn` wording with the active previous-run audit / today's application-log sources: recorded JH-072 because the stage reference still implies a legacy field without naming a valid source. |
 | 2026-12-12 | Compared generic Step 1 LinkedIn filter checks with config-driven platform mapping: recorded JH-074 because the reference hardcodes `Past 24 hours` and `Full-time` regardless of configured lookback and employment-type subset. |
+| 2026-12-12 | Compared title-filter references with the example config and top-level Skill: recorded JH-075 because the stage references consume `jobTitles.excludeWords`, but no active config contract or tracked example defines it. |
 | 2026-12-12 | Compared report-publisher pruning with the private application-log policy: recorded JH-068 because the publisher's broad Markdown allowlist preserves any existing `reports/applications/*.md` files in the remote repo. |
 | 2026-12-12 | Compared Desktop-copy implementation with trace-audit outputs: recorded JH-069 because the recursive copy loop includes non-hidden `audit/trace.json`, `audit/retry.json` and `audit/trace.txt`, beyond the documented report-artifact scope. |
 | 2026-12-12 | Traced fields.json contents from Apply form answers to report publishing: recorded JH-070 because applicant-provided values can be copied to the configured report remote without redaction. |
