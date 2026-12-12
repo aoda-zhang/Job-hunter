@@ -1129,16 +1129,18 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not add tests for lifetime Submitted-history dedupe or automatic interrupted-run recovery; preserve the user-approved previous-run-only audit policy.
 - Acceptance: Each critical script has deterministic positive and negative fixtures; privacy tests use synthetic personal data; the CI gate fails on any fixture failure and reports the affected script / case.
 
-### JH-083 — Plugin README links and setup example reference moved directories
+### JH-083 — Plugin and Skill documentation contains broken paths
 
 - Status: Confirmed broken documentation paths on current main.
 - Evidence:
   - `.opencode/plugins/README.md` links to `./free-model-filter`, `./coding-model-filter` and `./context-window-filter`, and its setup example registers those paths under `./plugins/`.
   - The tracked tree contains those three plugin directories only under `.opencode/plugins-disabled/`; they do not exist under `.opencode/plugins/`. Only `auto-model-switch` remains in the active plugin directory.
   - The README still describes four active plugins and presents the moved plugins in its active load-order example without explaining that they are disabled.
+  - `README.en.md` refers to `linkedin-feed-jobs/SKILL.md` without the `.opencode/skills/` prefix, so the path does not resolve from the repository root.
+  - `.opencode/agents/job-hunter.md` tells the agent to run `scripts/render.py` without the cover-letter Skill's directory prefix; the actual script is `.opencode/skills/cover-letter/scripts/render.py`.
 - Risk: Following the README produces broken relative links and a plugin configuration that points to missing directories; readers may believe disabled plugins are active.
-- Direction: Align the plugin README with the tracked layout. Either document the three plugins explicitly as disabled and link to `../plugins-disabled/...`, or restore them to the active plugin directory only if they are intended to be enabled. Keep the setup example limited to active paths.
-- Acceptance: Every relative plugin link resolves in the repository; the setup example references only existing active plugin directories; disabled plugin status is explicit.
+- Direction: Align every path with the tracked layout. Document disabled plugins with correct `../plugins-disabled/...` links and keep active setup examples limited to existing directories; use the full `.opencode/skills/...` path for the feed Skill and cover-letter renderer.
+- Acceptance: Every documented plugin / Skill / script path resolves in the repository; setup examples reference only existing active plugin directories; disabled plugin status is explicit.
 
 ### JH-084 — Configured application answers are missing from the deterministic filler
 
