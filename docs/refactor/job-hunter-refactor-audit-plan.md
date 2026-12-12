@@ -1037,8 +1037,8 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Status: Confirmed stale / ambiguous deduplication instruction on current main.
 - Evidence:
   - `.opencode/skills/job-discovery/SKILL.md` §2 defines the active applied set as rows in today's `reports/applications/YYYY-MM-DD.md`, keyed by normalized company + title + city.
-  - `job-discovery/references/job-index-and-audit.md` explicitly retires `reports/job-index.json` and limits normal cross-run dedupe to the previous job-search run's `job-audit.md` plus today's applications log.
-  - `.opencode/skills/job-discovery/references/step-1-collect.md` §4 nevertheless says cards “with `appliedOn` set” are skipped, without defining an active source for that field.
+  - `job-discovery/references/job-index-and-audit.md` explicitly retires `reports/job-index.json` and limits normal cross-run dedupe to the previous job-search run's `job-audit.md` plus today's applications log. Its application-log schema uses the columns `Status` and `Applied at`, not an `appliedOn` field.
+  - `job-apply/SKILL.md` uses `appliedOn` as per-vacancy `fields.json` metadata, while `.opencode/skills/job-discovery/references/step-1-collect.md` §4 says cards “with `appliedOn` set” are skipped without specifying whether it means that per-vacancy metadata, the retired index, or the applications log. README also describes the application log as storing `appliedOn`, which does not match the documented table schema.
 - Risk: The stage reference can be interpreted as requiring a lookup in the retired job index or in an unspecified per-vacancy record, contradicting the authoritative skip-source contract.
 - Direction: Replace the `appliedOn` phrase with the explicit active rule: skip only keys in the previous-run audit set or today's applications log; keep cross-source skips tied to today's log. Do not add a new historical lookup.
 - Non-goals: Do not expand the rolling previous-run window or add automatic interrupted-run recovery.
