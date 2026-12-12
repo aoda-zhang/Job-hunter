@@ -367,18 +367,18 @@ Review every instruction change for behavioral completeness and unnecessary word
 ### JH-024 — Select fallback can choose an unrelated answer
 
 - Status: Confirmed on current main.
-- Evidence: `.opencode/scripts/form-fill.js` first selects by the configured label, but on failure retries with `selectOption({ index: 1 })` (lines 200–210), without checking the option's meaning.
+- Evidence: `.opencode/scripts/form-fill.js` first selects by the configured label, but on failure retries with `selectOption({ index: 1 })`, without checking the option's meaning. This is the same code path described in the later duplicate JH-089; it is one defect, not two.
 - Risk: A failed exact match can silently select an unrelated option and submit an incorrect candidate answer.
-- Direction: Remove positional fallback. Match only an exact or explicitly approved equivalent option; otherwise report the field as skipped/blocked for review.
+- Direction: Remove positional fallback. Match only an exact or explicitly approved equivalent option; otherwise leave the field unchanged, report it as skipped/unresolved, and block submission when the field is required. Verify the selected option text/value against the intended answer before reporting success.
 - Non-goals: Do not broaden fuzzy matching or invent an answer when the configured value is unavailable.
 - Acceptance: Tests prove exact matches are selected, approved equivalents are selected only under explicit mapping, and unmatched values leave the control unchanged with a clear failure result.
 
 ### JH-025 — Upload helper can attach a file to the wrong upload field
 
 - Status: Confirmed on current main.
-- Evidence: `.opencode/scripts/form-upload.sh` accepts a label regex and uses it only to click a matching visible control. Its subsequent picker selects the first visible `input[type=file]` (or the first input when none is visible), without associating that input with the requested CV or Cover Letter field. The Apply workflow requires uploading both documents when both fields are present.
+- Evidence: `.opencode/scripts/form-upload.sh` accepts a label regex and uses it only to click a matching visible control. Its subsequent picker selects the first visible `input[type=file]` (or the first input when none is visible), without associating that input with the requested CV or Cover Letter field. Its verification reports success when any file input has a file, rather than checking that the intended input contains the requested filename. This is the same root cause as the later duplicate JH-092. The Apply workflow requires uploading both documents when both fields are present.
 - Risk: On forms with multiple document fields, the helper can attach a CV to the Cover Letter field or vice versa, while its page-wide verification can report success because any file input contains a file.
-- Direction: Resolve the file input belonging to the requested upload control/field, pass an explicit field identity through selection and verification, and fail closed when the association is ambiguous.
+- Direction: Resolve the file input belonging to the requested upload control/field using its label/for relationship, owning form and nearest upload container. Pass an explicit field identity through selection and verification; verify the intended input specifically contains the requested filename; fail closed when the association is ambiguous.
 - Non-goals: Do not change which documents are required, their source paths, or the submit policy.
 - Acceptance: A fixture with separate CV and Cover Letter controls proves each file is attached to its matching input; ambiguous or unmatched controls leave all inputs unchanged and return a clear failure.
 
@@ -412,16 +412,16 @@ Review every instruction change for behavioral completeness and unnecessary word
 ### JH-029 — Filler under-reports label-marked required fields
 
 - Status: Confirmed on current main.
-- Evidence: `.opencode/scripts/form-scan.js` treats an asterisk and required-language markers in the field label as required. `.opencode/scripts/form-fill.js` sets `required` only from the DOM `required` property or `aria-required="true"`, then builds its `unmappedRequired` output from that narrower flag.
+- Evidence: `.opencode/scripts/form-scan.js` treats an asterisk and required-language markers in the field label as required. `.opencode/scripts/form-fill.js` sets `required` only from the DOM `required` property or `aria-required="true"`, then builds its `unmappedRequired` output from that narrower flag. The scanner/filler mismatch later recorded as JH-095 is the same detection defect and is consolidated here.
 - Risk: A required field marked only in its visible label can be omitted from the filler's `unmappedRequired` report, so downstream handling that relies on the final fill result can miss a submission blocker.
-- Direction: Share one required-field detection rule between scan and fill, including visible label markers, and keep the reported required state consistent across both outputs.
+- Direction: Share one required-field detection rule between scan and fill, including visible label markers, and keep the reported required state consistent across both outputs. Preserve the source of the required signal (native attribute, ARIA or the field's own associated label); do not infer requiredness from generic ancestor text.
 - Non-goals: Do not infer that every asterisk anywhere in a container marks the field required; use the field's own associated label and explicit required attributes.
 - Acceptance: Fixtures cover native `required`, `aria-required`, asterisk labels and localized required markers; scanner and filler report identical required status and never omit an unmapped required field.
 
 ### JH-030 — Filler omits required fields with missing configured values from unmappedRequired
 
 - Status: Confirmed on current main.
-- Evidence: In `.opencode/scripts/form-fill.js`, `fillOne` adds a required field with an empty profile value to `skipped` with reason `config has no <key>`. The final `unmappedRequired` array is built only from required fields for which `keyOf(f)` returns no mapping. Therefore, a required field with a recognized key but no configured answer is absent from `unmappedRequired`.
+- Evidence: In `.opencode/scripts/form-fill.js`, `fillOne` adds a required field with an empty profile value to `skipped` with reason `config has no <key>`. The final `unmappedRequired` array is built only from required fields for which `keyOf(f)` returns no mapping. Therefore, a required field with a recognized key but no configured answer is absent from `unmappedRequired`. This is a separate downstream blocker-list defect from JH-029's requiredness detection mismatch; JH-095 duplicated the scanner/filler detection portion of JH-029 and did not establish a third root cause.
 - Risk: Downstream handling that checks `unmappedRequired` can miss required questions that have no candidate answer, even though the field was not filled.
 - Direction: Build the required-field blocker list from actual fill outcomes and include both unmapped labels and mapped fields whose configured values are missing or whose fill attempt failed. Preserve a clear reason for each blocker.
 - Non-goals: Do not fabricate answers or treat an unsuccessful fill as complete merely because a mapping key exists.
@@ -491,7 +491,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Static source review complete: JH-016 and JH-076–JH-079 are current-main findings; JH-014, JH-015 and JH-017 are historical PR #14-only findings, not implementation candidates; regression fixtures remain in A08 |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | Static source review complete: JH-048, JH-049 and JH-052–JH-064 recorded; JH-059 is conditional on overlapping runs; JH-064 applies only to combined-source wrapper invocations, not normal source-specific schedules; JH-P01 is superseded by JH-064; JH-065 is not a current defect; JH-050 / JH-066 are user-confirmed behavior; runtime reproductions remain in A08 |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Static inventory complete: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and missing central schema, JH-075 missing `excludeWords` contract; config validation fixtures remain in A08 |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Static source review complete: JH-020, JH-021, JH-023–JH-046, JH-071, JH-084, JH-089, JH-092, JH-093 and JH-095 recorded; regression fixtures remain in A08 |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Static source review complete: JH-020, JH-021, JH-023–JH-046, JH-071, JH-084, JH-093 recorded; JH-089 consolidated into JH-024, JH-092 into JH-025, and JH-095 into JH-029 / JH-030; regression fixtures remain in A08 |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Static source review complete: JH-063 and JH-068–JH-070 recorded alongside existing status / identity / coverage findings; regression and remote-visibility checks remain in A08 |
 | JH-A07 | Feed feature removal | Feed scripts, Skills, references, config, launchd scheduling, report outputs and README sections | User decision: remove the entire optional LinkedIn Feed feature set; do not repair, retain, test or re-enable it. Removal scope is recorded below; verify no feed-only references or scheduler artifacts remain after implementation |
 
@@ -1234,9 +1234,9 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: Every documented schedule key exists in the example config and is consumed by the scheduler; the German FAQ accurately distinguishes LinkedIn and Indeed.
 
 
-### JH-089 — Form filler selects an arbitrary dropdown option when the configured value does not match
+### JH-089 — Withdrawn as duplicate; consolidated into existing findings
 
-- Status: Confirmed on current main.
+- Status: Withdrawn during duplicate review on 2026-12-12; no independent defect remains under this ID.
 - Evidence:
   - `.opencode/scripts/form-fill.js` states that it must never guess and that fields without a rule are reported, not filled.
   - For every `SELECT` field, the script first calls `selectOption({ label: val })`. If that exact label lookup fails for any reason, its catch handler unconditionally calls `selectOption({ index: 1 })`.
@@ -1276,9 +1276,9 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) Changing context limit with IDs unchanged recomputes rank and default; (2) changing name/reasoning/output metadata recomputes the relevant ranking/tie-break; (3) an unchanged inventory does not reload repeatedly; (4) fallback order matches the refreshed ranking.
 
 
-### JH-092 — Upload helper can attach a file to the wrong file input
+### JH-092 — Withdrawn as duplicate; consolidated into existing findings
 
-- Status: Confirmed form-targeting and verification gap on current main; a multi-file-field browser fixture remains outstanding.
+- Status: Withdrawn during duplicate review on 2026-12-12; no independent defect remains under this ID.
 - Evidence:
   - `.opencode/scripts/form-upload.sh` first clicks a visible upload control whose text matches the supplied label regex.
   - Its separate `PICK` step then selects the first visible `input[type=file]`, or the first file input when none is visible. It does not associate that input with the control just clicked, its label, its form or its container.
@@ -1317,9 +1317,9 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) Unloading before each scheduled delay prevents the old callback from listing or reloading models; (2) active plugin instances still run each delayed check; (3) a rejected delayed reload is handled without an unhandled promise rejection; (4) cleanup remains safe when called more than once.
 
 
-### JH-095 — Form scanner and filler disagree on required-field detection
+### JH-095 — Withdrawn as duplicate; consolidated into existing findings
 
-- Status: Confirmed static contract mismatch on current main; browser fixture remains outstanding.
+- Status: Withdrawn during duplicate review on 2026-12-12; no independent defect remains under this ID.
 - Evidence:
   - `.opencode/scripts/form-scan.js` marks a field required when the native `required` attribute is set, `aria-required="true"` is present, or its discovered label contains an asterisk / required marker (including English, German and French variants).
   - `.opencode/scripts/form-fill.js` builds its own field inventory but sets `required` only from the native `required` property or `aria-required="true"`; it does not apply the scanner's label-marker rule.
@@ -1515,3 +1515,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 
 | 2026-12-12 | Revalidated JH-A07 against the recursive current-main tree and source files: Feed runner, both Feed Skills/references, config keys, LaunchAgent generation, report-format section, scheduler / Agent / README instructions and report-expiry handling remain tracked. Removal is still outstanding; these are explicit deletion targets, not fixes to retain. Repaired the activity-log newline encoding so entries render as separate Markdown rows. |
 | 2026-12-12 | Compared the scanner's required-field detector with the filler inventory: recorded JH-095 because the scanner honors label asterisks / required markers but the filler only checks native and ARIA required attributes, so a visually required empty field may not be reported as unresolved by the filler. Static source comparison; browser fixtures remain outstanding. |
+| 2026-12-12 | Duplicate review of the newly added findings found three overlaps: JH-089 duplicates JH-024 (same SELECT index-1 fallback); JH-092 duplicates JH-025 (same first-file-input targeting and page-wide verification); JH-095 duplicates JH-029's scanner/filler requiredness mismatch and overlaps JH-030's unresolved-required reporting. Consolidated the actionable details into JH-024, JH-025, JH-029 and JH-030; retained the old IDs as explicitly withdrawn audit history rather than independent defects. JH-093 remains distinct from JH-021 because it concerns calendar-month arithmetic, not an invented default notice period.
