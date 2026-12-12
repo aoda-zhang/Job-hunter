@@ -81,3 +81,14 @@ When `common.isNeededCover` is `true`, draft a cover letter for **every matched 
 - Never score fit, never filter on years, salary, visa, industry, architecture or company size. Record only page facts.
 
 Report structure and columns: `daily-report-format.md`.
+
+
+## Finalize the job-audit integrity marker
+
+After every vacancy has its final status / reason and the per-title / merged counts are reconciled, append exactly one final non-empty line to `job-audit.md`:
+
+```markdown
+<!-- JOB_AUDIT_COMPLETE run_id=<JOB_HUNTER_RUN_STAMP> titles=<N> cards=<N> unique=<N> -->
+```
+
+Use the current run stamp and counts from the completed tables. Never add the marker before all rows are finalized. Do not edit or append anything after the marker. A zero-card run still needs the per-title rows, an empty merged list, zero counts and the marker.

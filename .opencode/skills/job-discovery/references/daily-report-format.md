@@ -135,7 +135,15 @@ Mandatory in every run, but written to `<run>/job-audit.md`, never into `report.
 This run: 2 search titles · 324 cards · 228 unique · 18 removed by shallow filter · 210 sent to JD review
 ```
 
-Translate headings and status values into `common.preferredReportLanguage`; keep company, title and URL unchanged.
+For `job-audit.md`, keep the two table headers and the counts line in English exactly as specified; translate status / reason values and other prose into `common.preferredReportLanguage`. Keep company, title and URL unchanged.
+
+**Completion marker — required only after step 3.** After every merged-list row has its final status / reason and the counts line is reconciled, append this exact machine-readable marker as the final non-empty line of `job-audit.md`:
+
+```markdown
+<!-- JOB_AUDIT_COMPLETE run_id=<JOB_HUNTER_RUN_STAMP> titles=<N> cards=<N> unique=<N> -->
+```
+
+Use the actual `JOB_HUNTER_RUN_STAMP` and numeric counts from the two tables. Do not write the marker during step 1. A valid zero-card audit still has one per-title row per configured search title with zero Cards, a header-only merged list, zero counts, and the completion marker.
 
 ## 3. Run summary
 

@@ -85,4 +85,4 @@ Finish with the counts line:
 This run: 2 search titles · 324 cards · 228 unique · 228 sent to JD review
 ```
 
-Then move to `step-2-merge-filter.md`.
+This file is provisional after step 1. **Do not add the `JOB_AUDIT_COMPLETE` marker yet**; step 2 and step 3 still update the merged-list statuses. Then move to `step-2-merge-filter.md`.
