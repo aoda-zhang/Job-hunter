@@ -828,7 +828,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 ### JH-048 — Skipped source phases still execute the source lifecycle
 
-- Status: Confirmed on current main. Fix PR: [#31](https://github.com/aoda-zhang/Job-hunter/pull/31) guards the complete source lifecycle and is stacked on PR #30; source-selection runtime fixtures remain outstanding.
+- Status: Confirmed on current main. Fix PR: [#31](https://github.com/aoda-zhang/Job-hunter/pull/31) guards the complete source lifecycle and is stacked on PR #30; PR #31 adds the source-selection fixture; macOS execution remains pending.
 - Evidence:
   - `.opencode/scripts/apply-schedule.sh` creates separate LinkedIn and Indeed launchd jobs, setting `JOB_HUNTER_PHASES=linkedin` or `indeed`.
   - In `.opencode/scripts/daily-run.sh`, `run_phase()` returns success when a source is not selected, but the caller does not guard the rest of that source lifecycle.
