@@ -497,10 +497,11 @@ These areas were identified as needing further inspection. They are not declared
 - Status: Potential; global / user-level OpenCode agent configuration has not been inspected.
 - Evidence:
   - `.opencode/opencode.json` sets `default_agent` to `orchestrator`.
-  - The tracked `.opencode/agents/orchestrator.md` path returns not found; the tracked Primary Agent is `.opencode/agents/job-hunter.md`.
-  - `.opencode/scripts/daily-run.sh` explicitly invokes `opencode run --agent job-hunter`, so the scheduled wrapper does not depend on the repository default.
-- Risk: Interactive OpenCode sessions launched in the repository may select an agent that is not available in the repository, unless it is supplied by a global/user-level configuration.
-- Required verification: Check the actual OpenCode agent resolution in the user's runtime and determine whether `orchestrator` is a built-in or globally installed agent. Test an interactive invocation with the repository config and confirm the selected agent.
+  - The tracked `.opencode/agents` directory contains `job-hunter.md` but no `orchestrator.md`.
+  - `.opencode/scripts/daily-run.sh` and `.opencode/scripts/feed-review-run.sh` explicitly invoke `opencode run --agent job-hunter`; scheduled job-search and feed entrypoints therefore do not depend on the repository default.
+  - `README.md` instructs users to select the `Job Hunter` primary agent in the OpenCode UI.
+- Risk: The documented interactive entrypoint may still work because `orchestrator` could be supplied by a built-in or global/user-level agent. The repository alone cannot establish that dependency, so a missing local file is not proof of a runtime failure.
+- Required verification: Check agent resolution in the user's actual OpenCode runtime and determine whether `orchestrator` is built-in or globally installed. Test opening the repository without manually selecting an agent, then confirm the active agent and that the README's explicit Job Hunter selection works.
 - Do not change `default_agent` until the runtime dependency and intended interactive entrypoint are confirmed.
 
 ## 5. Proposed implementation PR sequence
