@@ -54,6 +54,21 @@ Each finding must be labelled:
 
 Never describe a potential issue as a confirmed bug. Never claim runtime validation when only static inspection was performed.
 
+## 2.4 Writing standard — concise by default
+
+All Agent, Skill, Reference, config-description and project-documentation text must be simple, direct and non-repetitive.
+
+- State each rule once, in its authoritative location.
+- Prefer short imperative sentences and concrete conditions.
+- Remove introductions, repeated explanations, generic reminders and examples that add no new behavior.
+- Keep only information needed to make a decision or execute a step.
+- Preserve exact constraints, exceptions, safety gates, failure handling and acceptance criteria; brevity must not weaken behavior.
+- Load detailed instructions only at the workflow stage that needs them.
+
+For audit findings, use: **problem → evidence → impact → required change → test**. Keep evidence to the minimum needed to reproduce the issue. Do not repeat the same fact across sections.
+
+Review every instruction change for behavioral completeness and unnecessary wording. Smaller files or fewer tokens alone do not prove better instructions.
+
 ## 3. Confirmed findings from the initial P0 inspection
 
 ### JH-001 — Primary Agent contains duplicated workflow-specific instructions
@@ -486,3 +501,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared the config example and README against active Discovery / Apply / Indeed instructions; recorded JH-019 for stale or unsupported settings and mismatched documentation. |
 | 2026-12-12 | Audited form-fill.sh / form-fill.js against the candidate-data rules; recorded JH-020 (hardcoded China and unsafe phone-prefix stripping) and JH-021 (fabricated personal answers). |
 | 2026-12-12 | Reviewed the current-main repository test tree and open PR validation statements; recorded JH-022 because regression tests are concentrated on the Apply coverage gate and most critical workflows lack automated coverage. |
+| 2026-12-12 | Added a concise-writing standard: short, direct, non-repetitive instructions with one authoritative rule location; preserve all behavior and safety constraints. |
