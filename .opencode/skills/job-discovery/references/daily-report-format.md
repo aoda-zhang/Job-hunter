@@ -240,6 +240,7 @@ A single top-level section, always immediately before the excluded table (sectio
 
 | # | Company | Notes | Apply form | Link | Business | Title | City | JD language | Matched keywords | Source |
 |---|---|---|---|---|---|---|---|---|---|---|
+```
 
 - Heading: `Submitted` (translated in the report language).
 - Only matched rows whose application was submitted (`applyStatus: "submitted"` / `appliedOn` set, `Apply form` = `Submitted`); excluded and review rows never appear here.
