@@ -654,6 +654,54 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-044 | Fail closed when independent trace audit is unavailable | Do not treat an unavailable trace audit as a non-triggered successful audit |
 | JH-045 | Enforce trace-audit retry completion | Do not let the coverage gate erase a failed or incomplete retry of audit-flagged blocked rows |
 | JH-046 | Exclude manual-review candidates from trace-audit metrics | Keep unresolved review candidates out of the blocked-rate denominator and matched count |
+| JH-047 | No implementation | Withdrawn after user clarification; do not implement the original global-stop behavior |
+| JH-048 | Scheduler source-lifecycle isolation | A skipped source must not resolve reports, start Apply, audit, retry, publish or copy |
+| JH-049 | Platform-scoped trust halts | A platform halt must not suppress the independent platform |
+| JH-050 | No implementation | Preserve previous-run `job-audit.md` dedupe; clarify README wording only |
+| JH-051 | Scheduler regression tests | Test source isolation and platform halt behavior independently |
+| JH-052 | Pending bot-check retry state | Retry pending third-party bot-checks before treating Blocked as terminal |
+| JH-053 | No-open skip timestamp contract | Distinguish decision-time skip metadata from actual application-attempt timestamps |
+| JH-054 | Coverage section allowlist | Include Needs registration / login rows in matched-vacancy coverage |
+| JH-055 | Stable per-vacancy artifact identity | Prevent same-company / same-title postings with distinct IDs from sharing folders or trace evidence |
+| JH-056 | Cover-letter vacancy binding | Bind saved JD and generated letter to the exact canonical posting identity |
+| JH-057 | Cross-source duplicate exclusion | Ensure mirrored postings cannot enter Apply twice when they represent one vacancy |
+| JH-058 | Multi-city vacancy identity policy | Keep distinct postings separate; collapse city variants only when canonical identity proves they are one vacancy |
+| JH-059 | No implementation under current schedule | Conditional lock race; retain the simple guard and revisit only if overlapping runs become real |
+| JH-060 | Scheduler run-folder propagation | Pass the collision-suffixed run folder consistently from Discovery to Apply |
+| JH-061 | Discovery transport recovery | Align LinkedIn and Indeed recovery when the CLI exits but the server session completes |
+| JH-062 | Discovery readiness validation | Require a complete, valid report before treating Discovery as successful |
+| JH-063 | Previous-run audit integrity | Reject incomplete `job-audit.md` artifacts as authoritative dedupe data |
+| JH-064 | Combined-source report ownership | Define a single writer or explicit merge for combined-source invocations; conditional path only |
+| JH-065 | No implementation under current schedule | Preserve the lock's visible refusal behavior; no queue or scheduler redesign |
+| JH-066 | No implementation | Preserve manual catch-up for interrupted Apply work |
+| JH-067 | Feed feature removal PR | Delete all Feed scripts, Skills, config, schedules, outputs, docs and test references |
+| JH-068 | Publisher private-path exclusion | Remove private application logs and run data from report remotes |
+| JH-069 | Desktop report artifact allowlist | Copy only intended report deliverables, not internal trace files |
+| JH-070 | Published applicant-data minimization | Keep raw `fields.json` local; publish only sanitized non-sensitive data |
+| JH-071 | Citizenship / nationality mapping | Map country-of-citizenship fields from the configured citizenship list |
+| JH-072 | Discovery dedupe source clarification | Remove undefined `appliedOn` references; use only approved active sources |
+| JH-074 | Config-driven LinkedIn filter verification | Derive active-filter checks from effective configuration |
+| JH-075 | Config contract for `excludeWords` | Add the key to the tracked config contract or remove unsupported references |
+| JH-076 | Full-stack JD-grounded alignment | Require only technologies actually grounded in the target JD |
+| JH-077 | P3 word-budget enforcement | Enforce language-specific P3 boundaries in the automated checker |
+| JH-078 | P3 target-company validation | Require the correct target company in P3 |
+| JH-079 | Batch validation exit status | Make unreadable cover-letter inputs fail the batch command |
+| JH-082 | Form / Cover Letter / report regression fixtures | Add behavior-level fixtures for uncovered critical pipelines |
+| JH-083 | Plugin documentation path cleanup | Correct stale disabled-plugin paths and active-plugin claims |
+| JH-084 | Deterministic configured-answer mapping | Implement supported configured form answers and align scanner/filler identity |
+| JH-085 | OpenCode Session API conformance | Remove undocumented session-method probes and use documented APIs only |
+| JH-086 | No implementation | Withdrawn after official V2 transform contract check |
+| JH-087 | README scheduler model | Describe separate LinkedIn and Indeed scheduled invocations accurately |
+| JH-088 | German README schedule keys | Document the actual source-specific schedule settings |
+| JH-089 | No implementation | Withdrawn as duplicate of JH-024 |
+| JH-090 | OpenCode model-transform startup refresh | Reload once after initial ranking cache population |
+| JH-091 | OpenCode ranking-cache invalidation | Fingerprint all ranking inputs, not only provider/model IDs |
+| JH-092 | No implementation | Withdrawn as duplicate of JH-025 |
+| JH-093 | Calendar-aware notice-period arithmetic | Add calendar months with an explicit end-of-month rule |
+| JH-094 | OpenCode plugin timer cleanup | Cancel delayed model-refresh timers on plugin unload |
+| JH-095 | No implementation | Withdrawn as duplicate of JH-029 / JH-030 |
+| JH-096 | Regression-harness filesystem isolation | Run fixtures under isolated temporary paths; preserve pre-existing report data |
+| JH-P02 | Project default-agent self-containment | Select a tracked primary agent or track the intended orchestrator; verify in a clean environment |
 
 ### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
 
@@ -1340,6 +1388,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 
 | Date | Change |
 |---|---|
+| 2026-12-12 | Extended the baseline review matrix beyond JH-046 to cover the later findings, withdrawn / intentional dispositions, and JH-P02 so every recorded audit item has an implementation destination or explicit no-implementation decision. |
 | 2026-12-12 | Inspected the only tracked regression harness and recorded JH-096: it deletes a fixed-date reports directory and truncates the matching application log before / after tests without preserving pre-existing data. Static source confirmation; sentinel-preservation fixture remains outstanding. |
 | 2026-12-12 | Refreshed A11 against the current official OpenCode Config / Agents / Skills / Plugins / V2 server-plugin docs and live config schema. Confirmed `experimental.todo` and the local plugin package/options shape are documented; confirmed default-agent fallback requirements (JH-P02), documented session methods (JH-085), transform reload contract (JH-090), and cleanup hook contract (JH-094). The current transform-order docs corroborate JH-086's withdrawn disposition. This remains static documentation/schema review, not a local CLI or SDK validation. |
 | 2026-12-12 | Cross-checked the early config findings and withdrew JH-006 as a duplicate of JH-010. The stale `applications.requireNoAccount` key is retained in JH-010's evidence so account-creation defaults, credentials and fallback behavior are fixed under one contract. |
