@@ -55,7 +55,7 @@ while [[ "$DEST" == ./* ]]; do
   DEST="${DEST#./}"
 done
 while [[ "$DEST" == *//* ]]; do
-  DEST="${DEST//\\/\\//\\/}"
+  DEST="$(print -r -- "$DEST" | sed 's#//#/#g')"
 done
 
 # Keep every write inside the report cache.
