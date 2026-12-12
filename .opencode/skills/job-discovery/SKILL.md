@@ -36,7 +36,7 @@ Schedules decide only which platforms run; they do not change queries, filters, 
 
 ## 2. Prepare once
 
-Before the first platform, read `references/job-index-and-audit.md` and build the previous-run and today's-applied sets exactly as defined there. That file is the single source of truth for deduplication and application-log rules. Do not read or write legacy `reports/job-index.json`.
+Before the first platform, read `references/dedupe.md` and build the previous-run and today's-applied sets exactly as defined there. Do not read or write legacy `reports/job-index.json`.
 
 ## 3. Execute the three steps in order
 
@@ -60,7 +60,7 @@ Finish collecting every selected source before Step 2. Step 3 opens only rows ma
 ## 5. Finish and hand off
 
 1. Write this run's report using `references/daily-report-format.md`. Keep `job-audit.md` separate from `report.md`.
-2. Record attempted applications in `reports/applications/YYYY-MM-DD.md` and append the Discovery run audit to `reports/runs/YYYY-MM-DD.jsonl`, following `references/job-index-and-audit.md`. Use actual timestamps; never pre-fill `finishedAt`.
+2. When recording an application, read `references/application-log.md` and update `reports/applications/YYYY-MM-DD.md`. When appending the Discovery run audit, read `references/run-audit.md` and update `reports/runs/YYYY-MM-DD.jsonl`. Use actual timestamps; never pre-fill `finishedAt`.
 3. **Split scheduled run:** when `JOB_HUNTER_PHASE=discovery`, do not load `job-apply`, fill, upload, submit or publish. Finish Discovery artifacts and configured cover letters, then stop. Apply runs in a fresh session.
 4. **Apply phase:** when `JOB_HUNTER_PHASE=apply`, do not search or repeat Discovery. This phase is owned by `job-apply`.
 5. **Manual single-session run:** when the phase is unset, load `job-apply` only after the report is written.
