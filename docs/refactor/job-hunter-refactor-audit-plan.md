@@ -162,13 +162,26 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not expose credentials in tracked files, invent a password, or silently enable account creation for users who have not configured it.
 - Acceptance: Example config and schema agree with the Apply policy; enabled account creation with missing credentials fails before browser interaction with a clear config error; disabled account creation never attempts registration; fallback behavior is explicit and tested; policy checker catches invalid enabled configuration and stale `requireNoAccount` usage.
 
+### JH-011 — Discovery matching rules are repeated in the always-loaded Skill and stage references
+
+- Status: Confirmed on current main.
+- Evidence:
+  - `.opencode/skills/job-discovery/SKILL.md` §1 includes the concrete technical-keyword match set, one-term threshold, supporting-only rule, retired stack keys, shallow-exclude behavior and early-strict-title behavior.
+  - `references/step-2-merge-filter.md` repeats the retired stack keys, the no-stack-prefilter rule and much of the shallow / early-strict title-filter behavior.
+  - `references/step-3-jd-review.md` repeats the concrete CV technology list, alias rules, one-term threshold, generic supporting-only terms and matching examples.
+  - The Discovery Skill requires all three stage references in sequence for every run, so these repeated rules are loaded alongside the top-level copies rather than conditionally.
+- Risk: Repeated policy text increases every Discovery run's context and creates multiple locations that can drift when matching rules change.
+- Direction: Keep the top-level Skill focused on workflow orchestration and config-field inventory. Make the owning stage reference the single authoritative location for each detailed rule: title gates in step 2; full-JD matching and language classification in step 3. Keep only short pointers in the Skill and other stages.
+- Non-goals: Do not change matching criteria, title normalization, keyword aliases, minMatches, shallow-filter behavior, earlyStrictMatch behavior, or the set of jobs reaching JD review.
+- Acceptance: A rule-to-location inventory maps every current condition to one authoritative owner; duplicate copies are removed or reduced to pointers; a before/after fixture proves identical kept, review, matched and excluded job sets and identical ordering.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
 
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
-| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008 and JH-009 confirmed; continue checking stage ownership, conditional reference loading, duplicated filters and source behavior |
+| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009 and JH-011 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Identify duplicated/contradictory rules; preserve the approved four-paragraph structure and fixed P2 behavior |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 requires a two-source report-preservation test; also verify manual vs scheduled paths, source ordering, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 identifies an invalid enabled/empty-credential example in PR #18; complete the field-by-field schema inventory before changing any |
@@ -263,6 +276,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-008 | Agent / Discovery policy alignment PR | Source-scoped scheduler lifecycle and per-Discovery language ordering; no cross-source queue |
 | JH-009 | Discovery language-rule clarification PR | Language does not affect classification; it only orders matched rows after classification |
 | JH-010 | Config / account-creation safety PR | Never enable registration with empty credentials; validate the explicit fallback contract |
+| JH-011 | Discovery instruction deduplication PR | One authoritative location per matching rule; prove identical classification results |
 
 ## 8. Current implementation PR handling
 
@@ -290,3 +304,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Continued JH-A01 inspection: recorded JH-009, a confirmed wording conflict between JD-language classification and the required post-classification report ordering. |
 | 2026-12-12 | Reviewed PR #18's config diff and extracted account policy: recorded JH-010, an enabled account-creation example with blank credentials and a fallback condition that does not apply when the empty block exists. |
 | 2026-12-12 | Scheduler review identified Potential JH-P01: LinkedIn and Indeed source sessions reuse one report folder; report preservation across the second Discovery remains to be reproduced before any code change. |
+| 2026-12-12 | Completed a focused Discovery instruction comparison and recorded JH-011: matching rules are duplicated across the top-level Skill and the mandatory step-2 / step-3 references. |
