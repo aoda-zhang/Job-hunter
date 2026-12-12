@@ -462,7 +462,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040 and JH-041 confirmed; continue checking remaining outcome and report-integrity cases |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041 and JH-042 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -607,6 +607,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-039 | Stable vacancy identity for coverage | Match outcomes by canonical vacancy identity; reject incomplete or colliding company/title matches |
 | JH-040 | Escape-aware Markdown table parsing | Parse escaped pipe characters without shifting report or application-log columns |
 | JH-041 | Exclude manual-review rows from apply coverage | Do not count unresolved review candidates as matched vacancies requiring an application outcome |
+| JH-042 | Validate application evidence timestamps | Require parseable ISO date-times for inspection, attempt and per-step evidence timestamps |
 
 ### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
 
@@ -652,6 +653,15 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Direction: Make the coverage parser's in-scope section allowlist explicit: include only matched source sections and confirmed agency/third-party postings, plus the global Submitted section; exclude Needs manual review, Feed-sourced jobs, Blocked/help queues, and Excluded jobs. Handle translated section headings through a stable section identifier or an explicit localized heading map.
 - Non-goals: Do not exclude confirmed third-party postings or the global Submitted section; both contain matched vacancies that require coverage accounting.
 - Acceptance: A report fixture with one matched row and one same-format Needs manual review row must count only the matched row. Repeat with the localized review heading. Confirmed agency rows and global Submitted rows must remain in scope.
+
+### JH-042 — Coverage gate accepts malformed timestamps as valid evidence
+
+- Status: Confirmed on current main.
+- Evidence: The Apply Skill defines `applyAttemptedAt`, `applyInspectedAt` and each `attempts[].at` as ISO date-time values. In `.opencode/scripts/check-apply-coverage.sh`, `field_ok()` checks only whether `applyAttemptedAt` is truthy; `attempts_ok()` checks only whether each `at` value is truthy; and `read_only_external_inspection()` checks only whether `applyInspectedAt` is truthy. None parses or validates the timestamp format. Values such as `"yesterday"` or `"not-a-time"` therefore satisfy the current presence checks.
+- Risk: Invalid or fabricated timestamps can pass the coverage gate as if they were valid chronological evidence, weakening auditability and making retry ordering unreliable.
+- Direction: Validate all required timestamp fields against one documented ISO-8601/RFC-3339-compatible contract before accepting evidence. Reject malformed values; do not add ordering or retry-count constraints unless separately specified.
+- Non-goals: Do not require timestamp ordering across different action types in this change; do not reject valid timezone offsets or otherwise change the accepted timezone policy without documenting it.
+- Acceptance: Add negative fixtures for malformed `applyAttemptedAt`, `applyInspectedAt` and `attempts[].at`; add positive fixtures for valid ISO timestamps with timezone offsets. A malformed timestamp must not satisfy coverage.
 
 ## 8. Current implementation PR handling
 
@@ -708,3 +718,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed explicit retry semantics against applications-log matching; recorded JH-038 because log_status() stops at a historical Submitted row and can ignore a later Failed/Blocked retry outcome. |
 | 2026-12-12 | Continued Coverage Gate boundary review: recorded JH-039 because log outcomes are matched by incomplete company/title identity (including blank-field wildcards and lossy title normalization), and JH-040 because Markdown escaped pipes are split as column delimiters. |
 | 2026-12-12 | Found a report-scope defect: recorded JH-041 because the coverage parser does not exclude the same-format Needs manual review section, causing unresolved review candidates to be counted as matched applications. |
+| 2026-12-12 | Completed another evidence-contract check: recorded JH-042 because the gate checks timestamp presence but never parses the ISO date-time fields required by the Apply Skill. |
