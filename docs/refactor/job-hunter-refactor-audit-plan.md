@@ -175,13 +175,26 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not change matching criteria, title normalization, keyword aliases, minMatches, shallow-filter behavior, earlyStrictMatch behavior, or the set of jobs reaching JD review.
 - Acceptance: A rule-to-location inventory maps every current condition to one authoritative owner; duplicate copies are removed or reduced to pointers; a before/after fixture proves identical kept, review, matched and excluded job sets and identical ordering.
 
+### JH-012 — PR #18 removes the manual-run scheduler-lock check without relocating it
+
+- Status: Confirmed in the proposed PR #18 diff; current main still has the rule in the Primary Agent.
+- Evidence:
+  - Current-main `.opencode/agents/job-hunter.md` says a manually started Discovery run must check `reports/runs/.daily-run.lock` before its first browser call and stop if the scheduled-run PID is alive.
+  - PR #18 removes this instruction from the Primary Agent.
+  - The current `job-discovery/SKILL.md` and PR #18's replacement Primary Agent do not contain the lock check.
+  - `.opencode/scripts/daily-run.sh` creates and owns the lock for scheduled runs, so removing the manual-side check removes the documented protection against a manual run driving the browser during a scheduled run.
+- Risk: A manual Discovery session can overlap with a scheduled run and drive the same browser, corrupting both sessions' results or state.
+- Direction: Move the manual-run lock check into the Discovery workflow before its first browser action. Keep scheduled wrapper ownership unchanged. If a lock is present with a live PID, stop without opening or navigating a browser tab.
+- Non-goals: Do not change the scheduler lock format, scheduled-run behavior, or introduce a new locking service.
+- Acceptance: The manual Discovery entrypoint checks the lock before any browser tool call; a live-lock fixture proves it stops with no browser interaction; a stale-lock fixture follows the documented stale-lock behavior without deleting a live lock.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
 
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
-| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009 and JH-011 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
+| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Identify duplicated/contradictory rules; preserve the approved four-paragraph structure and fixed P2 behavior |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 requires a two-source report-preservation test; also verify manual vs scheduled paths, source ordering, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 identifies an invalid enabled/empty-credential example in PR #18; complete the field-by-field schema inventory before changing any |
@@ -277,6 +290,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-009 | Discovery language-rule clarification PR | Language does not affect classification; it only orders matched rows after classification |
 | JH-010 | Config / account-creation safety PR | Never enable registration with empty credentials; validate the explicit fallback contract |
 | JH-011 | Discovery instruction deduplication PR | One authoritative location per matching rule; prove identical classification results |
+| JH-012 | Discovery concurrency-safety PR | Restore the manual-run live-lock check before any browser interaction |
 
 ## 8. Current implementation PR handling
 
@@ -305,3 +319,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed PR #18's config diff and extracted account policy: recorded JH-010, an enabled account-creation example with blank credentials and a fallback condition that does not apply when the empty block exists. |
 | 2026-12-12 | Scheduler review identified Potential JH-P01: LinkedIn and Indeed source sessions reuse one report folder; report preservation across the second Discovery remains to be reproduced before any code change. |
 | 2026-12-12 | Completed a focused Discovery instruction comparison and recorded JH-011: matching rules are duplicated across the top-level Skill and the mandatory step-2 / step-3 references. |
+| 2026-12-12 | Reviewed PR #18's Primary Agent diff against Discovery entrypoints and recorded JH-012: the manual-run live scheduler-lock check is removed but not relocated. |
