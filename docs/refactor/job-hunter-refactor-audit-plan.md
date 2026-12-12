@@ -462,7 +462,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036 and JH-037 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037 and JH-038 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -603,6 +603,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-035 | Submitted verification evidence retention | Preserve durable per-item pre-submit verification evidence and require it in the coverage gate |
 | JH-036 | Attempt-entry schema validation | Require timestamp, URL, action and result for every attempts[] entry |
 | JH-037 | Duplicate report-row coverage | Prevent one application-log outcome from satisfying duplicate vacancy rows |
+| JH-038 | Retry outcome precedence | Ensure a later explicit retry outcome supersedes stale historical status for coverage |
 
 ### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
 
@@ -612,6 +613,15 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Direction: Normalize a stable vacancy identity and reject or explicitly reconcile duplicate report rows before coverage counting. Ensure one application-log outcome cannot satisfy multiple distinct report rows; preserve legitimate same-company, different-role vacancies.
 - Non-goals: Do not deduplicate solely by company name or use fuzzy title matching as proof that two vacancies are identical.
 - Acceptance: A fixture with two identical company/title rows and one matching Submitted log entry must fail or be explicitly reconciled; two distinct roles at the same company must remain independently countable.
+
+### JH-038 — Historical Submitted log rows override later retry outcomes
+
+- Status: Confirmed on current main.
+- Evidence: Apply Skill §1 permits a previously submitted vacancy to be retried when the user explicitly requests it. The applications log is append/merge-only and §6 says never delete rows. In `.opencode/scripts/check-apply-coverage.sh`, `log_status()` scans matching log rows and immediately breaks when it encounters `submitted`. It does not select the latest matching outcome or distinguish an earlier submission from a later explicit retry. Thus an older Submitted row can satisfy coverage even when a later matching retry row is Failed or Blocked.
+- Risk: A failed explicit retry can be reported as covered by a stale historical success, masking the latest outcome and making the coverage gate misleading.
+- Direction: Define log event ordering and vacancy identity; resolve the authoritative outcome using the latest valid event (or a separate immutable event history plus explicit current-state projection). Preserve historical submission evidence without allowing it to override a later retry result.
+- Non-goals: Do not delete historical application events or treat unrelated same-company roles as the same vacancy.
+- Acceptance: A fixture with an earlier Submitted row followed by a later Failed/Blocked retry for the same vacancy must not pass as Submitted; a later successful retry must resolve to Submitted; separate roles must remain independent.
 
 ## 8. Current implementation PR handling
 
@@ -665,3 +675,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Continued Apply audit-trail review: recorded JH-035 because successful submissions are required to write per-item verification to fields.json before submit, but the same workflow then discards that file and the coverage gate does not validate retained verification evidence. |
 | 2026-12-12 | Continued attempts[] validation review: recorded JH-036 because the coverage gate accepts entries missing required action or result fields, despite the Skill defining both as mandatory per-step evidence. |
 | 2026-12-12 | Reviewed daily-report and applications-log coverage matching; recorded JH-037 because duplicate report rows can reuse one matching applications-log outcome and each count as attempted. |
+| 2026-12-12 | Reviewed explicit retry semantics against applications-log matching; recorded JH-038 because log_status() stops at a historical Submitted row and can ignore a later Failed/Blocked retry outcome. |
