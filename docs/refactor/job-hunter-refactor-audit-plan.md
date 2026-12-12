@@ -133,6 +133,17 @@ One pre-existing manual-run safeguard was removed from the Primary Agent but is 
 
 Other sampled PR #35 removals were found in their owning Skills/References: apply queue and per-job failure policy, form scanning/filling, post-fill verification, field mapping, reporting, and the existing desktop-copy workflow. The removed apply-policy string checks were replaced by checks against the current authoritative Apply Skill/References.
 
+## Merged context PR review
+
+Static source comparison of the merged context refactors:
+
+- **PR #35 — Primary Agent / runner:** the large workflow blocks were moved into the owning Skills and scheduled prompts now pass phase-specific inputs. The manual Discovery lock check is the identified behavior gap above.
+- **PR #36 — Apply:** the removed per-job, one-click, form-discovery, field-mapping, verification, recovery and recording sections now have corresponding on-demand References. The recording Reference points to `job-index-and-audit.md` for the shared application-log schema instead of copying its table.
+- **PR #37 — Discovery:** the Skill now routes through stage and platform References; the stage order, one-tab behavior, trust-signal gate, filters and reporting flow remain represented in the current Skill/References. The later PR #39 attempt to move dedupe ownership was not merged, so current main retains `job-index-and-audit.md` as the canonical dedupe owner.
+- **PR #38 — Cover Letter:** the workflow index now loads JD analysis, P3 guidance, fields, structure and review at the relevant steps. The sampled fixed-paragraph, language, salutation, city, approved-letter, full-stack alignment, PDF freshness and P3 rules remain represented in References or the existing checkers.
+
+This is a static source review, not a claim of local OpenCode/browser execution. No new tests were added or run for this audit.
+
 ## Remaining cross-file duplication
 
 The PR #40 branch still leaves a few instructions in multiple active context sources:
