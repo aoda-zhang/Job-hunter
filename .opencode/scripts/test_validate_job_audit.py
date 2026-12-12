@@ -90,10 +90,9 @@ class ValidateJobAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp) / RUN_ID
             root.mkdir()
-            text = audit_text(unique=0, cards=0).replace("<!-- JOB_AUDIT_COMPLETE", "<!-- JOB_AUDIT_COMPLETE")
-            text = text.replace("<!-- JOB_AUDIT_COMPLETE", "<!-- JOB_AUDIT_COMPLETE", 1)
-            text = text.replace("| 1 | Example GmbH | Frontend Engineer | [Open](https://example.com/jobs/1) | JavaScript Developer | sent to JD review |\n", "")
-            (root / "job-audit.md").write_text(text.replace("unique=0", "unique=1"), encoding="utf-8")
+            text = audit_text(cards=1, unique=1)
+            text = text.replace("| 1 | Example GmbH | Frontend Engineer | [Open](https://example.com/jobs/1) | JavaScript Developer | sent to JD review |\\n", "")
+            (root / "job-audit.md").write_text(text, encoding="utf-8")
             result = self.run_validator(root)
             self.assertEqual(result.returncode, 1)
 
