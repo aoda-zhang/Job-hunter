@@ -1,6 +1,24 @@
 # Application field mapping
 
-Load only when filling an application form. Do not load for read-only inspection.
+## Form-specific hard rules
+
+Load these rules only when filling an application form. They govern candidate answers, language, and legal/consent fields.
+
+- **Phone country comes from candidate config.** Use `applicant.phoneCountryCode` when the form has a country selector; do not infer it from the job location or a prefilled value. If the configured code is missing or cannot be selected, leave the field unresolved and record a blocker. Never substitute another country.
+
+- **Language levels come from config.** Read `applications.screening.germanLevel` and `.englishLevel`. Use only a truthful equivalent of the configured CEFR level; never claim a higher level.
+
+- **The cover letter follows the JD language; the rest of the form is English.** A German JD gets a German cover letter, an English JD an English one; the CV is never translated. Everything else typed into an application — free-text answers, motivation, additional information, uploaded documents other than the cover letter — stays in **English**, whatever `common.preferredReportLanguage` says. The report language is for the user's report; it never changes what an employer receives. Never attach an English letter to a vacancy whose recorded JD language is `German`, or the reverse.
+
+- **University grades are never provided.** Any bachelor/master grade, GPA, `Abschlussnote` or `Durchschnittsnote` field is left empty, even when it is marked required. Click Submit once with it empty; if the empty grade blocks submission, abandon that application, record `blocked: university grade required (policy: leave blank)` in `fields.json` and the applications log, and mirror the same reason in the daily report. Never guess a grade, never open a `help.json` entry for it and never mark the job as submitted without a confirmed submission.
+
+- **Earliest start date is based on the configured notice period, not a hardcoded date.** Read `applications.screening.noticePeriod`, parse its stated duration (for example, `30 days` or `1 month`), and add that duration to the current date using date arithmetic. If the notice period is missing or ambiguous, use `applications.screening.earliestStartDate` or `applicant.availableInGermanyFrom` only when it contains a valid full date that is not in the past; otherwise leave the field unanswered and record the missing configuration. Never calculate dates mentally or reuse a date from an earlier run. For a full date field write `YYYY-MM-DD`; never leave the day blank or write a month alone. For a relative option (`Sofort / 2 Wochen / 1 Monat / 2 Monate / 3 Monate / mehr als 3 Monate`, `Immediately / within 1 month / within 2 months / 3+ months`) pick the **smallest** bucket that contains the computed date.
+
+- `applicant.governmentEmployee` is `null` until the user sets it. A government-official / public-sector / sanctions question with a `null` value is `blocked`; never default to `false`.
+
+- Never answer legal declarations (background check, drug test, export control, sanctions, non-compete, criminal record, disability, veteran status, ethnicity, gender) unless the config covers them. Privacy, data-processing, talent-pool, contact and interview-recording consents are not legal declarations: always agree to them when filling and record `agreed`.
+
+- Nationality and citizenship are facts from `applicant`; a nationality question is never answered from the company, the JD language or the candidate's location. A nationality answer never answers a work-authorization, visa, permit, sponsorship or right-to-work question — those come only from `applications.screening.workAuthorization` / `.workPermitStatus` / `.requiresSponsorship`.
 
 ## 5. Field mapping
 
