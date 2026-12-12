@@ -936,12 +936,13 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 ### JH-062 — An incomplete report file can be treated as a successful zero-match Discovery
 
-- Status: Confirmed scheduler control-flow defect; runtime reproduction with a deliberately partial report remains a regression-test requirement.
+- Status: Confirmed scheduler control-flow defect; helper-level fixture confirms a partial report fails readiness but is parsed as zero. End-to-end scheduler reproduction remains outstanding.
 - Evidence:
   - `.opencode/scripts/daily-run.sh` defines `report_ready()` to require a report summary row matching `Matched / Matches / 匹配` and a numeric count.
   - Both source lifecycles call `wait_for_report "$folder" ... || true`, explicitly discard the readiness timeout/failure.
   - After waiting, each lifecycle checks only whether `$folder/report.md` exists. It does not require `report_ready "$folder"` to succeed before proceeding.
   - `report_matched()` prints `0` when the report is missing the summary row. If a partial report file exists, the lifecycle therefore takes the zero-match branch, skips Apply and never runs the coverage gate for those rows.
+  - Helper-level fixture using the exact embedded parsing expressions: a partial existing report produced `report_ready=false` and `report_matched=0`; an explicit `| Matched | 0 |` report produced `report_ready=true` and `report_matched=0`. The caller's ignored wait result and file-exists-only branch remain confirmed by source inspection.
   - The final exit status only checks `linkedin_code` and `indeed_code`; this incomplete-report path does not set either code non-zero.
 - Risk: Discovery can write or leave behind a partial `report.md` and then stall or fail before the summary is written. The scheduler may interpret it as a valid zero-match result, skip all applications and coverage checks, and exit successfully. This silently loses matched vacancies and produces a false-success run.
 - Direction: Treat report readiness as a hard phase postcondition. Preserve the result of `wait_for_report`; if readiness times out or the completion marker is absent, mark that source incomplete and set its exit code non-zero. Never interpret an absent / malformed summary as zero matches. Consider validating the mandatory run header, summary and required audit artifact before Apply.
@@ -1284,3 +1285,5 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Revalidated additional config / form / Cover Letter findings against current `main`: JH-071's form mapper still routes nationality and citizenship labels through one `nationality` key despite separate config fields; JH-075's Discovery filter reference uses `common.jobTitles.excludeWords` while the tracked example config omits it; JH-076's full-stack alignment gate still requires React, TypeScript and Node.js together; JH-077's P3 word bands remain guidance-only rather than enforced by the validator. These are static contract checks; no form/browser or generated-letter fixtures were executed. |
 
 | 2026-12-12 | Runtime-reproduced JH-079 using an isolated temporary fixture and the exact `check_batch.py` source fetched from current `main`: malformed JSON prints `FAIL unreadable` but exits 0; duplicate P3 input exits 1. The fixture confirms the false-success path without modifying repository runtime code. |
+
+| 2026-12-12 | Ran helper-level JH-062 fixtures against the current-main report parsing expressions: a partial existing report fails `report_ready` but `report_matched` returns 0; an explicit valid zero-match summary passes readiness and returns 0. This confirms the parser ambiguity; the complete zsh scheduler path remains unexecuted. |
