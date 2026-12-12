@@ -29,9 +29,9 @@ Repository state inspected on 2026-12-12 (main):
 | File | Size | Loading behavior | Finding |
 |---|---:|---|---|
 | .opencode/agents/job-hunter.md | Before PR #35: 30.3 KB / 124 lines. After PR #35: about 2 KB / 38 lines | Agent system prompt whenever job-hunter is selected | PR #35 merged; now routes tasks and keeps phase boundaries/config/global rules instead of copying Skill procedures. |
-| .opencode/skills/job-discovery/SKILL.md | 16.4 KB / 97 lines | Loaded on Discovery tasks | Already points to stage References, but repeats rules from the Agent and some stage documents. |
-| .opencode/skills/job-apply/SKILL.md | Before PR #36: 73.6 KB / 434 lines. PR #36: about 18.6 KB / 110 lines | Skill body loads when Apply starts; References load only when read | PR #36 modularizes procedures into ten conditional References; the always-loaded Skill body is about 75% smaller. |
-| .opencode/skills/cover-letter/SKILL.md | 11.4 KB / 164 lines | Loaded when Cover Letter work starts | Calls itself an index but repeats P1/P2/P3 rules that also live in References and renderer logic. |
+| .opencode/skills/job-discovery/SKILL.md | Before PR #37: 16.4 KB / 97 lines. PR #37: 6.5 KB / 69 lines | Loaded on Discovery tasks; stage/platform/report References are read when needed | PR #37 makes it a controller for config, schedule, step order, run-wide constraints and handoff. Detailed dedupe is owned by `job-index-and-audit.md`; repeated stage rules were removed. |
+| .opencode/skills/job-apply/SKILL.md | Before PR #36: 73.6 KB / 434 lines. PR #36: about 18.8 KB / 110 lines | Skill body loads when Apply starts; References load only when read | PR #36 modularizes procedures into ten conditional References; the always-loaded Skill body is about 74% smaller. |
+| .opencode/skills/cover-letter/SKILL.md | Before PR #38: 11.4 KB / 164 lines. PR #38: 2.1 KB / 39 lines | Loaded when Cover Letter work starts; writing References load at their workflow step | PR #38 reduces the Skill to the workflow and ownership map; detailed writing rules remain in the existing References and deterministic checks in scripts. |
 | .opencode/skills/company-research/SKILL.md | 3.2 KB / 59 lines | Loaded only for company/interview research | No significant cross-file duplication found in this pass. |
 | .opencode/skills/report-cleanup/SKILL.md | 3.5 KB / 85 lines | Loaded only for report cleanup | Separate, task-specific workflow; no significant duplication found in this pass. |
 
@@ -39,13 +39,13 @@ Repository state inspected on 2026-12-12 (main):
 
 job-discovery already uses stage-specific files:
 
-- step-1-collect.md — 5.3 KB
-- step-2-merge-filter.md — 6.2 KB
-- step-3-jd-review.md — 15.0 KB
+- step-1-collect.md — 4.8 KB after PR #37
+- step-2-merge-filter.md — 5.2 KB after PR #37
+- step-3-jd-review.md — 14.7 KB after PR #37
 - linkedin.md — 8.2 KB
 - indeed.md — 11.1 KB
-- daily-report-format.md — 29.4 KB
-- job-index-and-audit.md — 7.7 KB
+- daily-report-format.md — 27.0 KB after PR #37
+- job-index-and-audit.md — updated in PR #37 to own dedupe/application-log policy
 
 Keep this on-demand structure. Read platform, stage, report, and audit references only when their corresponding step needs them.
 
@@ -82,13 +82,13 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 
 **Resolution:** PR #35 merged. Runner prompts now focus on platform, phase, run paths, and expected outcomes; procedural rules stay in the owning Skills.
 
-### CTX-04 — Discovery rules are repeated across Agent and Skill
+### CTX-04 — Discovery Skill repeats stage-level rules
 
-**Evidence:** Schedule selection, query handling, previous-run dedupe, language priority, one-tab behavior, application handoff, and report/publish behavior appear in both the Agent and job-discovery/SKILL.md; some are also repeated in stage References.
+**Evidence:** Before PR #37, the 16.4 KB Discovery Skill repeated dedupe, browser-tab, lookback, language and report rules also present in Step References and the report format.
 
-**Impact:** Discovery policy is maintained in multiple places and can contradict itself.
+**Impact:** The full Skill body was loaded at Discovery start even when only one stage or platform reference was needed; copies could drift.
 
-**Required change:** The Agent routes. The Discovery Skill owns Discovery workflow. Each Reference owns only the detail for its stage or platform. Keep each rule in one authoritative location.
+**Resolution:** PR #37 is open. It reduces the Skill to 6.5 KB / 69 lines, keeps workflow/config/schedule/phase routing there, and moves dedupe/application-log ownership to `job-index-and-audit.md`. Step and report references now point to the owner instead of restating the policy.
 
 ### CTX-05 — Cover Letter Skill is not a concise index
 
@@ -114,6 +114,8 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 | Cross-workflow safety constraints | Primary Agent, only when truly global |
 | Discovery workflow | job-discovery/SKILL.md |
 | Discovery stage/platform/report detail | Corresponding Discovery Reference |
+| Discovery dedupe and application-log state | `job-discovery/references/job-index-and-audit.md` |
+
 | Apply orchestration and gates | job-apply/SKILL.md |
 | Apply channel routing | job-apply/references/application-routing.md |
 | Account creation/login | job-apply/references/account-and-login.md, loaded only when encountered |
@@ -121,8 +123,8 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 | Candidate field mapping | job-apply/references/field-mapping.md, loaded only when filling |
 | Vacancy-specific cover-letter application | job-apply/references/cover-letter-application.md, loaded only when needed |
 | Application records and reporting | job-apply/references/recording.md, loaded when recording outcomes |
-| Cover Letter workflow | cover-letter/SKILL.md |
-| P1/P2/P3 writing detail | Corresponding Cover Letter Reference |
+| Cover Letter workflow routing | cover-letter/SKILL.md |
+| JD analysis, P1–P4 structure, P3 research, JSON fields and review | Corresponding Cover Letter Reference, loaded at that step |
 | Exact fixed letter wording and deterministic validation | Renderer/checker |
 | Runtime values and phase selection | daily-run.sh arguments/environment only |
 
@@ -130,8 +132,9 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 
 1. **Completed — PR #35 merged:** slim the Primary Agent, remove repeated runner prompt rules, and stop requiring Agent/Skill copies.
 2. **In review — PR #36:** modularize Apply into conditional References and update the policy checker.
-3. **Remaining:** remove duplicate rules from Discovery and Cover Letter entrypoints while preserving their existing on-demand References.
-4. Review each change against its single source of truth and compare behavior before/after.
+3. **In review — PR #37:** slim Discovery routing and consolidate stage-level dedupe instructions.
+4. **In review — PR #38:** reduce Cover Letter Skill to a workflow router and load writing guidance by step.
+5. Review each change against its single source of truth and compare behavior before/after.
 
 Use separate, focused PRs for independently reviewable changes. Each PR must state what was removed, what remains authoritative, and why behavior is unchanged.
 
