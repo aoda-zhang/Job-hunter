@@ -462,7 +462,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039 and JH-040 confirmed; continue checking remaining outcome and report-integrity cases |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040 and JH-041 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -606,6 +606,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-038 | Retry outcome precedence | Ensure a later explicit retry outcome supersedes stale historical status for coverage |
 | JH-039 | Stable vacancy identity for coverage | Match outcomes by canonical vacancy identity; reject incomplete or colliding company/title matches |
 | JH-040 | Escape-aware Markdown table parsing | Parse escaped pipe characters without shifting report or application-log columns |
+| JH-041 | Exclude manual-review rows from apply coverage | Do not count unresolved review candidates as matched vacancies requiring an application outcome |
 
 ### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
 
@@ -642,6 +643,15 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Direction: Replace the raw split with an escape-aware Markdown table-cell parser (or a narrowly defined parser for the repository's table format) and use the same parsing contract for both files.
 - Non-goals: Do not introduce a full Markdown rendering dependency if a small deterministic parser covers the supported table syntax; do not silently normalize malformed rows into valid evidence.
 - Acceptance: Add fixtures with escaped pipes in report Notes/title/company and application-log Notes/company/title; assert the expected columns remain intact and the correct vacancy outcome is resolved.
+
+### JH-041 — Coverage gate counts manual-review candidates as matched vacancies
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/skills/job-discovery/references/daily-report-format.md` §7 defines `Needs manual review` as a section for unresolved checks, explicitly says an unknown check never becomes a match and that review rows are never saved, and requires the same table format as Matched jobs. In `.opencode/scripts/check-apply-coverage.sh`, `SKIP_SECTION` excludes several non-application sections but does not include `Needs manual review` (or its localized heading). The parser therefore accepts its same-format numeric rows into `report_rows`; their Apply form is then classified as no outcome and reported as unattempted matched vacancies.
+- Risk: A legitimate review candidate can make the apply-coverage gate fail even though it was never a matched vacancy and must not be applied. This can block completion for the wrong population and encourage incorrect status edits.
+- Direction: Make the coverage parser's in-scope section allowlist explicit: include only matched source sections and confirmed agency/third-party postings, plus the global Submitted section; exclude Needs manual review, Feed-sourced jobs, Blocked/help queues, and Excluded jobs. Handle translated section headings through a stable section identifier or an explicit localized heading map.
+- Non-goals: Do not exclude confirmed third-party postings or the global Submitted section; both contain matched vacancies that require coverage accounting.
+- Acceptance: A report fixture with one matched row and one same-format Needs manual review row must count only the matched row. Repeat with the localized review heading. Confirmed agency rows and global Submitted rows must remain in scope.
 
 ## 8. Current implementation PR handling
 
@@ -697,3 +707,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed daily-report and applications-log coverage matching; recorded JH-037 because duplicate report rows can reuse one matching applications-log outcome and each count as attempted. |
 | 2026-12-12 | Reviewed explicit retry semantics against applications-log matching; recorded JH-038 because log_status() stops at a historical Submitted row and can ignore a later Failed/Blocked retry outcome. |
 | 2026-12-12 | Continued Coverage Gate boundary review: recorded JH-039 because log outcomes are matched by incomplete company/title identity (including blank-field wildcards and lossy title normalization), and JH-040 because Markdown escaped pipes are split as column delimiters. |
+| 2026-12-12 | Found a report-scope defect: recorded JH-041 because the coverage parser does not exclude the same-format Needs manual review section, causing unresolved review candidates to be counted as matched applications. |
