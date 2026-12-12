@@ -1227,6 +1227,20 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change schedule defaults or merge the independent LinkedIn and Indeed schedules.
 - Acceptance: Every documented schedule key exists in the example config and is consumed by the scheduler; the German FAQ accurately distinguishes LinkedIn and Indeed.
 
+
+### JH-089 — Form filler selects an arbitrary dropdown option when the configured value does not match
+
+- Status: Confirmed on current main.
+- Evidence:
+  - `.opencode/scripts/form-fill.js` states that it must never guess and that fields without a rule are reported, not filled.
+  - For every `SELECT` field, the script first calls `selectOption({ label: val })`. If that exact label lookup fails for any reason, its catch handler unconditionally calls `selectOption({ index: 1 })`.
+  - The fallback does not inspect the option text, compare it with the configured answer, or establish that index 1 is a valid equivalent. It can therefore select an unrelated answer and still append the field to `filled`.
+  - `.opencode/skills/job-apply/SKILL.md` requires exact configured answers, says never to guess, and directs the workflow to leave unknown required fields unresolved rather than inventing a value.
+- Risk: A select field for citizenship, work authorization, language level, salary or another screening answer can receive a value the applicant did not configure. The script reports the selection as filled, leaving correctness dependent on the later manual verification step catching the mismatch before submission.
+- Direction: Remove the positional fallback. Match only an exact configured option or a uniquely identified, explicitly approved equivalent. If no unique match exists, leave the field unchanged, report it as skipped/unresolved, and block submission when the field is required. Verify the selected option text/value against the intended answer before reporting success.
+- Non-goals: Do not infer an answer from option order, silently choose the first non-placeholder option, or change the applicant's configured data.
+- Acceptance: (1) Exact option match is selected and verified; (2) a unique approved containment match is selected and verified; (3) no match leaves the field unchanged; (4) multiple possible matches fail closed; (5) unresolved required fields prevent submission; (6) optional unresolved fields remain empty and are reported; (7) fixtures prove no positional option is selected as a fallback.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1247,6 +1261,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 ## 9. Change log
 
 | Date | Change |
+| 2026-12-12 | Rechecked the deterministic form filler against its no-guess policy: recorded JH-089 because an unmatched configured `SELECT` label falls back to option index 1 and is reported as filled without verifying the option text. Static source comparison; option-selection fixtures remain outstanding. |
 |---|---|
 | 2026-12-12 | Initial P0 findings and proposed review workflow recorded. Confirmed findings are based on the initial inspection and must be revalidated against the latest main before implementation. |
 | 2026-12-12 | Revalidated language-ordering scope against current main and scheduler: recorded JH-008, a confirmed contradiction between cross-source global-queue instructions and source-scoped scheduled Discovery/Apply cycles. |
