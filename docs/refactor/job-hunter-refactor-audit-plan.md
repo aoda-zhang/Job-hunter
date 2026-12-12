@@ -24,7 +24,7 @@ Sources:
 
 ## Current loading map
 
-Repository state inspected on 2026-12-12 (main):
+Baseline measured on main; proposed sizes measured on the open PR branches (2026-12-12):
 
 | File | Size | Loading behavior | Finding |
 |---|---:|---|---|
