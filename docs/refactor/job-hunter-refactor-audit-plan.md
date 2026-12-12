@@ -840,13 +840,14 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 ### JH-057 — Cross-source duplicate rows have no reliable apply exclusion
 
-- Status: Potential; current instructions conflict, and runtime behavior needs a focused fixture/reproduction.
+- Status: Confirmed instruction-level conflict and Apply-queue exposure; an end-to-end duplicate-submission reproduction remains a regression-test requirement.
 - Evidence:
   - `.opencode/skills/job-discovery/SKILL.md` §2 says that with `crossSource: true`, the same `company + title + city` on two platforms is one vacancy: keep the first row and annotate the second.
   - `references/step-2-merge-filter.md` §1 instead says cross-source duplicates are annotated, never merged, while §6 sends every surviving row to JD review.
   - `references/job-index-and-audit.md` §1 says an unapplied cross-source hit stays eligible and both rows are kept only when they are genuinely different postings. The instructions do not define a deterministic test for that distinction.
   - `.opencode/skills/job-apply/SKILL.md` §1 says to take every row in the matched tables and attempt every eligible matched vacancy. Its pre-apply dedupe checks the previous run and application log, but does not define a same-run exclusion for a second row annotated as the same cross-source vacancy.
-- Risk: A mirrored vacancy with different platform URLs can survive as two rows, be classified twice and enter the Apply queue twice. This can cause duplicate applications or inconsistent outcomes for one vacancy.
+  - `.opencode/skills/job-apply/SKILL.md` §1 explicitly builds the queue from every matched row and says every eligible JD is attempted; its same-day cross-platform skip applies only when the application log already records an application from another platform. It does not exclude an unapplied mirrored row.
+- Risk: The written policy is internally inconsistent, and the Apply queue has no same-run duplicate exclusion for an unapplied mirrored row. A LinkedIn/Indeed copy can therefore be reviewed and attempted twice, risking duplicate applications. The precise runtime path still needs a regression fixture.
 - Direction: Define one authoritative cross-source identity decision. If two rows represent the same vacancy, retain one canonical application row and mark the other as a non-applicable duplicate; if they are genuinely distinct postings, require evidence such as distinct stable job IDs / canonical posting identities. Enforce the decision in both report generation and Apply queue construction, not only in Notes.
 - Acceptance: (1) Same vacancy across LinkedIn and Indeed with different URLs but matching stable identity produces one application candidate; (2) genuinely distinct postings remain independently eligible; (3) a duplicate marker cannot enter the Apply queue; (4) counts and audit records distinguish duplicate cards from distinct vacancies; (5) a two-source regression fixture proves no duplicate submission.
 - Non-goals: Do not change the user's approved platform-isolated halt behavior; do not merge genuinely distinct postings merely because company, title and city match.
@@ -921,5 +922,5 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Traced the Needs registration / login report section through Coverage Gate parsing: recorded JH-054 because the section is excluded while its rows remain matched vacancies, and non-JD folders are not covered by the fallback scan. |
 | 2026-12-12 | Compared canonical-URL report deduplication with company/title-only artifact folders and Coverage Gate folder lookup: recorded JH-055 because distinct vacancies can collide and ambiguous matches silently select the first folder. |
 | 2026-12-12 | Traced the cover-letter JSON schema, check_letter.py and alignment.py against the Apply Skill's exact-vacancy requirement: recorded JH-056 because neither structured identity nor automated JD-to-vacancy binding is enforced. |
-| 2026-12-12 | Compared cross-source duplicate handling across Discovery, audit records and Apply queue rules: recorded Potential JH-057 because same-vacancy rows can remain eligible without a deterministic duplicate exclusion. |
+| 2026-12-12 | Revalidated JH-057 against the Apply queue: confirmed the instruction conflict and missing same-run exclusion for unapplied mirrored rows; retained end-to-end duplicate-submission reproduction as a regression-test requirement. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
