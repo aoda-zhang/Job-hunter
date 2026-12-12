@@ -90,7 +90,7 @@ Du sprichst immer nur mit dem Job-Hunter-Agenten. Er lädt `job-discovery` selbs
 | `common.technicalKeywords.supportingOnly` | nein | Begriffe, die allein nie einen Treffer auslösen (REST APIs, Microservices, Microfrontend, Responsive Web Design, Azure, Docker, Kubernetes, GitHub Actions, CI/CD, DevOps, Git, GitHub, Figma, Jira, Confluence, Agile/Scrum). Sie ergänzen nur, wenn bereits ein konkreter CV-Begriff vorkommt. |
 | `common.technicalKeywords.matchMode` | ja | `any` = jeder konfigurierte CV-Begriff zählt, aber mindestens `minMatches` verschiedene; `all` = jeder Begriff muss vorkommen. |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | nein | Optionale Filter. Alle Werte auflisten oder leer lassen = kein Filter. |
-| `common.skipPreviousReport` | nein | Standard `true`. Überspringt jede Stelle aus der Merged-List der letzten **Job-Suche** (`job-audit.md`), unabhängig vom Endstatus (matched, review, ausgeschlossen, flach gefiltert, übersprungen). Ein reiner Feed-Lauf schreibt keine `job-audit.md` und ist nie der letzte Lauf. Nur ohne diese Audit-Datei wird auf die Tabellen dieses Laufs zurückgegriffen; der Fallback wird vermerkt. |
+| `common.skipPreviousReport` | nein | Standard `true`. Überspringt jede Stelle aus der Merged-List der letzten **Job-Suche** (`job-audit.md`), unabhängig vom Endstatus (matched, review, ausgeschlossen, flach gefiltert, übersprungen). Nur ohne diese Audit-Datei wird auf die Tabellen dieses Laufs zurückgegriffen; der Fallback wird vermerkt. |
 | `common.dedupe.crossSource` / `.skipApplied` | nein | Standard `true`. Dieselbe Stelle (Firma + Titel + Stadt) auf zwei Plattformen wird erkannt; nach einer Bewerbung wird sie anderswo nicht erneut geöffnet oder abgeschickt. |
 | `common.report.splitBySource` | nein | Standard `true`. Tagesbericht je Plattform in `sources`-Reihenfolge, je Abschnitt eine zusammengeführte Tabelle. |
 | `common.report.desktopCopy` | nein | Standard aus. Bei `enabled: true` kopiert die geplante Jobsuche ab `afterHour` (Standard `18`) die Berichtsdateien des Laufs nach `<directory>/JobHunter-<YYYY-MM-DD-HHMM>` (Standard `~/Desktop`). Versteckte Arbeitsdateien, `reports/runs/` und `reports/applications/` werden nie kopiert. |
@@ -98,9 +98,9 @@ Du sprichst immer nur mit dem Job-Hunter-Agenten. Er lädt `job-discovery` selbs
 | `common.reportExpiryHours` | nein | Standard `0` (aus). Mit `common.reportRepo`: Der gepushte Bericht wird dort entfernt, sobald der veröffentlichende Commit älter als diese Stundenzahl ist. der Ablauf wird pro Veröffentlichung als einmaliger launchd-Job geplant (`reportExpiryCheckMinutes` wird ignoriert), `common.reportExpiryMode` ist `purge-history` (Standard: Branch auf einen leeren Root-Commit zurücksetzen) oder `delete-repo`. Der lokale Bericht bleibt erhalten. |
 | `applicant` | nein | Identität für externe Bewerbungsformulare einschließlich `phoneCountryCode`. Fehlt eine Pflichtangabe, stoppt der Bewerbungslauf. |
 | `applications` | nein | Bewerbungsrichtlinie: Alle Treffer werden in einem Durchgang in Berichtsreihenfolge bearbeitet; `externalApply` = `true` (ausfüllen und absenden) / `false` (nur prüfen); `externalApply` ist ein Boolean: `true` füllt aus und sendet Arbeitgeber-/ATS-Formulare ab, `false` lässt sie in der Nur-Lese-Prüfung; Plattform-Ein-Klick-Bewerbungen werden immer vom Agenten bearbeitet; `scope`; `screening`. Sobald ein Bewerbungsformular ein Anschreiben-Feld anbietet — unabhängig davon, ob es Pflicht oder optional ist — wird das zum konkreten Stellenangebot gehörende, anhand der JD geprüfte Anschreiben ausgefüllt bzw. hochgeladen. Die veraltete Einstellung `applications.coverLetterMode` wird ignoriert. |
-| `platforms.LinkedIn` | nein | `enabled`, `premium`, `search.queryMode`, `feedReview` (mit `enabled`, Standard `false` – der Feed-/Kommentar-Lauf ist aus), `feedJobs`. |
+| `platforms.LinkedIn` | nein | `enabled`, `premium`, `search.queryMode`. |
 | `platforms.Indeed` | nein | `enabled`, `domain`, `search.queryMode` (`titles` Standard oder `custom` mit `queries`), `maxPagesPerQuery`, `lookbackHours`, `filters` (`date` / `employmentType` / `language` / `remote` / `quickApply`). |
-| `schedules.linkedinJobSearch` / `schedules.linkedinFeedReview` | nein | launchd-Zeitpläne: `times` (`HH:MM`), `weekdays`, `timezone`. Leeres `times` deaktiviert den Job. Der Feed-Job entsteht nur, wenn `feedReview.enabled` oder `feedJobs.enabled` `true` ist. |
+| `schedules.linkedinJobSearch` | nein | launchd-Zeitpläne: `times` (`HH:MM`), `weekdays`, `timezone`. Leeres `times` deaktiviert den Job. |
 
 Hinweise:
 
@@ -186,8 +186,6 @@ Diese Phase startest du manuell; sie läuft nie während der täglichen Suche.
 .opencode/skills/job-apply/SKILL.md               Bewerbungen gemäß applications-Einstellungen bearbeiten
 .opencode/skills/company-research/SKILL.md        Phase 2: Recherche und Interviewvorbereitung
 .opencode/skills/cover-letter/                     JSON → maßgeschneidertes Anschreiben als PDF
-.opencode/skills/linkedin-feed-review/SKILL.md     LinkedIn-Feed-Themen (standardmäßig deaktiviert)
-.opencode/skills/linkedin-feed-jobs/SKILL.md       Stellen aus Feed-Beiträgen (standardmäßig deaktiviert)
 .opencode/skills/report-cleanup/SKILL.md           Ablauf und Bereinigung veröffentlichter Berichte
 job-hunter.config.example.json                    Vorlage zum Kopieren
 job-hunter.config.json                            deine Einstellungen (Git ignoriert)

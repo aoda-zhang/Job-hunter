@@ -94,7 +94,7 @@ cp help.example.json help.json
 | `common.technicalKeywords.supportingOnly` | 否 | 单独出现永不触发匹配的词（REST APIs、Microservices、Microfrontend、Responsive Web Design、Azure、Docker、Kubernetes、GitHub Actions、CI/CD、DevOps、Git、GitHub、Figma、Jira、Confluence、Agile/Scrum）。它们只在已命中具体 CV 技术点后作为补充。 |
 | `common.technicalKeywords.matchMode` | 是 | `any`：配置的 CV 技术点都可计入，但至少要有 `minMatches` 个不同词命中；`all`：必须全部命中。 |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | 否 | 可选匹配维度。全列或为空 = 不筛选。 |
-| `common.skipPreviousReport` | 否 | 默认 `true`。上一轮**职位检索**的 `job-audit.md` 合并列表里出现过的职位直接跳过，无论上一轮最终状态是 matched、review、excluded、浅过滤还是已跳过；feed-only 运行不写 `job-audit.md`，永远不算“上一轮”。仅当该 audit 缺失时回退到该轮日报表格，并记录回退。 |
+| `common.skipPreviousReport` | 否 | 默认 `true`。上一轮**职位检索**的 `job-audit.md` 合并列表里出现过的职位直接跳过，无论上一轮最终状态是 matched、review、excluded、浅过滤还是已跳过仅当该 audit 缺失时回退到该轮日报表格，并记录回退。 |
 | `common.dedupe.crossSource` | 否 | 默认 `true`。公司 + 职位 + 城市（规范化后）相同即视为同一职位，第二个平台的行加注记而不重复列出。 |
 | `common.dedupe.skipApplied` | 否 | 默认 `true`。某个职位在一个平台投递过，其他平台就跳过，永不重复投递。 |
 | `common.report.splitBySource` | 否 | 默认 `true`。日报按平台分节，顺序同 `sources`，每节只有一张合并表。 |
@@ -108,8 +108,6 @@ cp help.example.json help.json
 | `applications` | 否 | 投递策略：所有命中岗位一次投完，按报告顺序；`externalApply` = Boolean：`true`（填写并提交雇主/ATS 表单）/ `false`（只读检查）；平台一键投递始终自动处理；`scope`（`matched` 默认 / `review` / `all`）；`requireNoAccount`（默认 `true`）；`requireExternalRedirect`（默认 `true`）；`screening` 存放申请表答案。申请表中只要出现 Cover Letter 字段（无论必填或选填），就必须填写或上传该岗位自己的 JD 对应求职信；旧配置项 `applications.coverLetterMode` 不再生效。 |
 | `platforms.LinkedIn.enabled` / `.premium` | 否 | `premium: true` 时，带 `You'd be a top applicant` 提示的命中岗位在所属部分内优先排序；`enabled: false` 跳过该平台。 |
 | `platforms.LinkedIn.search.queryMode` | 否 | `titles`（默认，每个 `common.searchTitles` 一条）或 `custom`（自带 `search.queries`）。 |
-| `platforms.LinkedIn.feedReview` | 否 | 评论搜索设置：`enabled`（默认 `false`，本仓库已关闭 feed/评论任务）、`searchTopics`、`lookbackHours`、`maxPosts`（目标 `3`）、`maxQueries`、`maxPagesPerQuery`、`excludeTopics`、`replyLanguage`。 |
-| `platforms.LinkedIn.feedJobs` | 否 | 招聘帖搜索，**只属于独立的 feed 任务**（职位检索任务绝不使用）：`enabled`、`lookbackHours`（feed 帖时间窗，缺省继承 `common.lookbackHours`）、`searchKeywords`、`maxQueries`、`maxPagesPerQuery`、`maxScreens`、`locationTerms`、`includeRecentFeed`。 |
 | `platforms.Indeed.enabled` | 否 | `false` 时跳过 Indeed，但仍保留在 `sources` 里。 |
 | `platforms.Indeed.domain` | 否 | 例如 `de.indeed.com`，要和 `common.countries` 一致。 |
 | `platforms.Indeed.search.queryMode` | 否 | `titles`（默认，每个 `common.searchTitles` 一条）或 `custom`（自带 `search.queries`）。 |
@@ -118,22 +116,19 @@ cp help.example.json help.json
 | `platforms.Indeed.search.lookbackHours` | 否 | 只覆盖 Indeed 的时间窗口——当前是 `48`（2 天），LinkedIn 保持 24 小时。 |
 | `platforms.Indeed.search.filters` | 否 | 绑定哪些 Indeed 筛选器：`date`（始终开）、`employmentType`（开——按 `common.employmentTypes` 选 `Full-time`）、`language`（永远关——JD 语言不是筛选条件）、`remote`（关）、`quickApply`（关——会隐藏外部 ATS 岗位）。开关为 `false` 的维度一律从职位页判断。 |
 | `schedules.linkedinJobSearch` | 否 | 每日 job search 的 launchd 定时任务。`times` 是 `HH:MM` 字符串数组；`weekdays` 是可选的 launchd 星期数组（`0`–`7`，`1` 为周一，`5` 为周五，空数组表示每天）；空 `times` 表示不启动。`timezone` 必须和系统时区一致。 |
-| `schedules.linkedinFeedReview` | 否 | Feed 任务的 launchd 定时：`times`、`weekdays`、`timezone`。只有 `feedReview.enabled` 或 `feedJobs.enabled` 为 `true` 时才创建任务；空 `times` 同样表示不启动。 |
 
 补充说明：
 
 - `common.lookbackHours` 填数字。它会被映射到该平台能提供的、能完整覆盖该窗口的最近一档日期筛选（LinkedIn：≤24 → 过去 24 小时，≤168 → 过去一周，≤720 → 过去一个月；Indeed：24 小时 / 3 / 7 / 14 天），并在每个职位页面上单独核对。
 - 只有你主动收窄时，某个维度才生效。三种工作模式全列、所有雇佣类型全列、或 `common.seniority.include` 为空，都等于「不筛选」。
-- `platforms.LinkedIn.feedReview.excludeTopics` 是唯一的排除列表，话题和内容类型都在这里。Skill 里没有隐藏的内置排除列表；空数组表示不做这些排除（时间窗口仍然生效）。
 - 「范围」和「筛选」是两件事：国家、城市、发布时间决定**搜哪里、搜多新**；只有上表中的匹配维度决定一个职位**算不算命中**。
 - 跨平台顺序：按 `sources` 顺序运行。在 LinkedIn 投递过的职位，到 Indeed 不再打开、不再列出、也不会重复投递（`common.dedupe.skipApplied`）。
 - 当前检索形态：LinkedIn 用 **24 小时**窗口（`common.lookbackHours: 24`），Indeed 用 **48 小时**（`platforms.Indeed.search.lookbackHours: 48`），并映射到平台能够完整覆盖该窗口的最近一档筛选。两者都是自己读 JD 判断：Indeed 用短关键词，套 `Date` 和 `Full-time` 两个筛选，工作模式和关键词仍从职位页判断（`filters.language: false`、`filters.remote: false`）；JD 语言不是筛选条件。
 
-每日任务现在是**四个独立的 OpenCode 会话、固定顺序**：LinkedIn 检索 → LinkedIn 投递 → Indeed 检索 → Indeed 投递。投递会话从很小的上下文开始，不再背着整份检索记录（这是主要的成本来源）。检索会话写完报告、审计和求职信就停；投递会话只处理报告里的匹配行。每个投递阶段结束后，独立的 trace 审计会用 OpenCode 记录的浏览器调用复核受阻岗位，并且只允许**一轮**补投；它不会回看上一轮。Feed 招聘帖/评论搜索不属于职位检索任务，只在独立的 feed 任务里执行（当前已关闭）。`JOB_HUNTER_PHASES=linkedin zsh .opencode/scripts/daily-run.sh` 只跑一个平台的两个阶段，默认是 `linkedin,indeed`。全部写入同一份日报，Indeed 会跳过 LinkedIn 已投递的职位。
+每日任务现在是**四个独立的 OpenCode 会话、固定顺序**：LinkedIn 检索 → LinkedIn 投递 → Indeed 检索 → Indeed 投递。投递会话从很小的上下文开始，不再背着整份检索记录（这是主要的成本来源）。检索会话写完报告、审计和求职信就停；投递会话只处理报告里的匹配行。每个投递阶段结束后，独立的 trace 审计会用 OpenCode 记录的浏览器调用复核受阻岗位，并且只允许**一轮**补投；它不会回看上一轮。`JOB_HUNTER_PHASES=linkedin zsh .opencode/scripts/daily-run.sh` 只跑一个平台的两个阶段，默认是 `linkedin,indeed`。全部写入同一份日报，Indeed 会跳过 LinkedIn 已投递的职位。
 
 **定时任务。** 只改配置里的 `schedules.linkedinJobSearch` 不会自动改变 launchd。改完 `times`、`weekdays` 或 `timezone` 后，运行 `.opencode/scripts/apply-schedule.sh`（或直接让 Agent 改时间）。launchd 使用 Mac 的本地时间，所以 `timezone` 必须和系统时区一致。`times` 为空数组会卸载并删除 job search 定时任务；填入时间会重新创建。
 
-LinkedIn feed/评论任务**默认关闭**：`platforms.LinkedIn.feedReview.enabled` 和 `platforms.LinkedIn.feedJobs.enabled` 都是 `false`，`schedules.linkedinFeedReview.times` 为空，因此不会创建定时器。若要重新启用，先把对应开关设为 `true`，再把 `schedules.linkedinFeedReview.times` 设成 `HH:MM` 数组，可用 `.weekdays` 限定星期（`[1,2,3,4,5]` 表示周一到周五），再运行同一个脚本；空数组表示不启动这个任务。每次运行按 `platforms.LinkedIn.feedReview.searchTopics`（德国的前端和 Node.js 全栈话题）搜索 LinkedIn 帖子，不再读取 Recent feed：先应用 `excludeTopics`，只保留通过话题、德国相关、值得评论三道硬门槛的帖子，最多选出 `maxPosts`（`3`）条，并为每条提供两个可直接发送的评论选项（不足 3 条也正常），把匹配的招聘帖追加到本轮自己的 `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md`，并在配置了 `common.reportRepo` 时推送 `reports/linkedin-feed/YYYY-MM-DD.md` 和更新后的日报。
 
 ## 6. 职位如何被筛选
 
@@ -166,7 +161,6 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 | 产出 | 路径 |
 |---|---|
 | 每轮职位发现 | `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` |
-| LinkedIn feed 回复机会（默认关闭） | `reports/linkedin-feed/YYYY-MM-DD.md` |
 | 面试准备 | `reports/interviews/<company-slug>/` |
 
 日报按 `sources` 顺序按平台分节（先 LinkedIn、后 Indeed）。每个平台的命中岗位只有**一张合并表**，不再有 Easy Apply / No Easy Apply 小标题；Premium 提示行优先，再按配置排序。已提交的行移到排除岗位前的 **已提交** 一节；运行汇总表先列每个搜索词的去重后新增数量，再列匹配/已提交/受阻/跳过。之后是确认代招岗位通过同样检查后单独列出的「代招岗位」表、需要时的待复核表，以及最后写明具体原因的排除岗位。外部表单由 agent 只读检查；`externalApply: true` 时填写并提交，`false` 时不填写、不提交。每张表都有 `Source` 列，跨平台时也能看清。日报格式由 `.opencode/skills/job-discovery/references/daily-report-format.md` 统一规定，语言由 `common.preferredReportLanguage` 指定（默认 `English`）。格式文档只固定结构，翻译的只是可读文字。
@@ -209,15 +203,12 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 .opencode/scripts/check-apply-coverage.sh          检查每个命中岗位都有有效处理结果
 .opencode/scripts/report-publish.sh                发布单轮完整日报
 .opencode/scripts/apply-schedule.sh               把定时配置同步到 launchd
-.opencode/scripts/feed-review-run.sh              feed 任务入口（默认关闭）
 .opencode/skills/job-discovery/SKILL.md           第一阶段：搜索、筛选、写报告
 .opencode/skills/job-discovery/references/        报告格式、运行日志与投递审计规则
                                                   linkedin.md、indeed.md
 .opencode/skills/job-apply/SKILL.md               填写并提交命中岗位的申请表
 .opencode/scripts/audit-run-trace.py             独立核对受阻岗位，并生成一轮补投清单
 .opencode/scripts/expire-reports.sh               清理到期的已发布日报
-.opencode/skills/linkedin-feed-review/SKILL.md    值得评论的话题帖子（关闭）
-.opencode/skills/linkedin-feed-jobs/SKILL.md      feed 招聘帖写入日报（关闭）
 .opencode/skills/company-research/SKILL.md        第二阶段：公司调研与面试准备
 .opencode/skills/cover-letter/                    JSON → 定制 cover letter PDF
 .opencode/skills/report-cleanup/SKILL.md          日报过期与清理
@@ -227,7 +218,6 @@ help.example.json                                 阻塞问题队列模板
 help.schema.json                                  阻塞问题队列 schema
 help.json                                         你的阻塞问题与回答（Git 忽略）
 reports/daily/                                    每日日报（Git 忽略）
-reports/linkedin-feed/                            feed review 报告（Git 忽略）
 reports/applications/YYYY-MM-DD.md                 当天投递日志（Git 忽略）
 reports/applications/                             外部投递记录，含个人信息（Git 忽略）
 reports/runs/                                     运行审计日志（Git 忽略）

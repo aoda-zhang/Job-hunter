@@ -109,7 +109,7 @@ The file has three layers: `sources` (run order), `common` (shared preferences),
 | `common.technicalKeywords.supportingOnly` | no | Terms that never trigger a match alone (REST APIs, Microservices, Microfrontend, Responsive Web Design, Azure, Docker, Kubernetes, GitHub Actions, CI/CD, DevOps, Git, GitHub, Figma, Jira, Confluence, Agile/Scrum). They only add context after a concrete CV term is present. |
 | `common.technicalKeywords.matchMode` | yes | `any` = any configured CV term may count, but at least `minMatches` distinct terms are required; `all` = every keyword must appear. |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | no | Optional matching filters. Listing all values or leaving the list empty = filter off. |
-| `common.skipPreviousReport` | no | Default `true`. Skips every vacancy in the previous **job-search** run's `job-audit.md` merged list, whatever status it ended with (matched, review, excluded, shallow-filtered or skipped). A feed-only run writes no `job-audit.md` and is never the previous run. Falls back to that run's report tables only when the audit is missing, and records the fallback. |
+| `common.skipPreviousReport` | no | Default `true`. Skips every vacancy in the previous **job-search** run's `job-audit.md` merged list, whatever status it ended with (matched, review, excluded, shallow-filtered or skipped). Falls back to that run's report tables only when the audit is missing, and records the fallback. |
 | `common.dedupe.crossSource` | no | Default `true`. Treats the same normalized company + title + city on LinkedIn and Indeed as one vacancy and annotates the second one. |
 | `common.dedupe.skipApplied` | no | Default `true`. Once a vacancy is applied to on one platform, it is skipped on every other platform and never applied to again. |
 | `common.report.splitBySource` | no | Default `true`. Writes the daily report as one matched section per platform, in `sources` order, each with one merged table. |
@@ -123,8 +123,6 @@ The file has three layers: `sources` (run order), `common` (shared preferences),
 | `applications` | no | Application policy. Every matched job is processed in one pass, in report order; `externalApply` = Boolean `true` (fill, upload and submit employer/ATS forms) / `false` (read-only inspection); platform one-click apply is always handled; `scope` = `matched` (default) / `review` / `all`; `requireNoAccount` (default `true`); `requireExternalRedirect` (default `true`); `screening` holds the answers used on forms. Any visible cover-letter field, required or optional, is completed with that vacancy's own JD-verified letter; the legacy `applications.coverLetterMode` key is ignored. |
 | `platforms.LinkedIn.enabled` / `.premium` | no | `premium: true` orders matches showing `You'd be a top applicant` first inside their part. `enabled: false` skips the platform. |
 | `platforms.LinkedIn.search.queryMode` | no | `titles` (default, one query per `common.searchTitles`) or `custom` (own `search.queries`). |
-| `platforms.LinkedIn.feedReview` | no | Comment search settings: `enabled` (default `false`; the feed/comment pass is off in the shipped config), `searchTopics`, `lookbackHours`, `maxPosts` (target `3`), `maxQueries`, `maxPagesPerQuery`, `excludeTopics`, `replyLanguage`. |
-| `platforms.LinkedIn.feedJobs` | no | Hiring-post search for the **separate feed pass only** (never a job-search run): `enabled`, `lookbackHours` (feed-post window; falls back to `common.lookbackHours`), `searchKeywords`, `maxQueries`, `maxPagesPerQuery`, `maxScreens`, `locationTerms`, `includeRecentFeed`. |
 | `platforms.Indeed.enabled` | no | `false` skips Indeed while keeping it in `sources`. |
 | `platforms.Indeed.domain` | no | e.g. `de.indeed.com`. Must match `common.countries`. |
 | `platforms.Indeed.search.queryMode` | no | `titles` (default, one query per `common.searchTitles`) or `custom` (own `search.queries`). |
@@ -133,23 +131,20 @@ The file has three layers: `sources` (run order), `common` (shared preferences),
 | `platforms.Indeed.search.lookbackHours` | no | Overrides `common.lookbackHours` for Indeed only — currently `48` (2 days) while LinkedIn stays at 24 hours. |
 | `platforms.Indeed.search.filters` | no | Which Indeed controls to bind: `date` (always on), `employmentType` (on — selects `Full-time` from `common.employmentTypes`), `language` (off — read the JD), `remote` (off), `quickApply` (off — it hides external-ATS jobs). A dimension with `false` is judged from the posting page. |
 | `schedules.linkedinJobSearch` | no | Daily job search launchd job. `times` is an array of `HH:MM` strings; `weekdays` is an optional array of launchd weekdays (`0`–`7`, `1` = Monday, `5` = Friday; empty = every day); an empty `times` array disables the job. `timezone` must match the system. |
-| `schedules.linkedinFeedReview` | no | Feed pass launchd job: `times`, `weekdays`, `timezone`. The feed job is created only when `feedReview.enabled` or `feedJobs.enabled` is `true`; an empty `times` array also disables it. |
 
 Notes:
 
 - `lookbackHours` is a number. It is mapped to the closest date filter that platform offers and that fully covers the window (LinkedIn: ≤24 → past 24 hours, ≤168 → past week, ≤720 → past month; Indeed: 24h / 3 / 7 / 14 days), and each posting is checked again on its own page.
 - A dimension is active only when you restrict it. Listing all three work modes, all employment types, or leaving `seniority.include` empty means "no filter".
-- `platforms.LinkedIn.feedReview.excludeTopics` is the only exclusion list, covering both topics and content types. The skill has no built-in exclusion list; an empty array disables these exclusions (the time window still applies).
 - Scope vs filter: country, city and posting date decide *what to search*. Only the dimensions above decide whether a vacancy *matches*.
 - Cross-platform order: when several platforms are due, run them in `sources` order. A vacancy already applied to on LinkedIn is not opened on Indeed, not listed again and never applied to twice (`common.dedupe.skipApplied`).
 - Current search shape: LinkedIn uses a **24-hour** window (`common.lookbackHours: 24`); Indeed uses a **48-hour** window (`platforms.Indeed.search.lookbackHours: 48`), mapped to the nearest platform filter that fully covers it. Both judge the JD itself — Indeed gets short keyword queries, applies the `Date` and `Full-time` filters, and reads work mode and keywords from each posting (`filters.language: false`, `filters.remote: false`); JD language is never a filter.
 - Application policy: **one-click apply is always handled by the agent** (LinkedIn Easy Apply, Indeed Quick application / Schnellbewerbung), one vacancy at a time and never in parallel tabs. Every external, non-one-click match is filled and submitted by `job-apply` only when `externalApply: true`; with `false`, discovery records the form read-only. A vacancy already applied to on the other platform is skipped, so nothing is submitted twice. Remember `applicant` and `applications.screening` must be filled for the agent to submit; a missing required answer blocks that job instead of guessing.
 
-The daily job runs as **four separate OpenCode sessions in a fixed order** — LinkedIn discovery, LinkedIn apply, Indeed discovery, Indeed apply — so the apply pass starts with a small context instead of carrying the whole search transcript (the main cost driver). The discovery session stops after the report, audit and cover letters; the apply session applies to the matched rows only. After each apply phase an independent trace audit re-checks every blocked row against the browser calls OpenCode recorded, and allows **one** retry round; it never revisits a previous run. Feed hiring-post search is not part of a job-search run; it runs only in the separate feed pass (currently disabled). `JOB_HUNTER_PHASES=linkedin zsh .opencode/scripts/daily-run.sh` runs one platform's two phases; the default is `linkedin,indeed`. Everything merges into the same daily report, and Indeed skips anything already applied to on LinkedIn.
+The daily job runs as **four separate OpenCode sessions in a fixed order** — LinkedIn discovery, LinkedIn apply, Indeed discovery, Indeed apply — so the apply pass starts with a small context instead of carrying the whole search transcript (the main cost driver). The discovery session stops after the report, audit and cover letters; the apply session applies to the matched rows only. After each apply phase an independent trace audit re-checks every blocked row against the browser calls OpenCode recorded, and allows **one** retry round; it never revisits a previous run. `JOB_HUNTER_PHASES=linkedin zsh .opencode/scripts/daily-run.sh` runs one platform's two phases; the default is `linkedin,indeed`. Everything merges into the same daily report, and Indeed skips anything already applied to on LinkedIn.
 
 **Schedule.** Editing `schedules.linkedinJobSearch` in the config does not change launchd by itself. After changing `times`, `weekdays` or `timezone`, run `.opencode/scripts/apply-schedule.sh` (or ask the agent to change the schedule). launchd uses the Mac's local time, so `timezone` must match the system timezone. An empty `times` array unloads and removes the job search schedule; adding times recreates it.
 
-The LinkedIn feed/comment pass is **off by default**. `platforms.LinkedIn.feedReview.enabled` and `platforms.LinkedIn.feedJobs.enabled` are `false` and `schedules.linkedinFeedReview.times` is empty, so there is no timer. To turn it back on, set the flags to `true`, set `schedules.linkedinFeedReview.times` to an array of `HH:MM` values, optionally restrict it with `.weekdays` (`[1,2,3,4,5]` = Monday–Friday), and run the same script; an empty array disables that job. Each run searches LinkedIn posts by `platforms.LinkedIn.feedReview.searchTopics` (frontend and Node.js fullstack in Germany) instead of reading the Recent feed: it applies `excludeTopics`, keeps only posts that pass the topic, Germany and reply-worthy gates, selects up to `maxPosts` (`3`) and drafts two possible comment answers per post (fewer is valid), adds hiring posts whose title and stated location match the config to `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md`, and publishes `reports/linkedin-feed/YYYY-MM-DD.md` plus the updated daily report to `common.reportRepo`.
 
 ## 6. How jobs are filtered
 
@@ -184,7 +179,6 @@ A vacancy applied to on LinkedIn is skipped on Indeed, and the other way round: 
 | Output | Path |
 |---|---|
 | Each discovery run | `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` |
-| LinkedIn feed review (disabled by default) | `reports/linkedin-feed/YYYY-MM-DD.md` |
 | Cover-letter artifacts (when generated) | `<run>/<Company>-<JobTitle>/cover-letter.json`, `<First>_<Last>_Cover_Letter.pdf`; `jd.txt` is saved when a letter is configured or a form exposes a cover-letter field |
 | Interview preparation | `reports/interviews/<company-slug>/` |
 
@@ -230,14 +224,11 @@ This phase is manual and never runs during daily discovery.
 .opencode/scripts/check-apply-coverage.sh          verify every matched vacancy has a valid outcome
 .opencode/scripts/report-publish.sh                publish one completed run report
 .opencode/scripts/apply-schedule.sh               sync the schedule config to launchd
-.opencode/scripts/feed-review-run.sh             feed pass entry point (disabled by default)
 .opencode/skills/job-discovery/SKILL.md           phase 1: search, filter, report
 .opencode/skills/job-discovery/references/        report format, run log and application audit rules
                                                   linkedin.md, indeed.md
 .opencode/skills/job-apply/SKILL.md               fill and submit matched applications
 .opencode/scripts/audit-run-trace.py             independent audit of blocked rows + one retry queue
-.opencode/skills/linkedin-feed-review/SKILL.md    topic posts worth commenting on (off)
-.opencode/skills/linkedin-feed-jobs/SKILL.md      feed hiring posts (off)
 .opencode/skills/company-research/SKILL.md        phase 2: research and interview prep
 .opencode/skills/cover-letter/                     JSON → tailored cover letter PDF
 .opencode/skills/report-cleanup/SKILL.md           report expiry and cleanup
@@ -247,7 +238,6 @@ help.example.json                                 blocked-question queue templat
 help.schema.json                                  schema for the queue
 help.json                                         your blocked questions/answers (git-ignored)
 reports/daily/                                    daily reports (git-ignored)
-reports/linkedin-feed/                            feed review reports (git-ignored)
 reports/applications/YYYY-MM-DD.md                 application log (git-ignored)
 reports/applications/                             external application log, personal data (git-ignored)
 reports/runs/                                     run audit logs (git-ignored)

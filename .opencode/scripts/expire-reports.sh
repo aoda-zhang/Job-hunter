@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Expire reports pushed to common.reportRepo.
 #
-# Published units (reports/<date>/<date>-HHMM/ or reports/linkedin-feed/<date>.md)
+# Published units (reports/<date>/<date>-HHMM/)
 # are kept while they are younger than common.reportExpiryHours. Once a unit
 # expires, common.reportExpiryMode decides what happens to the GitHub copy:
 #
@@ -115,16 +115,12 @@ typeset -A KEEP
 enumerate_units() {
   UNITS=()
   for d in reports/*(N/); do
-    [ "${d%/}" = "reports/linkedin-feed" ] && continue
     for run in "${d%/}"/*(N/); do
       UNITS+=("${run%/}")
     done
     if [ -n "$(find "$d" -maxdepth 1 -type f -print -quit 2>/dev/null)" ]; then
       UNITS+=("${d%/}")
     fi
-  done
-  for f in reports/linkedin-feed/*(N.); do
-    UNITS+=("$f")
   done
 }
 
