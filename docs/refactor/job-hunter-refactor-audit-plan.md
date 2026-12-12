@@ -763,10 +763,11 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 - Status: Reviewed with the user; the existing rolling audit-based deduplication policy is intentional, not an implementation defect.
 - Existing behavior: Across runs, Discovery checks the previous run's `job-audit.md` according to the existing `previousRunOnly` rule. It does not scan older run audits or introduce a lifetime Submitted-history lookup.
+- Documentation note: The README variants describe `common.dedupe.skipApplied` with phrases such as “never apply to a vacancy twice” / “永不重复投递” without explicitly limiting that rule to same-run cross-platform duplicate suppression. This must not be interpreted as lifetime deduplication.
 - User-confirmed workflow: Keep the next run's cross-run deduplication limited to the existing job-audit check. The user will inspect unfinished or previously missed applications and handle any catch-up manually; the scheduler must not add an expanded application-history lookup or automatic reapplication logic.
-- Direction: Preserve the current previous-run `job-audit.md` dedupe policy. Do not add a durable lifetime application-history store or change the rolling dedupe window as part of this audit.
+- Direction: Preserve the current previous-run `job-audit.md` dedupe policy. Clarify in every README variant that `skipApplied` prevents a duplicate application on the other platform within the current run; across runs, only the previous job-search run's `job-audit.md` is consulted. Do not add a durable lifetime application-history store or change the rolling dedupe window as part of this audit.
 - Non-goals: Do not read older application logs to create a new cross-run dedupe source; do not turn Blocked, Failed, Skipped or Inspected outcomes into permanent skips; do not automatically resume or resubmit prior vacancies. Existing same-run / same-day checks remain unchanged.
-- Acceptance / preservation check: A subsequent run uses the previous run's `job-audit.md` under the current policy and does not consult older run audits or a newly introduced lifetime Submitted-history store. Manual catch-up remains under user control.
+- Acceptance / preservation check: A subsequent run uses the previous run's `job-audit.md` under the current policy and does not consult older run audits or a newly introduced lifetime Submitted-history store. README wording clearly distinguishes same-run cross-platform suppression from cross-run previous-audit dedupe. Manual catch-up remains under user control.
 
 ### JH-051 — Scheduler phase and platform-halt isolation lack regression tests
 
