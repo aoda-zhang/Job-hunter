@@ -1241,6 +1241,20 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not infer an answer from option order, silently choose the first non-placeholder option, or change the applicant's configured data.
 - Acceptance: (1) Exact option match is selected and verified; (2) a unique approved containment match is selected and verified; (3) no match leaves the field unchanged; (4) multiple possible matches fail closed; (5) unresolved required fields prevent submission; (6) optional unresolved fields remain empty and are reported; (7) fixtures prove no positional option is selected as a fallback.
 
+
+### JH-090 — Initial model ranking is cached without reloading the model transform
+
+- Status: Confirmed control-flow defect on current main; OpenCode runtime reproduction remains outstanding.
+- Evidence:
+  - `.opencode/plugins/auto-model-switch/index.ts` registers the `ctx.model.transform` callback at line 140. The callback reads `rankedCache` and returns without changing the default or model names when that cache is empty.
+  - The initial cache population occurs later at line 328 through `await refreshCache()`. `refreshCache()` updates `rankedCache` and `cacheKey`, but does not call `ctx.model.reload()`.
+  - The only reload path is `refreshAndReload()`, which returns early when `refreshCache()` reports that the model-list key has not changed. The delayed checks at line 330 therefore see the already-populated key and do not reload the transform.
+  - The official OpenCode V2 server-plugin reference states that model transforms are replayed when the model registry is rebuilt and that `ctx.model.reload()` replays active transforms. It also directs plugins to reload after captured transform inputs change.
+- Risk: On a normal startup where the initial model list is stable, the transform first runs while `rankedCache` is empty. The later cache fill is not applied to the model registry, so the best model may not be pinned as default and rank labels may not appear until a later model-list change triggers a reload.
+- Direction: After the initial ranked cache is populated, explicitly reload the model registry once so the registered transform replays with populated data. Keep subsequent reloads conditional on a real cache change.
+- Non-goals: Do not change ranking weights, tier thresholds, model eligibility, retry counts or fallback order.
+- Acceptance: (1) On a clean startup with a stable model inventory, the default is pinned and every active model receives the correct rank label; (2) delayed checks with an unchanged inventory do not cause repeated reloads; (3) a later model inventory change refreshes the cache and reapplies the transform; (4) a fixture with an empty initial cache proves the first transform pass is not the final applied state.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1261,6 +1275,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 ## 9. Change log
 
 | Date | Change |
+| 2026-12-12 | Compared auto-model-switch startup ordering with the official OpenCode V2 model-transform lifecycle: recorded JH-090 because the transform first runs against an empty ranked cache, while the later initial cache fill does not trigger `ctx.model.reload()`; unchanged delayed checks then skip reload. Static control-flow confirmation; clean OpenCode runtime reproduction remains outstanding. |
 | 2026-12-12 | Rechecked the deterministic form filler against its no-guess policy: recorded JH-089 because an unmatched configured `SELECT` label falls back to option index 1 and is reported as filled without verifying the option text. Static source comparison; option-selection fixtures remain outstanding. |
 |---|---|
 | 2026-12-12 | Initial P0 findings and proposed review workflow recorded. Confirmed findings are based on the initial inspection and must be revalidated against the latest main before implementation. |
