@@ -326,6 +326,24 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not treat documentation assertions or file-size reductions as regression tests; do not claim a check passed unless it was executed.
 - Acceptance: At minimum, add repeatable coverage for Discovery ordering / matching, config validation, scheduler source phases and locking, form field mapping / candidate-data safety, application coverage / audit semantics, and Cover Letter P1–P4 / P3 validation. Record exact commands and results in each PR.
 
+### JH-023 — Form filler is not scoped to the application form
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/form-fill.js` inventories every visible `input,select,textarea` on the page (lines 74–111) and runs `fillOne` on every result (line 237). It records each field's `formIndex` but never uses it to select the application form. The Apply instructions require resolving the form that owns the submit control.
+- Risk: The filler can populate unrelated search, login, newsletter or other page forms using candidate data.
+- Direction: Resolve the application form from its actual submit control and restrict field inventory/filling to that form. If ownership is ambiguous, do not fill.
+- Non-goals: Do not change field mappings, candidate values, or submit behavior.
+- Acceptance: Fixtures with an application form plus unrelated visible forms prove only application-form fields are touched; ambiguous ownership results in no fill.
+
+### JH-024 — Select fallback can choose an unrelated answer
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/form-fill.js` first selects by the configured label, but on failure retries with `selectOption({ index: 1 })` (lines 200–210), without checking the option's meaning.
+- Risk: A failed exact match can silently select an unrelated option and submit an incorrect candidate answer.
+- Direction: Remove positional fallback. Match only an exact or explicitly approved equivalent option; otherwise report the field as skipped/blocked for review.
+- Non-goals: Do not broaden fuzzy matching or invent an answer when the configured value is unavailable.
+- Acceptance: Tests prove exact matches are selected, approved equivalents are selected only under explicit mapping, and unmatched values leave the control unchanged with a clear failure result.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -336,7 +354,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Verify script/reference contracts, input/output schemas, submit gating and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023 and JH-024 confirmed; continue checking upload verification, form ownership and output contracts |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -462,6 +480,8 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-020 | Form pipeline phone-data fix | Use configured phone country and preserve local digits during normalization |
 | JH-021 | Form pipeline candidate-data safety fix | Never fabricate house number, birthplace, employment, clearance or residence answers |
 | JH-022 | Regression test coverage PRs | Add behavior-level tests for Discovery, config, scheduler, form pipeline, audit and Cover Letter |
+| JH-023 | Form pipeline safety fix | Restrict filling to the application form; prove unrelated forms remain untouched |
+| JH-024 | Form pipeline select matching fix | Remove positional fallback; never select an unverified option |
 
 ## 8. Current implementation PR handling
 
@@ -502,3 +522,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Audited form-fill.sh / form-fill.js against the candidate-data rules; recorded JH-020 (hardcoded China and unsafe phone-prefix stripping) and JH-021 (fabricated personal answers). |
 | 2026-12-12 | Reviewed the current-main repository test tree and open PR validation statements; recorded JH-022 because regression tests are concentrated on the Apply coverage gate and most critical workflows lack automated coverage. |
 | 2026-12-12 | Added a concise-writing standard: short, direct, non-repetitive instructions with one authoritative rule location; preserve all behavior and safety constraints. |
+| 2026-12-12 | Continued JH-A05 form-pipeline audit: recorded JH-023 (filler processes fields across all visible forms) and JH-024 (failed select matching falls back to option index 1). |
