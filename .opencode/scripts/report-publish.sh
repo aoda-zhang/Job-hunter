@@ -11,7 +11,7 @@
 #
 # A run folder is published as a filtered tree: only report artifacts
 # (report.md, job-audit.md, per-vacancy
-# fields.json / cover-letter.json / jd.txt / *.pdf) are copied. Hidden scratch files
+# cover-letter.json / jd.txt / *.pdf) are copied. Hidden scratch files
 # (.step2.py, .q1.tsv, .DS_Store, ...) never reach the report repo. A legacy
 # destination ending in report.md publishes the folder that contains it, so old
 # invocations keep working without creating a directory named report.md.
@@ -44,6 +44,18 @@ SRC_ABS="$(cd "$(dirname "$SRC")" && pwd)/${SRC:t}"
 # Keep every write inside the report cache.
 case "/$DEST/" in
   //*|*/../*|*/..) print -u2 -- "invalid destination: $DEST"; exit 2 ;;
+esac
+case "$SRC_ABS" in
+  */fields.json)
+    print -u2 -- "fields.json is local-only and cannot be published"
+    exit 2
+    ;;
+esac
+case "$DEST" in
+  fields.json|*/fields.json)
+    print -u2 -- "fields.json is local-only and cannot be published"
+    exit 2
+    ;;
 esac
 
 if ! command -v jq >/dev/null 2>&1; then
@@ -116,7 +128,7 @@ prune_report_repo() {
       .*) rm -f "$f"; continue ;;
     esac
     case "$rel" in
-      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
+      *.md|*.pdf|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
       *) rm -f "$f" ;;
     esac
   done < <(find reports -type f 2>/dev/null)
@@ -134,7 +146,7 @@ copy_report_tree() {
       .*) skipped=$((skipped + 1)); continue ;;
     esac
     case "$rel" in
-      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
+      *.md|*.pdf|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
       *) skipped=$((skipped + 1)); continue ;;
     esac
     mkdir -p "$target/${rel:h}"
