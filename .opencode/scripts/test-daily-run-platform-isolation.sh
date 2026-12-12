@@ -28,6 +28,7 @@ run_case() {
 
   mkdir -p "$project/.opencode/scripts" "$bin" "$home/Library/Logs" "$project/reports"
   cp "$ROOT/.opencode/scripts/daily-run.sh" "$project/.opencode/scripts/daily-run.sh"
+  cp "$ROOT/.opencode/scripts/validate-job-audit.py" "$project/.opencode/scripts/validate-job-audit.py"
   print -r -- '{"common":{"reportRepo":""}}' > "$project/job-hunter.config.json"
 
   cat > "$project/.opencode/scripts/check-apply-policy.sh" <<'STUB'
