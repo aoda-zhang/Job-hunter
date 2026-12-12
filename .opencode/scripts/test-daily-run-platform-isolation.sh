@@ -95,6 +95,7 @@ STUB
 run_case "linkedin-only" "linkedin" "" $'linkedin/discovery\nlinkedin/apply'
 run_case "indeed-only" "indeed" "" $'indeed/discovery\nindeed/apply'
 run_case "both" "linkedin,indeed" "" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery\nindeed/apply'
+run_case "default" "" "" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery\nindeed/apply'
 run_case "linkedin-halt" "linkedin,indeed" "linkedin" $'linkedin/discovery\nindeed/discovery\nindeed/apply'
 run_case "indeed-halt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery'
 run_case "linkedin-prehalt" "linkedin,indeed" "linkedin" $'indeed/discovery\nindeed/apply' "true"
