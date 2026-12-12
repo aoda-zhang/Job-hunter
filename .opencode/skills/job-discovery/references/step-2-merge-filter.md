@@ -4,23 +4,11 @@ Read this file after every source in step 1 is collected. It turns the raw `job-
 
 ## 1. Merge
 
-1. Deduplicate by canonical URL / job ID first.
-2. Then deduplicate by normalized `company + title + city` across this pass's titles.
-3. One vacancy = one row. Keep every search title that returned it in `Search titles`.
-4. Cross-source duplicates are annotated per the cross-source rules in `SKILL.md` §2 — never merged, never decided differently.
-5. A same-platform duplicate with a different job ID (multi-city, repost, bilingual) is flagged `⚠️ possible duplicate`; add `possibly applied MM-DD` when the earlier twin was applied to. Use the known set from `SKILL.md` §2 plus this run's rows.
+Apply the canonical URL / job ID, normalized company-title-city, cross-source and possible-duplicate rules in `job-index-and-audit.md` §1. Keep one row per vacancy and retain every search title that returned it. Do not invent a separate deduplication rule here.
 
 ## 2. Skip sets
 
-Apply, before the title filter:
-
-- the previous-run set → status `previously reported` (built from the previous job-search run's `job-audit.md` merged list, every status; see `job-index-and-audit.md` §1);
-- entries in today's `reports/applications/YYYY-MM-DD.md` → status `already applied (skipped)`;
-- the applied set from another platform → status `applied on another platform (skipped)`.
-
-Also drop, before the title filter, every card whose recorded card age is outside `common.lookbackHours` (or `platforms.<name>.search.lookbackHours`) → status `dropped: outside lookback`. This is a pre-open drop: never open the JD, never carry the row into matched, review or excluded, and never show it in `report.md`. A card with no printed age stays in the review set and step 3 decides.
-
-None of these are opened in step 3 and none appear in the matched, review or excluded tables.
+Apply the previous-run, today's-applied and cross-platform-applied sets from `job-index-and-audit.md` §1 before title filtering. Also apply the card-age/lookback gate from `step-1-collect.md`: an out-of-window card is never opened or shown in the report; a card with no printed age proceeds to Step 3.
 
 ## 3. No stack pre-filter
 
