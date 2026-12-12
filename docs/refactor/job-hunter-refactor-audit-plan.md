@@ -486,14 +486,14 @@ These areas were identified as needing further inspection. They are not declared
 
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
-| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | Static source review complete: JH-008, JH-009, JH-011, JH-012, JH-072 and JH-074 recorded; regression fixtures remain in A08 |
+| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | Static source review complete: JH-008, JH-009, JH-011, JH-072 and JH-074 recorded; JH-012 is historical PR #18-only; regression fixtures remain in A08 |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Static source review complete: JH-016 and JH-076–JH-079 are current-main findings; JH-014, JH-015 and JH-017 are historical PR #14-only findings, not implementation candidates; regression fixtures remain in A08 |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | Static source review complete: JH-048, JH-049 and JH-052–JH-064 recorded; JH-059 is conditional on overlapping runs; JH-064 applies only to combined-source wrapper invocations, not normal source-specific schedules; JH-P01 is superseded by JH-064; JH-065 is not a current defect; JH-050 / JH-066 are user-confirmed behavior; runtime reproductions remain in A08 |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Static inventory complete: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and missing central schema, JH-075 missing `excludeWords` contract; config validation fixtures remain in A08 |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Static source review complete: JH-020, JH-021, JH-023–JH-046, JH-071 and JH-084 recorded; regression fixtures remain in A08 |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Static source review complete: JH-063 and JH-068–JH-070 recorded alongside existing status / identity / coverage findings; regression and remote-visibility checks remain in A08 |
 | JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | Static source review complete: feed paths are disabled by default and isolated from normal Discovery; JH-067 records the stale index lookup; enabled-path fixtures remain in A08 |
-| JH-A08 | Local regression checks | scripts, fixtures, CI workflows and run traces | Static test / CI inventory complete: only test-coverage-guard.sh exists with 16 coverage cases and no CI workflow; scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope tests are missing (JH-051, JH-063, JH-082); no runtime tests are claimed |
+| JH-A08 | Local regression checks | scripts, fixtures and run traces | Static test inventory complete: only test-coverage-guard.sh exists with 16 coverage cases; local regression fixtures for scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope are missing (JH-051, JH-063, JH-082); no runtime tests are claimed |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Static source review complete: JH-P02 confirms the project default depends on an untracked global `orchestrator`; scheduled entrypoints explicitly select job-hunter; clean-runtime verification remains |
 | JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | Static documentation / link review complete: JH-009, JH-019, JH-049, JH-050, JH-070 and JH-083 record policy drift and broken paths; relative-link scan across all 34 Markdown files found no additional missing links; documentation fixes remain separate implementation work |
 
@@ -544,7 +544,7 @@ Each PR must remain independently reviewable and must not depend on unmerged wor
 | 4 | Discovery audit and cleanup | Only implement confirmed duplication/loading issues from JH-A01 | Separate audit result |
 | 5 | Cover Letter audit and cleanup | Only implement confirmed duplication/contradiction; preserve user-approved content | Separate audit result |
 | 6 | Config/schema consolidation | Remove or migrate stale keys only with compatibility tests and explicit migration notes | JH-A04 complete |
-| 7 | Regression coverage and token measurement | Add missing tests and measure representative context/token use if telemetry is available | Relevant implementation PRs merged |
+| 7 | Local regression checks | Add focused local fixtures and one simple command to run them; no CI service or token-measurement project | Relevant behavior fixes merged |
 
 If review shows that two changes cannot be independently validated, combine them only with a documented reason. Do not combine merely to reduce PR count.
 
@@ -605,13 +605,13 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-009 | Discovery language-rule clarification PR | Language does not affect classification; it only orders matched rows after classification |
 | JH-010 | Config / account-creation safety PR | Never enable registration with empty credentials; validate the explicit fallback contract |
 | JH-011 | Discovery instruction deduplication PR | One authoritative location per matching rule; prove identical classification results |
-| JH-012 | Discovery concurrency-safety PR | Restore the manual-run live-lock check before any browser interaction |
+| JH-012 | No implementation | Historical PR #18-only concern; current main already retains the manual-run lock check |
 | JH-013 | Apply completion-policy PR | Separate one-time trace audit retry from manual coverage loop; retain bounded scheduled behavior |
-| JH-014 | PR #14 P3 validator fix | Align German A2 minimum with the documented 25-word lower bound |
-| JH-015 | PR #14 P3 validator fix | Enforce exactly two dynamic sentences after the immutable Foundation |
+| JH-014 | No implementation | Historical PR #14-only finding; not present on current main |
+| JH-015 | No implementation | Historical PR #14-only finding; not present on current main |
 | JH-016 | P3 guidance / review PR | Enforce first-person voice throughout dynamic P3 content without repetitive sentence starts |
-| JH-017 | PR #14 P3 validator fix | Allow required target-company mention while still blocking repeated P2 evidence |
-| JH-018 | PR #18 Primary Agent routing fix | Restore explicit standalone Cover Letter skill routing |
+| JH-017 | No implementation | Historical PR #14-only finding; not present on current main |
+| JH-018 | No implementation | Historical PR #18-only finding; current main retains the standalone Cover Letter route |
 | JH-019 | Config / README consolidation PR | Remove or implement stale settings; align every example key with an active consumer |
 | JH-020 | Form pipeline phone-data fix | Use configured phone country and preserve local digits during normalization |
 | JH-021 | Form pipeline candidate-data safety fix | Never fabricate house number, birthplace, employment, clearance or residence answers |
