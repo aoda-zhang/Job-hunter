@@ -1316,6 +1316,8 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 
 | 2026-12-12 | Parsed `.opencode/opencode.json` from current main: JSON syntax is valid; it declares only `$schema`, `default_agent`, `experimental` and `plugins`, with the tracked local plugin path and `experimental.todo`. This is syntax verification only, not full JSON Schema validation; JH-P02 remains open. |
 
+| 2026-12-12 | Cross-checked the parsed config's keys against the current published schema: `default_agent`, `plugins`, and `experimental.todo` are defined; the plugin object shape supports required `package` plus object `options`; the local plugin path and options shape are consistent. This is a targeted static property check, not a full JSON Schema validator run. |
+
 ## 10. OpenCode documentation and runtime conformance (mandatory audit area)
 
 **Requirement:** Job-hunter is primarily operated through OpenCode. All OpenCode-facing files and instructions must conform to the current official OpenCode documentation and the current published configuration schema. A README or skill must not describe unsupported fields, obsolete APIs, incorrect discovery paths, or behavior that differs from the installed OpenCode runtime. Official documentation and schema are the source of truth; third-party guides are not authoritative.
