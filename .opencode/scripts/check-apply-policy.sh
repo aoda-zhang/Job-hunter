@@ -47,8 +47,12 @@ DOCS=(
   "$REPO"/.opencode/skills/*/references/*.md
 )
 
+if ! grep -qF -- "## 4c. Mandatory post-fill verification" "$REPO/.opencode/skills/job-apply/references/verification-recovery.md"; then
+  print -u2 -- "apply-policy: post-fill verification reference is missing"
+  exit 1
+fi
+
 for required in \
-  "## 4c. Mandatory post-fill verification" \
   "Every eligible JD is attempted; no inference-based skipping." \
   "Third-party errors are per job, never per run." \
   "A run may end early only for an explicit reason." \
