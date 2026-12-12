@@ -30,7 +30,7 @@ that language — the renderer assembles, it does not translate.
 }
 ```
 
-For an English JD use `"language": "en"`, `"jd_language": "English"` and English dynamic values. P1 uses a fixed sentence structure in `render.py`. The job channel, one fixed responsibility phrase classified from the JD, and verified company business/product context are dynamic. Do not repeat the role or company name in P1. P2 is inserted as a fixed paragraph and is independent of the JD.
+For paragraph formulas, fixed wording and P1/P2 behavior, see `structure.md`. This file owns the JSON schema only.
 
 ## Fields
 
@@ -45,36 +45,22 @@ For an English JD use `"language": "en"`, `"jd_language": "English"` and English
 | `core_tech` | yes | dynamic | JD-grounded role metadata used by the existing alignment check; it is not a P3 writing input and must not become a technology list in P3 |
 | `source` | yes | dynamic | existing source field retained for compatibility with current workflows |
 | `job_channel` | yes | dynamic | where you found the role (LinkedIn, referral); used in P1 |
-| `job_responsibility` | yes | derived from JD | exactly one language-specific fixed phrase: `end-to-end delivery` / `End-to-End-Bereitstellung`, `backend servers` / `Backend-Server`, or `frontend applications` / `Frontend-Anwendungen` |
-| `company_business_or_product` | yes | researched | verified product/platform/business context; for agencies, use clients' platforms/products only when the JD explicitly confirms client-system work |
+| `job_responsibility` | yes | derived from JD | exactly one fixed phrase from the classification in `jd-analysis.md` |
+| `company_business_or_product` | yes | researched | verified company/product context; see `jd-analysis.md` and `p3-guidance.md` |
 | `jd_requires_fluent_german` | no | derived from JD | `true` only for an explicit fluent-German requirement; controls the optional A2 sentence in P4. |
 | `contact_name` | no | dynamic | recruiter/hiring manager from the JD |
-| `salutation` | no | dynamic | full JD name, never `Mr.`/`Ms.`/`Herr`/`Frau`; defaults to `Dear Hiring Manager,` / `Sehr geehrte Damen und Herren,` |
-| `contribution` | yes | dynamic | complete P3 paragraph based on verified company context and JD role context: company-specific interest and potential contribution; no CV lookup, project details, technology list or repeated P2 proof. Length budget: 60–85 words (English), 30–45 words (German), reduced to 25–35 German words when the A2 sentence appears in P4; see `p3-guidance.md` |
-| `jd_requirements` | yes | dynamic | 2 JD requirements retained as role-context anchors for P3 relevance; they do not select, evaluate or modify P2 and should not force a technology list into P3 |
+| `salutation` | no | dynamic | contact name or default; follow the formats in `structure.md` |
+| `contribution` | yes | dynamic | complete P3 paragraph; follow `p3-guidance.md` for content and length |
+| `jd_requirements` | yes | dynamic | two role-context anchors selected in `jd-analysis.md`; never use them to select or modify P2 |
 | `approved` | no | local | `true` once the user has accepted the letter; batch runs must not overwrite it |
 | `duplicate_of` | no | local | folder of the kept location when the same company + role was posted in several cities; never submit |
 | `jd_file` | yes | local | path to the saved posting, default `jd.txt` next to the letter; the alignment gate fails without it |
 | `gap` | no | review only | unsupported JD requirement, never printed |
 
-Fixed outside the JSON: header, date, margins, P4 template, closing and signature — once per language in `scripts/render.py`.
 
-`jd.txt` holds the full posting text (not a summary). `alignment.py` uses it to
-check that `jd_requirements` and `core_tech` are grounded in the posting and
-that P3 retains some role-context relevance. This mechanical check does not
-replace company research. P3 itself is researched from official company
-sources plus the JD, never from the CV. P2 is excluded from alignment checks.
-A letter without `jd.txt` is not checkable and therefore fails.
+`jd.txt` holds the full posting text. `alignment.py` requires it and checks JD grounding. See `jd-analysis.md` for capture and `p3-guidance.md` for P3 research.
+
 
 Personal facts (first/last name, job title, years, Manulife achievements, work
 permit, German level) live in the Git-ignored `cover-letter-personal.json`.
 
-## German specifics
-
-- Salutation with a known name: `Guten Tag Simon Meyer,` — the gender-neutral
-  formal form. Never `Sehr geehrter Herr …` / `Sehr geehrte Frau …` unless the
-  user explicitly asks.
-- P2 is inserted verbatim from the fixed German template and is identical across
-  all German applications; it does not depend on the JD.
-- The renderer uses the current date by default; an explicit `date` overrides it.
-- `closing` defaults to `Mit freundlichen Grüßen`.

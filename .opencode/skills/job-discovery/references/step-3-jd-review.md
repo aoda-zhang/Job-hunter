@@ -58,26 +58,20 @@ The daily report carries only the short `Apply form` status, never a field table
 
 ## 4. Cover letters
 
-When `common.isNeededCover` is `true`, draft a cover letter for **every matched vacancy** — one-click, external and confirmed agency/third-party rows — whether or not the form exposes a field. This setting controls generation, not whether the application is submitted in the current run.
+Generate a letter for every matched vacancy when `common.isNeededCover` is `true`, whether or not the form exposes a field. Also generate one whenever the inspected form exposes any cover-letter field, even when `common.isNeededCover` is `false`. This controls generation, not submission.
 
-- When an application form is opened, `job-apply` fills every visible cover-letter field, required or optional; `applications.coverLetterMode` does not gate upload.
-- "Required" is literal: a form's required marker **or** an explicit page/JD instruction ("make sure to upload your cover letter", "Anschreiben beifügen") both count. Copy the instruction wording into `fields.json` so `job-apply` cannot treat it as optional.
-- The letter is written in the **JD's language**: `German` → `"language": "de"` / `"jd_language": "German"`, `English` → `en` / `English`; `Other`/`Unknown` falls back to English with the reason recorded. A German letter is written in German directly — never translate an English draft — and the CV stays unchanged. `render.py` and `check_letter.py` fail on any mismatch, so set both fields from the report row's `JD language`. `common.preferredReportLanguage` never decides the letter language.
-- **Save the complete About the job text for cover-letter vacancies.** When a vacancy is `matched` and either `common.isNeededCover` is `true` or `coverLetterField` is `true`, copy the entire visible **About the job** section from that posting verbatim into `<run>/<Company>-<JobTitle>/jd.txt` as plain UTF-8 text. If the description shows `… more` / `Show more` / `Mehr anzeigen`, click it first and copy the expanded text. Preserve its original wording, paragraphs, bullets and section order; do not summarize, paraphrase, translate or omit parts. Add the company, published job title and canonical job URL as a short metadata header, clearly separated from the copied section. This file is part of that vacancy's daily-report bundle and must be published with it. Do not create `jd.txt` for vacancies that are not eligible for a cover letter. Keep `jd_requirements` grounded in the copied section. `check_letter.py` validates them against the actual posting; do not invent extra mapping fields.
-- **P3 must be company-specific.** `contribution` must name the company, connect one verified company-specific detail to the role context, and explain a plausible contribution; a paragraph that still works after swapping the company name fails. Run `check_letter.py` for every letter and `scripts/check_batch.py <run>` for the batch; do not upload or submit a letter that fails either check.
-- A `Message to the Hiring Team` textarea counts as a cover-letter field: save a shortened 3–5 sentence version as `<run>/<Company>-<JobTitle>/message.md` and put the text in the report; no PDF.
-- For a real upload, follow the `cover-letter` skill and its current JSON + renderer workflow.
-- Save the JSON plus `<First>_<Last>_Cover_Letter.pdf` in this vacancy's folder and record the path. During an application, upload this PDF whenever the corresponding form exposes a cover-letter upload/attachment field, whether required or optional. For a text/message field, enter this vacancy's shortened message. The file must be rendered from this vacancy's own JSON and checked against its own `jd.txt`; never upload a generic letter or a letter belonging to another JD. Actual submission is governed by `applications.externalApply` for employer/ATS forms; one-click forms are always submitted.
+For each eligible vacancy, use the `cover-letter` Skill. It owns full JD capture, company research, language, JSON, paragraph structure, rendering and quality checks. Do not repeat those rules here.
 
-- **Letters are final before the report is written.** `report.md` is the last artifact of the discovery phase: write it only after every matched vacancy's letter is rendered and passes `check_letter.py` / `check_batch.py`. The scheduled wrapper starts the apply phase as soon as `report.md` carries its summary table, so a report written first lets apply reach a letter that is still being patched.
+A `Message to the Hiring Team` textarea counts as a cover-letter field. Save a shortened 3–5 sentence version in `<run>/<Company>-<JobTitle>/message.md` and include the text in the report. A message-only field does not require a PDF.
+
+Preserve the exact required marker or explicit page/JD instruction in `fields.json`; do not infer required status. The `job-apply` Skill owns later form filling, PDF/message upload and submission.
+
+**Letters are final before the report is written.** `report.md` is the last Discovery artifact. Write it only after every eligible letter and message is ready and the Cover Letter Skill's checks pass. The scheduled wrapper starts Apply as soon as the report carries its summary table.
 
 ## 5. Output
 
-- `matched` and `review` rows go to the report tables; `not_matched` goes to the excluded table. Every row that was inspected is recorded in this run's report and audit only.
-- An email option (`applyEmail`) is recorded in the report Notes in `common.preferredReportLanguage`, including the exact address and required materials; it does not change the apply decision. The normal apply control/channel is still used.
-- Record `jdLanguage` (`English` / `German` / `Other` / `Unknown`) for every inspected vacancy. It never changes the match verdict or the application order, but it does decide the cover letter language.
-- Record `posterType` for every inspected vacancy; record `business` only from an explicit JD statement. For `third_party`, the client goes in Notes.
+- Record each inspected vacancy's final classification and factual metadata in the report and audit. Use `daily-report-format.md` for section structure, columns, language and ordering.
+- When the JD explicitly offers email application, record `applyEmail` with the exact address and required materials in Notes using `common.preferredReportLanguage`. This is informational and does not replace the normal apply channel.
+- Record `jdLanguage` (`English` / `German` / `Other` / `Unknown`) for every inspected vacancy. It never changes the match verdict.
+- Record `posterType` for every inspected vacancy; record `business` only from an explicit JD statement. For `third_party`, put the client in Notes.
 - Read the top-applicant marker only when the platform reference defines it and the config enables it (LinkedIn: `platforms.LinkedIn.premium`). It orders rows and is never a check.
-- Never score fit, never filter on years, salary, visa, industry, architecture or company size. Record only page facts.
-
-Report structure and columns: `daily-report-format.md`.
