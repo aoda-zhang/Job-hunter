@@ -479,7 +479,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023–JH-046 and JH-071 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | In progress: preserve IDs, status semantics, report shape, dedupe and traceability; JH-068–JH-070 record publisher privacy-boundary and desktop-copy scope gaps |
 | JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | In progress: feed paths are disabled by default and isolated from normal job discovery; JH-067 confirms a stale `job-index.json` lookup in Feed Jobs; complete remaining enabled-path and report-ownership checks |
-| JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | In progress: only test-coverage-guard.sh exists under scripts with 16 run_case scenarios; scheduler phase / platform-halt isolation and previous-run audit-integrity regression coverage remain outstanding (JH-051, JH-063) |
+| JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | In progress: only test-coverage-guard.sh exists with 16 coverage cases; scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope regression coverage remain outstanding (JH-051, JH-063, JH-082) |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Confirm configured default agent exists and all entrypoints select the intended agent |
 | JH-A10 | Documentation and references | README variants, all Skill/Reference links and scripts | In progress: global platform-halt wording remains in all README variants (JH-049); stale config descriptions remain in translated READMEs (JH-019); markdown-link scan found only placeholder values, continue checking inline script/reference paths and cross-language parity |
 
@@ -1118,6 +1118,18 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change duplicate-P3 matching semantics or the per-letter validation rules.
 - Acceptance: A batch with one valid letter passes; unreadable JSON, missing PDF, per-letter validation failure and duplicate P3 each produce a non-zero exit; the final summary reports all failed paths.
 
+### JH-082 — Form, cover-letter and report pipelines have no regression fixtures
+
+- Status: Confirmed test-coverage gap on current main.
+- Evidence:
+  - The repository contains only `.opencode/scripts/test-coverage-guard.sh`; there is no dedicated test suite or `.github/workflows/` CI configuration.
+  - No automated fixtures exercise `form-scan.js`, `form-fill.js`, `form-fill.sh`, `form-upload.sh`, the cover-letter `render.py` / `check_letter.py` / `alignment.py` / `check_batch.py` pipeline, or `report-publish.sh` / `copy-report-to-desktop.sh`.
+  - The static audit has identified correctness and privacy-boundary issues in these paths (including JH-020, JH-021, JH-071, JH-076–JH-079 and JH-068–JH-070), but no existing tests would detect regressions in them.
+- Risk: These high-impact paths can change without deterministic feedback. Manual review alone does not reliably catch fabricated candidate answers, invalid form mapping, failed uploads, cover-letter gate regressions, or publication of private artifacts.
+- Direction: Add focused fixtures at the script boundaries: candidate-data mapping and unknown-answer handling; form selection / upload failure propagation; cover-letter language, fixed paragraphs, P3 budgets and batch failures; publisher privacy allowlists and Desktop-copy artifact boundaries. Run the relevant tests automatically on pull requests.
+- Non-goals: Do not add tests for lifetime Submitted-history dedupe or automatic interrupted-run recovery; preserve the user-approved previous-run-only audit policy.
+- Acceptance: Each critical script has deterministic positive and negative fixtures; privacy tests use synthetic personal data; the CI gate fails on any fixture failure and reports the affected script / case.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1205,6 +1217,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared P3 word budgets with the mandatory automated review path: recorded JH-077 because `check_letter.py` enforces only an eight-word minimum for `contribution` and does not enforce the documented language-specific P3 ranges. |
 | 2026-12-12 | Compared the P3 company-name rule and batch-check claims with actual validators: recorded JH-078 because neither per-letter validation nor the batch script enforces the required target-company mention, despite the batch docstring claiming it does. |
 | 2026-12-12 | Inspected `check_batch.py` failure handling: recorded JH-079 because unreadable JSON files are printed as failures but do not affect the final exit code, and batch mode does not run the per-letter checker. |
+| 2026-12-12 | Compared the repository's only test script with the deterministic form, cover-letter and report-publishing pipelines: recorded JH-082 because none of those critical paths has automated fixture coverage. |
 | 2026-12-12 | Compared report-publisher pruning with the private application-log policy: recorded JH-068 because the publisher's broad Markdown allowlist preserves any existing `reports/applications/*.md` files in the remote repo. |
 | 2026-12-12 | Compared Desktop-copy implementation with trace-audit outputs: recorded JH-069 because the recursive copy loop includes non-hidden `audit/trace.json`, `audit/retry.json` and `audit/trace.txt`, beyond the documented report-artifact scope. |
 | 2026-12-12 | Traced fields.json contents from Apply form answers to report publishing: recorded JH-070 because applicant-provided values can be copied to the configured report remote without redaction. |
