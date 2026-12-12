@@ -494,7 +494,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Static source review complete: JH-063 and JH-068–JH-070 recorded alongside existing status / identity / coverage findings; regression and remote-visibility checks remain in A08 |
 | JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | Static source review complete: feed paths are disabled by default and isolated from normal Discovery; JH-067 records the stale index lookup; enabled-path fixtures remain in A08 |
 | JH-A08 | Local regression checks | scripts, fixtures, CI workflows and run traces | Static test / CI inventory complete: only test-coverage-guard.sh exists with 16 coverage cases and no CI workflow; scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope tests are missing (JH-051, JH-063, JH-082); no runtime tests are claimed |
-| JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Static source review complete: scheduled entrypoints explicitly select job-hunter; JH-P02 remains unresolved only for interactive default-agent resolution in the user's actual OpenCode runtime |
+| JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Static source review complete: JH-P02 confirms the project default depends on an untracked global `orchestrator`; scheduled entrypoints explicitly select job-hunter; clean-runtime verification remains |
 | JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | Static documentation / link review complete: JH-009, JH-019, JH-049, JH-050, JH-070 and JH-083 record policy drift and broken paths; relative-link scan across all 34 Markdown files found no additional missing links; documentation fixes remain separate implementation work |
 
 ### JH-P01 — source-specific scheduler sessions reuse one report folder
@@ -518,17 +518,18 @@ These areas were identified as needing further inspection. They are not declared
 - Risk: If LinkedIn and Indeed are configured for the same or overlapping start times, one source may be rejected by the lock and not retried automatically.
 - No implementation work is planned under the current operating schedule: LinkedIn and Indeed are not run concurrently, and Indeed runs once on weekends. Revisit only if the configured schedule or observed run duration changes. Preserve the single-browser lock.
 
-### Potential JH-P02 — repository default agent is not present in the tracked agent directory
+### JH-P02 — Project default agent depends on an untracked global orchestrator
 
-- Status: Potential; global / user-level OpenCode agent configuration has not been inspected.
+- Status: Confirmed project-local configuration gap; runtime impact depends on whether the user's global OpenCode configuration supplies `orchestrator`.
 - Evidence:
   - `.opencode/opencode.json` sets `default_agent` to `orchestrator`.
-  - The tracked `.opencode/agents` directory contains `job-hunter.md` but no `orchestrator.md`.
+  - The tracked `.opencode/agents` directory contains `job-hunter.md` but no `orchestrator.md`; the repository does not define an `orchestrator` agent under `agents` in the config either.
   - `.opencode/scripts/daily-run.sh` and `.opencode/scripts/feed-review-run.sh` explicitly invoke `opencode run --agent job-hunter`; scheduled job-search and feed entrypoints therefore do not depend on the repository default.
   - `README.md` instructs users to select the `Job Hunter` primary agent in the OpenCode UI.
-- Risk: The documented interactive entrypoint may still work because `orchestrator` could be supplied by a built-in or global/user-level agent. The repository alone cannot establish that dependency, so a missing local file is not proof of a runtime failure.
-- Required verification: Check agent resolution in the user's actual OpenCode runtime and determine whether `orchestrator` is built-in or globally installed. Test opening the repository without manually selecting an agent, then confirm the active agent and that the README's explicit Job Hunter selection works.
-- Do not change `default_agent` until the runtime dependency and intended interactive entrypoint are confirmed.
+  - The [OpenCode configuration documentation](https://opencode.ai/docs/config) states that `default_agent` must refer to an existing primary agent; if it does not exist, OpenCode falls back to `build` with a warning. A global agent file can supply the missing project-local agent, but that dependency is not tracked in this repository.
+- Risk: A clean clone without a global `orchestrator` opens interactive sessions with the fallback `build` agent instead of the intended Job Hunter workflow. Scheduled entrypoints are unaffected because they pass `--agent job-hunter` explicitly.
+- Direction: Make the project default self-contained: either set `default_agent` to the tracked `job-hunter` primary agent or add the intended `orchestrator` as a tracked primary agent. Do not rely on an undocumented user-global agent for normal repository behavior.
+- Required verification: Test in a clean OpenCode environment with no global `orchestrator`; confirm the configured project default is selected without fallback warnings. If the project intentionally relies on a global orchestrator, document and validate that dependency explicitly.
 
 ## 5. Proposed implementation PR sequence
 
