@@ -115,7 +115,6 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 | Discovery workflow | job-discovery/SKILL.md |
 | Discovery stage/platform/report detail | Corresponding Discovery Reference |
 | Discovery dedupe and application-log state | `job-discovery/references/job-index-and-audit.md` |
-
 | Apply orchestration and gates | job-apply/SKILL.md |
 | Apply channel routing | job-apply/references/application-routing.md |
 | Account creation/login | job-apply/references/account-and-login.md, loaded only when encountered |
