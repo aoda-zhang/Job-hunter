@@ -1234,18 +1234,11 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: Every documented schedule key exists in the example config and is consumed by the scheduler; the German FAQ accurately distinguishes LinkedIn and Indeed.
 
 
-### JH-089 — Withdrawn as duplicate; consolidated into existing findings
+### JH-089 — Withdrawn as duplicate
 
-- Status: Withdrawn during duplicate review on 2026-12-12; no independent defect remains under this ID.
-- Evidence:
-  - `.opencode/scripts/form-fill.js` states that it must never guess and that fields without a rule are reported, not filled.
-  - For every `SELECT` field, the script first calls `selectOption({ label: val })`. If that exact label lookup fails for any reason, its catch handler unconditionally calls `selectOption({ index: 1 })`.
-  - The fallback does not inspect the option text, compare it with the configured answer, or establish that index 1 is a valid equivalent. It can therefore select an unrelated answer and still append the field to `filled`.
-  - `.opencode/skills/job-apply/SKILL.md` requires exact configured answers, says never to guess, and directs the workflow to leave unknown required fields unresolved rather than inventing a value.
-- Risk: A select field for citizenship, work authorization, language level, salary or another screening answer can receive a value the applicant did not configure. The script reports the selection as filled, leaving correctness dependent on the later manual verification step catching the mismatch before submission.
-- Direction: Remove the positional fallback. Match only an exact configured option or a uniquely identified, explicitly approved equivalent. If no unique match exists, leave the field unchanged, report it as skipped/unresolved, and block submission when the field is required. Verify the selected option text/value against the intended answer before reporting success.
-- Non-goals: Do not infer an answer from option order, silently choose the first non-placeholder option, or change the applicant's configured data.
-- Acceptance: (1) Exact option match is selected and verified; (2) a unique approved containment match is selected and verified; (3) no match leaves the field unchanged; (4) multiple possible matches fail closed; (5) unresolved required fields prevent submission; (6) optional unresolved fields remain empty and are reported; (7) fixtures prove no positional option is selected as a fallback.
+- Status: Withdrawn during the 2026-12-12 duplicate review; not an independent finding.
+- Consolidated into: JH-024.
+- Reason: Same SELECT option-index fallback; consolidated into JH-024.
 
 
 ### JH-090 — Initial model ranking is cached without reloading the model transform
@@ -1276,18 +1269,11 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) Changing context limit with IDs unchanged recomputes rank and default; (2) changing name/reasoning/output metadata recomputes the relevant ranking/tie-break; (3) an unchanged inventory does not reload repeatedly; (4) fallback order matches the refreshed ranking.
 
 
-### JH-092 — Withdrawn as duplicate; consolidated into existing findings
+### JH-092 — Withdrawn as duplicate
 
-- Status: Withdrawn during duplicate review on 2026-12-12; no independent defect remains under this ID.
-- Evidence:
-  - `.opencode/scripts/form-upload.sh` first clicks a visible upload control whose text matches the supplied label regex.
-  - Its separate `PICK` step then selects the first visible `input[type=file]`, or the first file input when none is visible. It does not associate that input with the control just clicked, its label, its form or its container.
-  - The verification step reports `attached: true` when **any** file input on the page has a file. It does not verify that the selected target input contains the requested file.
-  - `.opencode/skills/job-apply/SKILL.md` requires the correct CV and the current vacancy's own cover-letter PDF to be placed in their corresponding fields, then verified before Submit.
-- Risk: On a form with multiple upload fields, the helper can mount a CV or cover letter on the wrong input and still report `attached: true` because another input already contains a file. The wrong or missing document may reach the final review unless the later per-field verification catches it.
-- Direction: Resolve the file input associated with the clicked control using its label/for relationship, owning form and nearest upload container. Require one unambiguous target; fail closed when multiple candidates remain. Verify the selected input specifically contains the requested filename, not merely that some input has a file.
-- Non-goals: Do not change the supported file types, upload workflow or rule that the helper never clicks Submit.
-- Acceptance: (1) A single upload control maps to its own input; (2) a form with separate CV and cover-letter inputs maps each control to the correct input; (3) an unrelated pre-attached file cannot make verification pass; (4) ambiguous associations fail closed; (5) verification checks the requested filename on the intended input; (6) no Submit action occurs.
+- Status: Withdrawn during the 2026-12-12 duplicate review; not an independent finding.
+- Consolidated into: JH-025.
+- Reason: Same first-file-input targeting and page-wide upload verification; consolidated into JH-025.
 
 
 ### JH-093 — A notice period expressed in months is approximated as 30-day blocks
@@ -1317,17 +1303,12 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) Unloading before each scheduled delay prevents the old callback from listing or reloading models; (2) active plugin instances still run each delayed check; (3) a rejected delayed reload is handled without an unhandled promise rejection; (4) cleanup remains safe when called more than once.
 
 
-### JH-095 — Withdrawn as duplicate; consolidated into existing findings
+### JH-095 — Withdrawn as duplicate
 
-- Status: Withdrawn during duplicate review on 2026-12-12; no independent defect remains under this ID.
-- Evidence:
-  - `.opencode/scripts/form-scan.js` marks a field required when the native `required` attribute is set, `aria-required="true"` is present, or its discovered label contains an asterisk / required marker (including English, German and French variants).
-  - `.opencode/scripts/form-fill.js` builds its own field inventory but sets `required` only from the native `required` property or `aria-required="true"`; it does not apply the scanner's label-marker rule.
-  - When a field has no configured value, `fillOne()` adds it to `skipped` only when this narrower `f.required` is true. A field visually marked required in the scanner can therefore disappear from the filler’s unresolved-required output when the page omits native required metadata.
-- Risk: The scan can correctly show a required field while the fill result omits it from `skipped` / `unmappedRequired`, weakening the final verification and allowing a required unanswered field to be overlooked.
-- Direction: Share one required-field detector between scan and fill (or apply identical rules in both); preserve evidence of the source used to classify requiredness. Required unresolved fields must remain visible in the fill result and must block the workflow's pre-submit gate.
-- Non-goals: Do not infer requiredness from generic surrounding text or mark every visible field required. Keep the current explicit native, ARIA and label-marker signals.
-- Acceptance: (1) Native-required, ARIA-required and label-asterisk fixtures are consistently classified by both tools; (2) missing values for any required fixture appear in the unresolved output; (3) optional empty fields remain unblocked; (4) no Submit action is introduced.
+- Status: Withdrawn during the 2026-12-12 duplicate review; not an independent finding.
+- Consolidated into: JH-029 / JH-030.
+- Reason: Requiredness detection duplicates JH-029; missing-answer blocker reporting is covered by JH-030.
+
 
 ## 8. Current implementation PR handling
 
