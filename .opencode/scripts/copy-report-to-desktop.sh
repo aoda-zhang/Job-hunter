@@ -104,6 +104,13 @@ mkdir -p "$tmp" || exit 1
 copied=0
 for f in "$RUN_DIR"/**/*(.N); do
   rel="${f#"$RUN_DIR"/}"
+  case "$rel" in
+    .*|*/.*) continue ;;
+  esac
+  case "$rel" in
+    *.md|*.pdf|fields.json|*/fields.json|cover-letter.json|*/cover-letter.json|*/jd.txt) ;;
+    *) continue ;;
+  esac
   mkdir -p "$tmp/${rel:h}" || { rm -rf "$tmp"; exit 1; }
   cp -p "$f" "$tmp/$rel" || { rm -rf "$tmp"; exit 1; }
   copied=$((copied + 1))
