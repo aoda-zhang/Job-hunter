@@ -362,6 +362,15 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not broaden candidate answers, infer missing values, or change existing field semantics as part of deduplication.
 - Acceptance: A shared fixture set proves scanner and filler agree on every mapped label; every required field reported as mapped is actually fillable from a configured value or explicitly identified as requiring a separate handler.
 
+### JH-027 — Upload helper does not propagate verification failure
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/form-upload.sh` prints the final verification object but never checks `attached` or exits non-zero when it is false. Its `browse upload` and final `browse execute` commands are piped through `tail` without enabling pipeline failure propagation, so the pipeline status can hide a failing browser command.
+- Risk: Automation that relies on the helper's exit status can treat a failed upload or failed verification command as successful. The Skill currently depends on the operator manually interpreting the JSON result.
+- Direction: Parse and validate the verification result, return non-zero for failed attachment or verification, and preserve the browser command's failure status. Keep the structured result available for audit.
+- Non-goals: Do not retry indefinitely, invoke a native file chooser automatically, or submit the application.
+- Acceptance: Tests prove successful attachment returns zero; `attached: false`, malformed verification output and browser-command failure return non-zero with an explicit reason; no failure case can be reported as success based only on the shell exit status.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -372,7 +381,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025 and JH-026 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026 and JH-027 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -502,6 +511,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-024 | Form pipeline select matching fix | Remove positional fallback; never select an unverified option |
 | JH-025 | Form pipeline upload-target fix | Associate each file with its intended upload field; verify the matching input |
 | JH-026 | Form mapping contract fix | Use one authoritative mapping source; scanner must not overstate filler capability |
+| JH-027 | Form upload failure-propagation fix | Return non-zero on failed upload/verification and preserve browser command errors |
 
 ## 8. Current implementation PR handling
 
@@ -545,3 +555,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Continued JH-A05 form-pipeline audit: recorded JH-023 (filler processes fields across all visible forms) and JH-024 (failed select matching falls back to option index 1). |
 | 2026-12-12 | Continued JH-A05 inspection: recorded JH-025 because the upload helper selects the first file input rather than the input associated with the requested document field, and verifies attachment page-wide. |
 | 2026-12-12 | Compared form-scan.js and form-fill.js mapping rules: recorded JH-026 because the scanner marks some required labels as mapped although the filler has no corresponding rule. |
+| 2026-12-12 | Reviewed form-upload.sh failure paths: recorded JH-027 because failed attachment verification is printed but not converted to a failing exit status, and tail pipelines can mask browser command errors. |
