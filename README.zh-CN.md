@@ -168,7 +168,7 @@ Agent 必须**严格串行**：一次只搜一个查询、一次只开一个职�
 
 同一职位在 LinkedIn 投递过，就不会在 Indeed 再次出现或再次投递；未投递的重复职位只加注记，不合并。
 
-`job-hunter.config.json` 和 `reports/daily/` 都被 Git 忽略。如果配置了 `common.reportRepo`，每次运行后只会把当天日报提交并推送到你指定的仓库。配置 `common.reportExpiryHours` 后，已推送的副本超过该小时数会再次被删除；本地日报永远不会被删除。
+`job-hunter.config.json` 和 `reports/daily/` 都被 Git 忽略。如果配置了 `common.reportRepo`，每次运行后会推送日报 Markdown、职位 JD、求职信 JSON 和 PDF。完整表单答案、申请日志和内部运行记录只保留在本地。配置 `common.reportExpiryHours` 后，已推送的副本超过该小时数会再次被删除；本地日报永远不会被删除。
 
 **本地记忆。** 这些文件只留在你的机器上，永远不会被推送：
 
