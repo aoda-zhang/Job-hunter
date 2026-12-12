@@ -1124,10 +1124,11 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 ### JH-079 — Batch cover-letter check can exit successfully after unreadable input
 
-- Status: Confirmed batch-validation failure handling defect on current main.
+- Status: Confirmed by isolated fixture execution of the current-main script; unreadable input returns exit code 0.
 - Evidence:
   - `check_batch.py` prints `FAIL unreadable` when a `cover-letter.json` cannot be parsed, but it does not add that failure to a collection used to determine the final result.
   - The final exit status is computed only as `ok = not duplicates`, so a batch containing an unreadable letter and no duplicate P3 returns exit code 0.
+  - Runtime reproduction using the exact current-main `check_batch.py` source: one malformed `cover-letter.json` printed `FAIL unreadable` but returned exit code `0`; a separate two-letter duplicate-P3 fixture returned exit code `1` as expected.
   - The batch script only compares exact `contribution` strings; it does not invoke `check_letter.py` for each letter. `review.md` presents `check_batch.py` as the batch command without separately requiring a per-letter check loop.
 - Risk: A batch can be reported as passing while one or more letters are unreadable or have not undergone the per-letter language, layout, P1/P4, grammar and JD-alignment checks.
 - Direction: Make every unreadable input a hard batch failure and ensure batch review runs the per-letter checker for every discovered letter before checking cross-letter P3 duplication, or explicitly require and document both commands as mandatory batch gates.
@@ -1281,3 +1282,5 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Revalidated Discovery / Cover Letter contracts against current `main`: JH-074's LinkedIn step-1 instructions still hardcode `Past 24 hours` and `Full-time` while the platform reference defines config-driven lookback and employment filters; JH-077's P3 guidance still specifies paragraph word bands that the validators do not enforce (only the overall body limit is checked); JH-078 / JH-079 remain as recorded. This confirms source-level drift, not runtime output behavior. |
 
 | 2026-12-12 | Revalidated additional config / form / Cover Letter findings against current `main`: JH-071's form mapper still routes nationality and citizenship labels through one `nationality` key despite separate config fields; JH-075's Discovery filter reference uses `common.jobTitles.excludeWords` while the tracked example config omits it; JH-076's full-stack alignment gate still requires React, TypeScript and Node.js together; JH-077's P3 word bands remain guidance-only rather than enforced by the validator. These are static contract checks; no form/browser or generated-letter fixtures were executed. |
+
+| 2026-12-12 | Runtime-reproduced JH-079 using an isolated temporary fixture and the exact `check_batch.py` source fetched from current `main`: malformed JSON prints `FAIL unreadable` but exits 0; duplicate P3 input exits 1. The fixture confirms the false-success path without modifying repository runtime code. |
