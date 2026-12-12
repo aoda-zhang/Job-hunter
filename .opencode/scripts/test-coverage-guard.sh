@@ -15,18 +15,19 @@
 set -u
 
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
-GATE="$REPO/.opencode/scripts/check-apply-coverage.sh"
-DAY="2000-01-01"
-RUN="$REPO/reports/daily/$DAY/$DAY-0000"
-FOLDER="$RUN/TestCo-Senior-Frontend-Developer"
-APPLOG="$REPO/reports/applications/$DAY.md"
 TMP_DIR="$(mktemp -d)"
-TEST_CONFIG="$TMP_DIR/job-hunter.config.json"
+FIXTURE_REPO="$TMP_DIR/repo"
+GATE="$FIXTURE_REPO/.opencode/scripts/check-apply-coverage.sh"
+DAY="2000-01-01"
+RUN="$FIXTURE_REPO/reports/daily/$DAY/$DAY-0000"
+FOLDER="$RUN/TestCo-Senior-Frontend-Developer"
+APPLOG="$FIXTURE_REPO/reports/applications/$DAY.md"
+TEST_CONFIG="$FIXTURE_REPO/job-hunter.config.json"
+mkdir -p "$FIXTURE_REPO/.opencode/scripts"
+cp "$REPO/.opencode/scripts/check-apply-coverage.sh" "$GATE"
 export JOB_HUNTER_CONFIG="$TEST_CONFIG"
 
 cleanup() {
-  rm -rf "$REPO/reports/daily/$DAY"
-  rm -f "$APPLOG"
   rm -rf "$TMP_DIR"
 }
 trap cleanup EXIT INT TERM
@@ -90,8 +91,7 @@ run_case() {
   fi
 }
 
-rm -rf "$REPO/reports/daily/$DAY"
-mkdir -p "$RUN" "$REPO/reports/applications"
+mkdir -p "$RUN" "$FIXTURE_REPO/reports/applications"
 : > "$APPLOG"
 write_folder
 write_config true false
