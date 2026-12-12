@@ -526,7 +526,7 @@ These areas were identified as needing further inspection. They are not declared
   - The tracked `.opencode/agents` directory contains `job-hunter.md` but no `orchestrator.md`; the repository does not define an `orchestrator` agent under `agents` in the config either.
   - `.opencode/scripts/daily-run.sh` explicitly invokes `opencode run --agent job-hunter`; the feed entrypoint is in the removal scope.
   - `README.md` instructs users to select the `Job Hunter` primary agent in the OpenCode UI.
-  - The [OpenCode configuration documentation](https://opencode.ai/docs/config) states that `default_agent` must refer to an existing primary agent; if it does not exist, OpenCode falls back to `build` with a warning. A global agent file can supply the missing project-local agent, but that dependency is not tracked in this repository.
+  - The current [OpenCode Agents documentation](https://opencode.ai/docs/agents) states that the selected default must exist, be visible, and support primary use; otherwise OpenCode falls back to `build`, then the first visible primary-capable agent. The current [configuration documentation](https://opencode.ai/docs/config) defines `default_agent` as the default primary agent. A global agent file can supply the missing project-local agent, but that dependency is not tracked in this repository.
 - Risk: A clean clone without a global `orchestrator` opens interactive sessions with the fallback `build` agent instead of the intended Job Hunter workflow. Scheduled entrypoints are unaffected because they pass `--agent job-hunter` explicitly.
 - Direction: Make the project default self-contained: either set `default_agent` to the tracked `job-hunter` primary agent or add the intended `orchestrator` as a tracked primary agent. Do not rely on an undocumented user-global agent for normal repository behavior.
 - Required verification: Test in a clean OpenCode environment with no global `orchestrator`; confirm the configured project default is selected without fallback warnings. If the project intentionally relies on a global orchestrator, document and validate that dependency explicitly.
@@ -1287,3 +1287,37 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Runtime-reproduced JH-079 using an isolated temporary fixture and the exact `check_batch.py` source fetched from current `main`: malformed JSON prints `FAIL unreadable` but exits 0; duplicate P3 input exits 1. The fixture confirms the false-success path without modifying repository runtime code. |
 
 | 2026-12-12 | Ran helper-level JH-062 fixtures against the current-main report parsing expressions: a partial existing report fails `report_ready` but `report_matched` returns 0; an explicit valid zero-match summary passes readiness and returns 0. This confirms the parser ambiguity; the complete zsh scheduler path remains unexecuted. |
+
+
+## 10. OpenCode documentation and runtime conformance (mandatory audit area)
+
+**Requirement:** Job-hunter is primarily operated through OpenCode. All OpenCode-facing files and instructions must conform to the current official OpenCode documentation and the current published configuration schema. A README or skill must not describe unsupported fields, obsolete APIs, incorrect discovery paths, or behavior that differs from the installed OpenCode runtime. Official documentation and schema are the source of truth; third-party guides are not authoritative.
+
+**Official references checked on 2026-12-12:**
+- Configuration and schema: https://opencode.ai/docs/config/ and https://opencode.ai/config.json
+- Agents: https://opencode.ai/docs/agents
+- Skills: https://opencode.ai/docs/skills/
+- Commands: https://opencode.ai/docs/commands
+- Project instructions / AGENTS.md: https://opencode.ai/docs/instructions
+- Plugins and plugin development: https://opencode.ai/docs/plugins and https://opencode.ai/docs/build/plugins
+- V1 plugin migration: https://opencode.ai/docs/build/plugins/migrate-v1
+
+**Scope to inspect:**
+- `.opencode/opencode.json`: every key and nested value against the official JSON Schema; config precedence, default agent selection, plugin registration and options.
+- `.opencode/agents/*.md`: supported frontmatter, valid modes, permissions, default-agent compatibility and agent IDs.
+- Every `.opencode/skills/**/SKILL.md`: exact discovery layout, path-derived case-sensitive skill ID, frontmatter, description-based discovery, relative references/scripts and permission availability.
+- Commands (if introduced): `.opencode/commands/*.md` or JSON/JSONC `commands`; correct frontmatter/body template and argument placeholders.
+- Plugins: supported discovery and registration paths, options delivery, current V2 SDK imports/APIs/events/hooks, lifecycle cleanup, and any V1/deprecated API use.
+- All README, skill, reference and scheduler documentation: commands, paths, flags, environment variables and claims must match the actual OpenCode CLI/runtime and the current official docs.
+- The Feed removal scope must remove its discoverable Skill directories and references, not leave disabled-but-advertised OpenCode Skills behind.
+
+**Initial source findings:**
+- The tracked `.opencode/agents/job-hunter.md` uses documented Markdown agent frontmatter (`description`, `mode: primary`, ordered `permissions`) and the Skills currently use the documented `.opencode/skills/<id>/SKILL.md` layout with descriptions. This is a positive static check, not a runtime discovery test.
+- `.opencode/opencode.json` has the official schema URL and its `experimental.todo` key exists in the current published schema. Do not remove it merely because it is experimental.
+- JH-P02 remains open: `default_agent: orchestrator` has no tracked matching primary agent. Under current official docs, an invalid / unavailable default falls back to `build`, then the first visible primary-capable agent. The tracked scheduled runner explicitly selects `job-hunter`, so the interactive default and scheduled entrypoint must be tested separately.
+- The active local plugin imports `Plugin` from `@opencode/plugin` and uses the V2 `Plugin.define` shape, which matches the current plugin-development guide at the API-entrypoint level. Its individual model transforms, events and session methods still require verification against the current V2 API types and a real OpenCode runtime; README claims are not sufficient proof.
+- No project-level `AGENTS.md` or `.opencode/commands/` files are currently tracked in the inspected tree. Do not invent a need for either; use the documented mechanism only when the project requires it.
+
+**Acceptance:** Validate the config against the official schema; confirm each Agent and Skill is discovered under its exact ID in a clean project environment; verify the default and explicit scheduled agent separately; type-check / load every active plugin against the supported V2 SDK; execute documented CLI commands in the supported OpenCode version; remove stale OpenCode instructions as part of Feed removal; and reconcile every OpenCode-facing README / Skill statement with actual runtime behavior. Record the OpenCode version used for runtime checks. No conformance item is marked complete solely from Markdown inspection.
+
+| 2026-12-12 | Added mandatory OpenCode conformance audit area A11. Checked current official Config, schema, Agents, Skills, Commands, Instructions and Plugins documentation. Updated JH-P02's fallback description to current official behavior. Initial static check: config schema URL and `experimental.todo` are valid; tracked agent/skill layouts follow documented forms; `default_agent: orchestrator` remains unresolved; active plugin uses the V2 SDK entrypoint but its individual APIs need type/runtime validation. |
