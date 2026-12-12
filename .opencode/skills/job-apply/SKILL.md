@@ -34,4 +34,4 @@ This skill coordinates the application workflow. Detailed rules are stored in fo
 
 ## 7. Report back
 
-Report the run folder, applications submitted, blocked or skipped, any unanswered field questions, and remaining limitations. Never describe an unattempted vacancy as completed.
+State: attempted, submitted, blocked, failed, skipped; the per-job status list with links; today's `help.json` questions with their ids and the exact question/config key needed to unblock each. `attempted` counts only rows with an `attempts[]` record and an outcome read from their own page; a row that was opened but never reached a landing page is reported as `not_started`, not as attempted. Also state the exact number of matched vacancies that were never attempted, if any, and the explicit reason the pass ended. A pass that ended with matched jobs unattempted is incomplete and must be reported as such — never as done. Never claim a submit that was not confirmed on the page.
