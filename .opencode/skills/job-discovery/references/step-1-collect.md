@@ -14,6 +14,8 @@ Before the first platform, build these sets once and reuse them for every select
 
 Scope: require one non-empty `common.countries`. A non-empty `common.locations` limits the run to those cities; an empty list means the whole country. Never narrow scope silently.
 
+Normalize `company + title + city` by lowercasing, stripping punctuation and extra spaces, removing gender markers (`(m/w/d)`, `(f/m/d)`, `(all genders)`) and legal suffixes (GmbH, AG, SE, Inc, Ltd, LLC, GmbH & Co. KG). Keep level words such as Senior, Junior and Lead. Never merge different cities.
+
 ## 0. One tab
 
 Open the platform once and keep that tab's id for the whole step. Every query, filter change and page turn happens in that same tab.
