@@ -460,7 +460,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049 and JH-050 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050 and JH-052 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
@@ -764,6 +764,22 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: Tests prove LinkedIn and Indeed halt isolation in both directions; skipped phases do not create false failures (JH-048); Submitted vacancies remain skipped across arbitrary intervening runs unless explicitly reopened; Blocked/Failed outcomes remain retryable under policy.
 - Non-goals: Do not treat test absence alone as proof of another runtime defect; do not claim the tests pass until actually run in the repository environment.
 
+
+### JH-052 — Continuation skips temporary Blocked outcomes that still require bot-check retries
+
+- Status: Confirmed contradiction across current main Skill and scheduler prompts.
+- Evidence:
+  - `.opencode/skills/job-apply/SKILL.md` §4d step 1 requires a third-party bot-check to be recorded as `blocked (pending retry)` in `fields.json` and the applications log with `pending retry 0/2`.
+  - §4d steps 2–4 require retrying those vacancies (up to two retries) before moving to the next language group, and recording a final blocked outcome only after both retries fail.
+  - §1 step 5 says to skip any vacancy with `applyStatus` in `submitted`, `blocked` or `failed` unless the user explicitly asks to retry; it does not exempt `blocked (pending retry)`.
+  - `.opencode/scripts/daily-run.sh` `continue_apply_phase()` prompt explicitly says: “Do not ... touch jobs already Submitted or Blocked.” It does not distinguish temporary pending-retry blockers from final blockers.
+  - The injected `STOP_RULE` also instructs the agent to defer third-party bot-checks and retry them in the same pass, but does not add an explicit continuation exception.
+- Failure scenario: An Apply phase is interrupted after a third-party bot-check is recorded as Blocked pending retry but before the retry queue completes. A later continuation is launched because other vacancies remain uncovered. The continuation instruction tells the agent not to touch any Blocked vacancy, while the ordinary skip rule also treats it as terminal; the pending bot-check can therefore be left without its required retries.
+- Risk: Temporary blockers can silently become terminal after interruption, violating the explicit two-retry policy and producing an inaccurate final outcome.
+- Direction: Represent retry state explicitly and consistently (for example, `applyStatus: blocked` plus `retryState: pending`, `retryCount`, and original signal), or use a distinct nonterminal status. Ensure the continuation queue includes pending retries before new language-group work; only final Blocked outcomes are excluded. Keep the retry limit and chronology durable across process restarts.
+- Acceptance: (1) A pending bot-check is retried after an interrupted first pass; (2) continuation never skips `pending retry` entries; (3) final Blocked after two failed retries is not retried again automatically; (4) successful retry transitions to Submitted with verification evidence and no stale blocked marker; (5) a primary-platform halt is never treated as a third-party retry candidate.
+- Non-goals: Do not retry final missing-answer, missing-document, expired-posting or policy blockers; do not override the platform-scoped halt requirement recorded in JH-047/JH-049.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -829,4 +845,5 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Traced the shared apply-halt file through daily-run.sh and canonical skills: recorded JH-049 because one platform's halt skips the other platform's Apply phase and current STOP_RULE explicitly couples both platforms. |
 | 2026-12-12 | Compared the lifetime 'never submit one job twice' rule with the two-source rolling dedupe window: recorded JH-050 because a prior Submitted application can disappear from both lookup sets after one intervening run. |
 | 2026-12-12 | Enumerated repository test scripts and scenarios: recorded JH-051 because the only test script has 16 coverage-gate cases and no scheduler halt-isolation or multi-day Submitted-dedupe regression tests. |
+| 2026-12-12 | Traced the third-party bot-check retry state through Apply Skill and scheduler continuation: recorded JH-052 because pending-retry Blocked entries are explicitly skipped by continuation instructions. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
