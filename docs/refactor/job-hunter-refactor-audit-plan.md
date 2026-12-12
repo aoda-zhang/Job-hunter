@@ -1,0 +1,238 @@
+# Job Hunter Refactor Audit & Change Plan
+
+> Status: proposed baseline for review. This document records findings confirmed during the initial P0 inspection and separates them from items that still require repository-wide verification.
+>
+> Rule: implementation PRs must follow this document. A finding is not considered fixed merely because code was moved; behavior and invariants must be verified against the baseline.
+
+## 1. Purpose and operating model
+
+The goal is to reduce duplicated instructions and unnecessary model context while preserving Job Hunter's existing product behavior. Refactoring must not silently change job discovery, matching, application eligibility, application submission, audit records, reporting, or user preferences.
+
+Use this sequence:
+
+1. Audit the current main branch and record findings here.
+2. Agree on the finding, intended change, scope, non-goals, and acceptance criteria before implementation.
+3. Create one focused PR per independently reviewable change.
+4. Review every PR against this document and the pre-change implementation.
+5. Run the relevant automated checks and targeted regression scenarios.
+6. Update this document with the PR link, test evidence, review outcome, and any accepted deviation.
+
+Do not combine unrelated cleanup with behavior changes. Do not merge a refactor PR while its acceptance checks are unverified.
+
+## 2. Principles and non-negotiable invariants
+
+### 2.1 Behavior preservation
+
+Unless a finding explicitly authorizes a behavior change, preserve:
+
+- Discovery source selection, schedules, query/filter semantics, collection and deduplication.
+- JD matching criteria and the set of matched jobs.
+- Language classification and the intended application priority.
+- Third-party / agency job eligibility.
+- applications.externalApply behavior: enabled means the configured external application workflow may submit; disabled means read-only inspection.
+- Account creation behavior as defined by the current application policy and user config.
+- Easy Apply and external ATS workflows.
+- CAPTCHA, access-control and platform-wide stop rules.
+- Form scanning, candidate field mapping, mandatory verification and submit gating.
+- Application attempt records, help.json, audit traces, coverage gate, and report structure.
+- Existing user config compatibility, except for explicitly approved schema migrations.
+
+### 2.2 Context and instruction loading
+
+- The Primary Agent should contain routing, orchestration and truly global constraints—not copies of every Skill's procedure.
+- A Skill should be a concise entrypoint and workflow controller.
+- References should be loaded only when the corresponding workflow stage needs them.
+- Deterministic scripts should own deterministic operations where scripts already exist.
+- Moving text into references is not a token optimization if the main workflow still loads every reference. Verify the actual loading path.
+
+### 2.3 Evidence discipline
+
+Each finding must be labelled:
+- Confirmed: directly observed in current code/config or reproduced by a test.
+- Potential: plausible risk requiring further inspection or reproduction.
+- Historical: previously observed but must be rechecked against current main.
+
+Never describe a potential issue as a confirmed bug. Never claim runtime validation when only static inspection was performed.
+
+## 3. Confirmed findings from the initial P0 inspection
+
+### JH-001 — Primary Agent contains duplicated workflow-specific instructions
+
+- Status: Confirmed (initial inspection; revalidate exact current size before implementation).
+- Evidence: .opencode/agents/job-hunter.md contained substantial Discovery, Apply, form-handling, reporting and platform-specific instructions that overlap with dedicated Skills and References.
+- Risk: Every routed task can carry unrelated instructions; duplicated rules can drift.
+- Direction: Keep only intent routing, config loading policy, orchestration, global safety constraints and execution-mode boundaries in the Primary Agent. Delegate detailed Discovery, Apply and Cover Letter behavior to their owning Skills.
+- Non-goals: Do not change Discovery filters, application eligibility, form behavior, or cover-letter wording.
+- Acceptance: Agent routes every supported task to the correct Skill; no required global rule is lost; references to moved sections are updated; no conflicting copies remain.
+
+### JH-002 — job-apply/SKILL.md is oversized and mixes multiple responsibilities
+
+- Status: Confirmed (initial inspection; revalidate against current main).
+- Evidence: .opencode/skills/job-apply/SKILL.md was approximately 73.7 KB and mixed policy, channel-specific workflows, ATS playbooks, form handling, field mapping, records, retries and audit instructions.
+- Risk: Large context payload and poor separation between workflow control and detailed execution guidance.
+- Direction: Make SKILL.md a short workflow entrypoint. Move detailed material into focused references, loaded conditionally:
+  - application-policy.md
+  - easy-apply.md
+  - external-ats.md
+  - form-handling.md
+  - field-mapping.md
+  - application-records.md
+  - retry-and-audit.md
+- Non-goals: Do not rewrite procedures merely for style. Preserve all safety checks, edge cases, field mappings, record schemas and report requirements.
+- Acceptance: Every original rule has a traceable destination; the correct reference is loaded at the correct stage; no required section is dropped; cross-references resolve; normal one-click flow does not load unrelated ATS/form/retry details.
+
+### JH-003 — Scheduled continuation behavior conflicts with unlimited-run wording
+
+- Status: Confirmed (initial inspection).
+- Evidence: daily-run.sh sets JOB_HUNTER_MAX_CONTINUATIONS with a default of 1, while parts of the Agent / Apply instructions described the run as having no session/step limit or implied that the coverage gate could be retried without bound.
+- Risk: Scheduled runs may stop with unmatched rows while the model instructions claim that it must continue indefinitely; incomplete work may be misreported.
+- Direction: Distinguish manual execution from scheduled execution. Manual runs follow the interactive workflow and explicit stop conditions. Scheduled runs obey the wrapper's continuation cap; if coverage remains incomplete, report the exact remaining rows and mark the run incomplete.
+- Non-goals: Do not increase the scheduler continuation cap or change scheduling cadence as part of this documentation/policy alignment.
+- Acceptance: Agent, Skill, scheduler prompts and scripts describe the same execution limit; an incomplete scheduled run cannot be reported as complete.
+
+### JH-004 — Language-priority scope must match the scheduler's per-source cycle
+
+- Status: Confirmed scope clarification from the user's requirement and scheduler structure.
+- Evidence: The requested behavior is English before German after each Discovery. The scheduled wrapper runs source-specific Discovery / Apply cycles separately. A global cross-source queue would change the intended execution model.
+- Risk: Instructions that require a global queue can conflict with source-by-source scheduling or defer one source's applications until a later source finishes Discovery.
+- Direction: Apply English → German → Other/Unknown within each Discovery run, preserving report order within each language group. Do not create a cross-source global queue unless the user explicitly changes the requirement.
+- Non-goals: Do not alter language detection, matching eligibility, source schedule or report order.
+- Acceptance: Tests/fixtures prove English rows precede German rows within one Discovery run; Other/Unknown rows remain included; scheduled source cycles remain independent.
+
+### JH-005 — Apply policy checker is coupled to old document locations and literal wording
+
+- Status: Confirmed (initial inspection).
+- Evidence: .opencode/scripts/check-apply-policy.sh searched for required policy phrases in specific Agent / Skill files. Moving authoritative rules without updating the checker would make the checker fail or validate stale copies.
+- Risk: False failures after refactoring, or false confidence because the checker validates duplicated/non-authoritative text.
+- Direction: Validate policy in the authoritative policy reference and mandatory form-verification rule in the form-handling reference. Keep assertions stable and meaningful; avoid brittle wording-only checks where a structural or behavior test is practical.
+- Non-goals: Do not weaken or remove existing safety gates.
+- Acceptance: Checker passes with the new source-of-truth locations; deliberately removing a required rule causes a clear failure.
+
+### JH-006 — Example config contains an obsolete account restriction
+
+- Status: Confirmed in the initially inspected example config; schema compatibility still requires validation.
+- Evidence: job-hunter.config.example.json contained applications.requireNoAccount, while the active policy had moved toward applications.accountCreation.
+- Risk: New users may copy a stale setting that no longer controls the intended behavior.
+- Direction: Align the example config with the current runtime schema and account-creation policy. Do not add placeholder credentials or imply that an empty email/password is a valid usable credential.
+- Non-goals: Do not change a user's private job-hunter.config.json; do not silently migrate real credentials.
+- Acceptance: Example config parses; schema/config validation recognizes the documented fields; account creation on/off behavior is covered by tests; no stale key remains in active docs/config.
+
+### JH-007 — Apply report-back requirements must survive extraction
+
+- Status: Confirmed preservation requirement.
+- Evidence: The original Apply Skill's report-back section included precise distinctions between attempted, submitted, blocked, failed, skipped and not-started rows, plus attempt-record and unattempted-count semantics.
+- Risk: A simplified replacement can lose audit precision and overstate completion.
+- Direction: Preserve the full reporting contract in the Apply workflow or its application-records reference.
+- Non-goals: Do not simplify status categories or redefine what counts as an attempt.
+- Acceptance: The extracted workflow retains the exact status semantics, help.json question IDs, unattempted count and explicit incomplete-run reporting.
+
+## 4. Additional audit areas — not yet signed off
+
+These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
+
+| ID | Area | Files / surfaces to inspect | Required outcome |
+|---|---|---|---|
+| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | Confirm stage ownership, conditional reference loading, no duplicated filters or changed source behavior |
+| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Identify duplicated/contradictory rules; preserve the approved four-paragraph structure and fixed P2 behavior |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | Verify manual vs scheduled paths, source ordering, continuation, failure propagation and exit codes |
+| JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Build a field-by-field schema inventory; identify stale, unused or undocumented fields before changing any |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Verify script/reference contracts, input/output schemas, submit gating and failure handling |
+| JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
+| JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
+| JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
+| JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Confirm configured default agent exists and all entrypoints select the intended agent |
+| JH-A10 | Documentation and references | README, all Skill/Reference links and scripts | Find broken paths, stale instructions and references to removed sections |
+
+## 5. Proposed implementation PR sequence
+
+Each PR must remain independently reviewable and must not depend on unmerged work unless explicitly stated.
+
+| Sequence | Proposed PR | Scope | Dependency |
+|---|---|---|---|
+| 0 | Audit baseline (this PR) | Agree on findings, invariants, acceptance criteria and review protocol | None |
+| 1 | Primary Agent routing cleanup | Remove duplicated Discovery/Apply detail; keep routing and global constraints | PR 0 accepted |
+| 2 | Apply reference extraction | Split Apply Skill into focused on-demand references; preserve behavior and every original rule | PR 0 accepted; can follow PR 1 |
+| 3 | Apply policy / scheduler consistency | Update checker, continuation wording and example config after schema verification | PR 2 |
+| 4 | Discovery audit and cleanup | Only implement confirmed duplication/loading issues from JH-A01 | Separate audit result |
+| 5 | Cover Letter audit and cleanup | Only implement confirmed duplication/contradiction; preserve user-approved content | Separate audit result |
+| 6 | Config/schema consolidation | Remove or migrate stale keys only with compatibility tests and explicit migration notes | JH-A04 complete |
+| 7 | Regression coverage and token measurement | Add missing tests and measure representative context/token use if telemetry is available | Relevant implementation PRs merged |
+
+If review shows that two changes cannot be independently validated, combine them only with a documented reason. Do not combine merely to reduce PR count.
+
+## 6. Mandatory PR review protocol
+
+Every implementation PR must include the following sections in its description.
+
+### A. Finding traceability
+
+- Finding ID(s) addressed.
+- Exact file/section before the change.
+- Exact new location after the change.
+- Any deleted rule and the reason it is safe to delete.
+- Any behavior intentionally changed, with explicit approval reference.
+
+### B. Regression comparison
+
+Review old and new behavior, not just the diff:
+
+- Discovery: same source inputs, filters, match results and ordering.
+- Apply: same eligibility, channel behavior, safety gates, form mapping, attempt records and report semantics.
+- Scheduler: same schedules and source cycles; continuation behavior accurately documented.
+- Config: old/new field meaning and compatibility explicitly checked.
+- References: every link resolves and each reference is loaded only when needed.
+
+### C. Required validation evidence
+
+- Relevant unit/integration tests and fixtures.
+- Policy checker and coverage gate.
+- Shell syntax checks for changed scripts.
+- JSON/schema validation for config changes.
+- Static searches for stale keys, duplicate rules and broken references.
+- A manual scenario matrix for workflows without automated tests.
+- Explicit list of checks not run and why.
+
+### D. Reviewer verdict
+
+For every finding, record one of:
+
+- PASS — requirement satisfied and evidence attached.
+- FAIL — regression, missing rule or insufficient evidence; do not merge.
+- N/A — not applicable, with reason.
+
+A PR is not ready to merge while any required item is FAIL or lacks evidence.
+
+## 7. Baseline review matrix
+
+| Finding | Implementation destination | Required review |
+|---|---|---|
+| JH-001 | Primary Agent routing PR | Compare old Agent rules against all owning Skills; no lost global constraint |
+| JH-002 | Apply extraction PR | Section-by-section rule inventory; on-demand loading verified |
+| JH-003 | Scheduler consistency PR | Manual and scheduled scenarios; continuation cap and incomplete status |
+| JH-004 | Discovery/Apply ordering tests | Per-Discovery English/German/Other ordering; no cross-source queue |
+| JH-005 | Policy checker PR | Positive and negative checker tests |
+| JH-006 | Config/schema PR | Schema validation, account creation on/off, stale-key scan |
+| JH-007 | Apply extraction PR | Report status and audit semantics preserved exactly |
+
+## 8. Current implementation PR handling
+
+PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
+
+- Primary Agent cleanup.
+- Apply reference extraction.
+- Policy checker updates.
+- Scheduler prompt updates.
+- Example config changes.
+
+Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a working implementation branch, not as proof that the changes are accepted. After this audit plan is agreed:
+
+1. Rebuild focused branches from the accepted base.
+2. Move each coherent change into its own PR in the sequence above.
+3. Close or supersede PR #18 only after all useful changes have been safely transferred and verified.
+4. Do not lose commits or discard work until the replacement PRs contain the corresponding reviewed changes.
+
+## 9. Change log
+
+| Date | Change |
+|---|---|
+| 2026-12-12 | Initial P0 findings and proposed review workflow recorded. Confirmed findings are based on the initial inspection and must be revalidated against the latest main before implementation. |
