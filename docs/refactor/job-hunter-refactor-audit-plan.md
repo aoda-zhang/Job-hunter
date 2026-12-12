@@ -128,11 +128,10 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 
 ## Implementation order
 
-1. Slim the Primary Agent and remove duplicate workflow instructions.
-2. Remove repeated rules from scheduled phase/continuation prompts.
-3. Modularize the Apply Skill into conditional References; update the policy checker to validate the authoritative location.
-4. Remove duplicate rules from Discovery and Cover Letter entrypoints while preserving their existing on-demand References.
-5. Review every changed instruction against its single source of truth and compare behavior before/after.
+1. **Completed — PR #35 merged:** slim the Primary Agent, remove repeated runner prompt rules, and stop requiring Agent/Skill copies.
+2. **In review — PR #36:** modularize Apply into conditional References and update the policy checker.
+3. **Remaining:** remove duplicate rules from Discovery and Cover Letter entrypoints while preserving their existing on-demand References.
+4. Review each change against its single source of truth and compare behavior before/after.
 
 Use separate, focused PRs for independently reviewable changes. Each PR must state what was removed, what remains authoritative, and why behavior is unchanged.
 
