@@ -462,7 +462,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043 and JH-044 confirmed; continue checking remaining outcome and report-integrity cases |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044 and JH-045 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -610,6 +610,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-042 | Validate application evidence timestamps | Require parseable ISO date-times for inspection, attempt and per-step evidence timestamps |
 | JH-043 | Scope extra-folder deduplication by vacancy identity | Do not treat matching role titles at different employers as duplicate folders |
 | JH-044 | Fail closed when independent trace audit is unavailable | Do not treat an unavailable trace audit as a non-triggered successful audit |
+| JH-045 | Enforce trace-audit retry completion | Do not let the coverage gate erase a failed or incomplete retry of audit-flagged blocked rows |
 
 ### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
 
@@ -684,6 +685,15 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not retry applications merely because the local audit database is temporarily unavailable; do not turn a trace infrastructure failure into a claim that the vacancy itself is blocked.
 - Acceptance: Simulate missing/unreadable OpenCode DB and malformed trace JSON. The scheduler must not report the audit as successful or silently skip its required review. A completed audit with `triggered: false` must still proceed normally; `triggered: true` must preserve the single audit retry round.
 
+### JH-045 — Scheduler ignores the trace-audit retry exit status
+
+- Status: Confirmed on current main.
+- Evidence: In `.opencode/scripts/daily-run.sh`, when `audit_triggered()` returns true, the scheduler calls `retry_thin_phase` and immediately sets `attempt=1` without capturing or checking the function's exit status (LinkedIn and Indeed paths). The script has `set -u`, but not `set -e`, so a non-zero `opencode run` result returned by `retry_thin_phase` does not stop execution. The scheduler then runs only `check_phase_coverage`. That gate checks whether each row has a structured application outcome; a blocked row with valid notes/attempt evidence can pass it even when the independent trace audit explicitly classified its attempt as thin and the corrective retry failed or never ran. The trace audit's `retry.json` is not revalidated or cleared by the coverage gate.
+- Risk: The run can finish as complete after a failed audit-triggered retry, leaving the very shallow blocked attempt that the independent audit required the agent to correct. A passing coverage count is not proof that the audit remediation succeeded.
+- Direction: Capture and validate the audit-retry command result. After a triggered audit, require both (a) the retry operation to complete successfully and (b) a post-retry audit or explicit per-row reconciliation proving no unresolved thin/fabricated verdict remains. Keep ordinary coverage as a separate invariant.
+- Non-goals: Do not automatically start a second audit retry round; the existing one-round limit remains. Do not treat an OpenCode command transport failure as an application-level blocker.
+- Acceptance: Test a triggered audit with a retry command returning non-zero while the original blocked row still has otherwise valid coverage evidence; the scheduled run must remain incomplete. Test a successful retry that resolves the thin verdict and a successful retry that leaves unresolved thin rows; the latter must also remain incomplete without starting another round.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -743,3 +753,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed extra JD-folder accounting: recorded JH-043 because duplicate-folder suppression compares role titles without company or stable vacancy identity, allowing a different employer's same-title vacancy to disappear from coverage. |
 | 2026-12-12 | Rechecked trace-audit control flow: unsupported job-ID URLs do not bypass blocked-row checks; they retain no trace start and are classified thin. Removed the proposed JH-044 as a false positive. |
 | 2026-12-12 | Rechecked scheduler audit-failure handling: recorded JH-044 because daily-run.sh suppresses a non-zero trace-audit exit and interprets an unavailable audit as triggered=false. |
+| 2026-12-12 | Reviewed the audit-triggered retry return path: recorded JH-045 because daily-run.sh discards retry_thin_phase's exit status and subsequently relies only on the weaker outcome-presence coverage gate. |
