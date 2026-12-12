@@ -1,0 +1,104 @@
+#!/bin/zsh
+# Isolated scheduler contract test. All reports, logs and helper commands are temporary.
+set -eu
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/job-hunter-scheduler-test.XXXXXX")"
+trap 'rm -rf "$TMP_DIR"' EXIT INT TERM HUP
+
+fail() {
+  print -u2 -- "FAIL: $*"
+  exit 1
+}
+
+run_case() {
+  local name="$1"
+  local phases="$2"
+  local halt_platform="$3"
+  local expected="$4"
+  local preexisting="${5:-false}"
+  local case_root="$TMP_DIR/$name"
+  local project="$case_root/project"
+  local home="$case_root/home"
+  local bin="$home/.local/bin"
+  local calls="$case_root/calls.log"
+
+  mkdir -p "$project/.opencode/scripts" "$bin" "$home/Library/Logs" "$project/reports"
+  cp "$ROOT/.opencode/scripts/daily-run.sh" "$project/.opencode/scripts/daily-run.sh"
+  print -r -- '{"common":{"reportRepo":""}}' > "$project/job-hunter.config.json"
+
+  cat > "$project/.opencode/scripts/check-apply-policy.sh" <<'STUB'
+#!/bin/sh
+exit 0
+STUB
+  cat > "$project/.opencode/scripts/check-apply-coverage.sh" <<'STUB'
+#!/bin/sh
+exit 0
+STUB
+  cat > "$project/.opencode/scripts/audit-run-trace.py" <<'STUB'
+#!/usr/bin/env python3
+raise SystemExit(0)
+STUB
+  cat > "$project/.opencode/scripts/copy-report-to-desktop.sh" <<'STUB'
+#!/bin/sh
+exit 0
+STUB
+  chmod +x "$project/.opencode/scripts/"*
+
+  cat > "$bin/caffeinate" <<'STUB'
+#!/bin/sh
+exit 0
+STUB
+  cat > "$bin/pgrep" <<'STUB'
+#!/bin/sh
+exit 0
+STUB
+  cat > "$bin/open" <<'STUB'
+#!/bin/sh
+exit 0
+STUB
+  cat > "$bin/opencode" <<'STUB'
+#!/bin/sh
+printf '%s/%s\n' "$JOB_HUNTER_PLATFORM" "$JOB_HUNTER_PHASE" >> "$CALL_LOG"
+if [ "$JOB_HUNTER_PHASE" = "discovery" ]; then
+  folder="reports/daily/$JOB_HUNTER_RUN_DAY/$JOB_HUNTER_RUN_STAMP"
+  mkdir -p "$folder"
+  printf '| Matched | 1 |\n' > "$folder/report.md"
+  if [ "$TEST_HALT_PLATFORM" = "$JOB_HUNTER_PLATFORM" ]; then
+    mkdir -p reports/runs
+    printf '{"platform":"%s","scope":"platform"}\n' "$JOB_HUNTER_PLATFORM" > "reports/runs/apply-halt-$JOB_HUNTER_PLATFORM-$JOB_HUNTER_RUN_DAY.json"
+  fi
+fi
+exit 0
+STUB
+  chmod +x "$bin/"*
+
+  : > "$calls"
+  if [ "$preexisting" = "true" ]; then
+    mkdir -p "$project/reports/runs"
+    printf '{"platform":"%s","scope":"platform"}\n' "$halt_platform" > "$project/reports/runs/apply-halt-$halt_platform-$(date +%Y-%m-%d).json"
+  fi
+  (
+    cd "$project"
+    HOME="$home" \
+    JOB_HUNTER_PHASES="$phases" \
+    JOB_HUNTER_AUDIT=false \
+    TEST_HALT_PLATFORM="$halt_platform" \
+    CALL_LOG="$calls" \
+    zsh "$project/.opencode/scripts/daily-run.sh"
+  ) || fail "$name scheduler exited non-zero"
+
+  print -r -- "$expected" > "$case_root/expected.log"
+  diff -u "$case_root/expected.log" "$calls" || fail "$name launched an unexpected phase sequence"
+}
+
+run_case "linkedin-only" "linkedin" "" $'linkedin/discovery\nlinkedin/apply'
+run_case "indeed-only" "indeed" "" $'indeed/discovery\nindeed/apply'
+run_case "both" "linkedin,indeed" "" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery\nindeed/apply'
+run_case "default" "" "" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery\nindeed/apply'
+run_case "linkedin-halt" "linkedin,indeed" "linkedin" $'linkedin/discovery\nindeed/discovery\nindeed/apply'
+run_case "indeed-halt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery'
+run_case "linkedin-prehalt" "linkedin,indeed" "linkedin" $'indeed/discovery\nindeed/apply' "true"
+run_case "indeed-prehalt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply' "true"
+
+print -r -- "PASS: source selection and platform-scoped halt fixtures."

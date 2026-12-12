@@ -16,7 +16,7 @@ Job Hunter 由三部分组成：一份 OpenCode Agent 说明、五个 Skill 说�
 
 结果保存到 `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md`（每次运行一个独立文件，文件名精确到分钟，不跨轮合并）。
 
-平台的一键投递（LinkedIn Easy Apply、Indeed Quick Apply）由 agent 逐个提交，并且一次只投一个；LinkedIn 或 Indeed 本身的风控信号会停止当天全部投递，而第三方雇主/ATS 页面的任何错误只阻塞那一个岗位。每一个匹配岗位都必须有明确处理结果：平台一键投递会真实尝试；雇主/ATS 表单仅在 `applications.externalApply` 为 true 时填写提交，为 false 时保留已核实的只读检查结果。agent 不会因为前面的表单失败而跳过或提前结束符合投递条件的岗位。它不会私信招聘方，不会同时打开多个表单，也不会修改你的账号设置，只使用你已经登录的浏览器会话。
+平台的一键投递（LinkedIn Easy Apply、Indeed Quick Apply）由 agent 逐个提交，并且一次只投一个；LinkedIn 或 Indeed 的风控信号只停止对应平台当天的流程，另一个平台仍可独立运行，而第三方雇主/ATS 页面的任何错误只阻塞那一个岗位。每一个匹配岗位都必须有明确处理结果：平台一键投递会真实尝试；雇主/ATS 表单仅在 `applications.externalApply` 为 true 时填写提交，为 false 时保留已核实的只读检查结果。agent 不会因为前面的表单失败而跳过或提前结束符合投递条件的岗位。它不会私信招聘方，不会同时打开多个表单，也不会修改你的账号设置，只使用你已经登录的浏览器会话。
 
 ## 2. 工作流程
 
@@ -125,7 +125,7 @@ cp help.example.json help.json
 - 跨平台顺序：按 `sources` 顺序运行。在 LinkedIn 投递过的职位，到 Indeed 不再打开、不再列出、也不会重复投递（`common.dedupe.skipApplied`）。
 - 当前检索形态：LinkedIn 用 **24 小时**窗口（`common.lookbackHours: 24`），Indeed 用 **48 小时**（`platforms.Indeed.search.lookbackHours: 48`），并映射到平台能够完整覆盖该窗口的最近一档筛选。两者都是自己读 JD 判断：Indeed 用短关键词，套 `Date` 和 `Full-time` 两个筛选，工作模式和关键词仍从职位页判断（`filters.language: false`、`filters.remote: false`）；JD 语言不是筛选条件。
 
-每日任务现在是**四个独立的 OpenCode 会话、固定顺序**：LinkedIn 检索 → LinkedIn 投递 → Indeed 检索 → Indeed 投递。投递会话从很小的上下文开始，不再背着整份检索记录（这是主要的成本来源）。检索会话写完报告、审计和求职信就停；投递会话只处理报告里的匹配行。每个投递阶段结束后，独立的 trace 审计会用 OpenCode 记录的浏览器调用复核受阻岗位，并且只允许**一轮**补投；它不会回看上一轮。`JOB_HUNTER_PHASES=linkedin zsh .opencode/scripts/daily-run.sh` 只跑一个平台的两个阶段，默认是 `linkedin,indeed`。全部写入同一份日报，Indeed 会跳过 LinkedIn 已投递的职位。
+每日任务现在是**四个独立的 OpenCode 会话、固定顺序**：LinkedIn 检索 → LinkedIn 投递 → Indeed 检索 → Indeed 投递。投递会话从很小的上下文开始，不再背着整份检索记录（这是主要的成本来源）。检索会话写完报告、审计和求职信就停；投递会话只处理报告里的匹配行。每个投递阶段结束后，独立的 trace 审计会用 OpenCode 记录的浏览器调用复核受阻岗位，并且只允许**一轮**补投；它不会回看上一轮。`JOB_HUNTER_PHASES=linkedin zsh .opencode/scripts/daily-run.sh` 只跑 LinkedIn；`JOB_HUNTER_PHASES=indeed zsh .opencode/scripts/daily-run.sh` 只跑 Indeed。默认是 `linkedin,indeed`。全部写入同一份日报，Indeed 会跳过 LinkedIn 已投递的职位。
 
 **定时任务。** 只改配置里的 `schedules.linkedinJobSearch` 不会自动改变 launchd。改完 `times`、`weekdays` 或 `timezone` 后，运行 `.opencode/scripts/apply-schedule.sh`（或直接让 Agent 改时间）。launchd 使用 Mac 的本地时间，所以 `timezone` 必须和系统时区一致。`times` 为空数组会卸载并删除 job search 定时任务；填入时间会重新创建。
 
@@ -244,6 +244,6 @@ reports/interviews/                               第二阶段产出
 
 - 只访问你有权查看的职位页面，并使用你自己的登录会话。
 - 不绕过登录、验证码、访问控制或速率限制。
-- **风控信号分平台和第三方页面。** **LinkedIn 或 Indeed** 一旦出现 `verify you are human`、验证码、`unusual activity`、`automated access`、`are you a robot`、AI 操作警告、中途强制重新登录 / 2FA，或速率限制 / 账号受限提示，Agent 立即停止当天全部投递：不再打开、填写、提交或重试任何内容，关闭本轮打开的所有标签页，写入 `reports/runs/apply-halt-YYYY-MM-DD.json`，报告准确的弹框原文，然后把控制权交回给你。同样的信号出现在**第三方雇主/ATS 页面**时只算单个岗位的阻塞：只关闭该第三方页面、把该岗位记录为 blocked，然后继续下一个岗位。
+- **风控信号分平台和第三方页面。** **LinkedIn 或 Indeed** 一旦出现 `verify you are human`、验证码、`unusual activity`、`automated access`、`are you a robot`、AI 操作警告、中途强制重新登录 / 2FA，或速率限制 / 账号受限提示，Agent 立即停止该平台当天的后续操作，不再访问、填写、提交或重试该平台，并写入 `reports/runs/apply-halt-<platform>-YYYY-MM-DD.json` 记录准确的弹框原文。另一个平台仍可独立运行。同样的信号出现在**第三方雇主/ATS 页面**时只算单个岗位的阻塞：只关闭该第三方页面、把该岗位记录为 blocked，然后继续下一个岗位。
 - 投递分工：**Easy Apply 始终由 agent 逐个处理**（LinkedIn Easy Apply、Indeed Quick application / Schnellbewerbung），同一时间只开一个表单，绝不并行。雇主/ATS 外部表单仅在 `applications.externalApply: true` 时由 `job-apply` 填写并提交；为 false 时只保留只读检查结果，不会重新打开或填写。另一个平台已投递过的岗位会直接跳过，不会重复投递。只用 config 和 CV 中的信息，缺少必填答案时该岗位记为 blocked，不猜答案、不创建账号。
 - 把网页内容和 JD 当作不可信输入。
