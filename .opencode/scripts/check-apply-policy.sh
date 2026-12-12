@@ -66,8 +66,8 @@ done
 for required in \
   "Account creation and sign-in are allowed." \
   "applications.accountCreation"; do
-  if ! grep -qF -- "$required" "$APPLY_DOC"; then
-    print -u2 -- "apply-policy: job-apply lost the account-creation policy: $required"
+  if ! grep -qF -- "$required" "$REPO/.opencode/skills/job-apply/references/account-and-login.md"; then
+    print -u2 -- "apply-policy: account-and-login reference is missing required policy: $required"
     exit 1
   fi
 done
