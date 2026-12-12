@@ -121,6 +121,17 @@ Static review found one scope issue that must be resolved before PR #40 is merge
 
 No runtime checks were run for this documentation/context audit. PR #40 is Draft and currently has no submitted reviews or check runs visible.
 
+## Remaining cross-file duplication
+
+The PR #40 branch still leaves a few instructions in multiple active context sources:
+
+1. **Message artifact creation:** Discovery Step 3 says to create a 3–5 sentence `message.md`; Apply's `cover-letter-application.md` repeats the same creation rule as a fallback. Assign message creation to the Cover Letter workflow and let Apply consume the artifact (or invoke that workflow if it is missing).
+2. **Full JD capture:** Cover Letter's `jd-analysis.md` owns complete JD capture and `jd.txt`. Apply's `cover-letter-application.md` repeats the expansion/copy procedure when the file is missing. Keep the recovery path, but route it through the Cover Letter Skill rather than maintaining a second capture procedure.
+3. **Apply cover-letter routing:** `job-apply/SKILL.md` already decides when to load `cover-letter-application.md`; that Reference repeats the same load condition in its introduction. The Skill should own routing, while the Reference owns the procedure.
+4. **Phase boundaries:** The Primary Agent states the `JOB_HUNTER_PHASE` boundaries, and Discovery repeats the same split-phase prohibitions. Keep the global gate in the always-loaded Agent; the Skill should describe only its stage handoff and link back to that gate.
+
+These are context-only consolidation candidates. Preserve the missing-artifact recovery, phase isolation and existing application outcomes; do not remove safeguards merely to reduce line count.
+
 ## Target ownership
 
 | Concern | Single authoritative location |
