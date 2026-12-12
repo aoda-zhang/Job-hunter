@@ -492,7 +492,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Static inventory complete: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and missing central schema, JH-075 missing `excludeWords` contract; config validation fixtures remain in A08 |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Static source review complete: JH-020, JH-021, JH-023–JH-046, JH-071 and JH-084 recorded; regression fixtures remain in A08 |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Static source review complete: JH-063 and JH-068–JH-070 recorded alongside existing status / identity / coverage findings; regression and remote-visibility checks remain in A08 |
-| JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | Static source review complete: feed paths are disabled by default and isolated from normal Discovery; JH-067 records the stale index lookup; enabled-path fixtures remain in A08 |
+| JH-A07 | Feed workflows | Feed scripts, Skills, references, config, launchd scheduling, report outputs and README sections | User decision: remove the entire optional LinkedIn Feed feature set; do not repair, retain, test or re-enable it. Removal scope is recorded below; verify no feed-only references or scheduler artifacts remain after implementation |
 | JH-A08 | Local regression checks | scripts, fixtures and run traces | Static test inventory complete: only test-coverage-guard.sh exists with 16 coverage cases; local regression fixtures for scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope are missing (JH-051, JH-063, JH-082); no runtime tests are claimed |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Static source review complete: JH-P02 confirms the project default depends on an untracked global `orchestrator`; scheduled entrypoints explicitly select job-hunter; clean-runtime verification remains |
 | JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | Static documentation / link review complete: JH-009, JH-019, JH-049, JH-050, JH-070 and JH-083 record policy drift and broken paths; relative-link scan across all 34 Markdown files found no additional missing links; documentation fixes remain separate implementation work |
@@ -524,7 +524,7 @@ These areas were identified as needing further inspection. They are not declared
 - Evidence:
   - `.opencode/opencode.json` sets `default_agent` to `orchestrator`.
   - The tracked `.opencode/agents` directory contains `job-hunter.md` but no `orchestrator.md`; the repository does not define an `orchestrator` agent under `agents` in the config either.
-  - `.opencode/scripts/daily-run.sh` and `.opencode/scripts/feed-review-run.sh` explicitly invoke `opencode run --agent job-hunter`; scheduled job-search and feed entrypoints therefore do not depend on the repository default.
+  - `.opencode/scripts/daily-run.sh` explicitly invokes `opencode run --agent job-hunter`; the feed entrypoint is in the removal scope.
   - `README.md` instructs users to select the `Job Hunter` primary agent in the OpenCode UI.
   - The [OpenCode configuration documentation](https://opencode.ai/docs/config) states that `default_agent` must refer to an existing primary agent; if it does not exist, OpenCode falls back to `build` with a warning. A global agent file can supply the missing project-local agent, but that dependency is not tracked in this repository.
 - Risk: A clean clone without a global `orchestrator` opens interactive sessions with the fallback `build` agent instead of the intended Job Hunter workflow. Scheduled entrypoints are unaffected because they pass `--agent job-hunter` explicitly.
@@ -900,11 +900,11 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
   - `.opencode/scripts/daily-run.sh` lines 41–53 implement the advertised single-instance lock by checking whether `.daily-run.lock` exists, reading and probing its PID, then writing the current PID.
   - The existence check and PID write are separate filesystem operations; there is no atomic lock primitive such as `mkdir`, `flock` or an exclusive-create operation around acquisition.
   - `.opencode/scripts/apply-schedule.sh` creates separate launchd jobs for LinkedIn and Indeed, both invoking `daily-run.sh`. Their schedules can overlap or fire close together, so both processes can observe no lock before either writes it.
-  - `.opencode/scripts/feed-review-run.sh` independently repeats the same check-then-write lock acquisition against the same `.daily-run.lock` path and also removes it unconditionally in its EXIT trap. A feed run can therefore participate in the same race when that opt-in workflow is enabled.
+  - `.opencode/scripts/feed-review-run.sh` independently repeats the same check-then-write lock acquisition and unconditionally removes the lock in its EXIT trap; this caller will be removed under the user's feed-removal decision. The remaining lock defect concerns normal job-search invocations.
   - The EXIT trap removes the shared lock path unconditionally. If competing processes pass the race, one process can remove the lock while another is still active, allowing a third process to start.
 - Risk: If two runs are started concurrently, they could control the same Chrome session and race on shared state. The user has confirmed that LinkedIn and Indeed are not run concurrently, so this is not a reason to redesign the local scheduler now.
 - Direction: Keep the current simple single-run guard. Revisit atomic ownership only if the actual operating schedule changes or a real overlap is observed.
-- Acceptance: (1) Two near-simultaneous job-search invocations, or a job-search and enabled feed invocation, result in exactly one lock owner; (2) the rejected process exits without launching Chrome or OpenCode; (3) the owner exiting releases the lock; (4) a stale lock can be recovered safely; (5) a non-owner cannot remove another process's lock; (6) a concurrency regression test repeatedly starts competing processes and proves mutual exclusion.
+- Acceptance: (1) Two near-simultaneous normal job-search invocations result in exactly one lock owner; (2) the rejected process exits without launching Chrome or OpenCode; (3) the owner exiting releases the lock; (4) a stale lock can be recovered safely; (5) a non-owner cannot remove another process's lock; (6) a concurrency regression test repeatedly starts competing job-search processes and proves mutual exclusion.
 - Non-goals: Do not serialize LinkedIn and Indeed sequentially within a single run; do not change platform-scoped trust halts; this lock only prevents concurrent browser sessions.
 
 ### JH-060 — Collision-suffixed run folders are not passed to Apply
@@ -1000,18 +1000,19 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change which prior-run audit entries are considered by the existing dedupe rules; do not use the applications log as a new cross-run recovery queue; do not automatically resubmit vacancies from an interrupted run.
 - Acceptance / preservation check: A normal next run reads the previous run's `job-audit.md` using the existing logic, does not resume the earlier Apply queue, and does not alter source ordering or application scope. The user remains responsible for checking and manually catching up unfinished applications.
 
-### JH-067 — Feed Jobs still reads the retired job index
+### JH-067 — Remove the optional LinkedIn Feed feature set
 
-- Status: Confirmed stale data-source reference in a disabled-by-default, non-core Feed Jobs workflow; low priority and not a normal job-search / Apply defect.
+- Status: Superseded by an explicit user scope decision on 2026-12-12: remove all Feed Review and Feed Jobs functionality. The stale index lookup is no longer a standalone repair item.
 - Evidence:
   - `.opencode/skills/job-discovery/references/job-index-and-audit.md` explicitly defines `reports/job-index.json` as legacy and says never to read or write it.
   - `.opencode/skills/job-discovery/SKILL.md` repeats that the legacy index is never read or written.
-  - `.opencode/skills/linkedin-feed-jobs/SKILL.md` §5 first says “Never read `reports/job-index.json`”, but its following skip conditions nevertheless check `appliedOn`, `matched` and `review` state in that same retired index.
-  - The shipped config sets `platforms.LinkedIn.feedJobs.enabled` to `false`; `feed-review-run.sh` exits before starting OpenCode when both feed features are disabled. The stale lookup is therefore dormant under the current configuration.
-- Risk: If Feed Jobs is enabled, its dedupe decisions can depend on an obsolete or stale index that the active system no longer maintains, producing inconsistent duplicate suppression.
-- Direction: Remove the retired index lookup from Feed Jobs and use only explicitly supported feed-workflow sources. Keep any feed-specific report-window or application-log checks distinct from normal job-discovery dedupe; do not broaden normal Discovery beyond the user-approved previous-run `job-audit.md` policy.
-- Non-goals: Do not enable the feed workflow; do not make feed posts part of normal Discovery; do not introduce a replacement lifetime application-history store.
-- Acceptance: With Feed Jobs enabled in a fixture, no code or instruction reads `reports/job-index.json`; feed-specific dedupe uses documented active sources; normal job-search previous-run dedupe remains unchanged.
+  - The optional feature set consists of `.opencode/scripts/feed-review-run.sh`, the `linkedin-feed-review` and `linkedin-feed-jobs` Skills and their reference directories, `platforms.LinkedIn.feedReview`, `platforms.LinkedIn.feedJobs`, `schedules.linkedinFeedReview`, the `ai.jobhunter.feedreview` launchd job, `reports/linkedin-feed/` outputs, and their README / agent / scheduler references.
+  - Both feed feature flags are currently disabled by default, but the scripts, Skills, configuration, scheduling and documentation remain in the repository.
+- User instruction: Remove the entire optional LinkedIn Feed feature set rather than fixing or maintaining it.
+- Removal scope: Delete the feed runner script; both feed Skills and all feed-only references; feed configuration blocks and scheduler handling; the feed launchd label / plist and logs; feed report publishing / output handling; and all feed-specific README, agent, scheduler, lock and test references. Remove feed-only report directories or generated artifacts from the tracked project where present.
+- Preserve: Normal LinkedIn job search, Indeed job search, their schedules, source-isolated trust halts, standard reports, and the user-approved previous-run `job-audit.md` dedupe behavior.
+- Non-goals: Do not replace Feed Review / Feed Jobs with another feed feature; do not move feed posts into normal Discovery; do not change normal job-search dedupe or Apply behavior.
+- Acceptance: No feed-only scripts, Skills, config keys, schedule entries, launchd artifacts, report outputs, publishing rules or documentation remain; normal LinkedIn / Indeed discovery, Apply and scheduling continue to work unchanged.
 
 ### JH-068 — Publisher pruning does not exclude private application logs
 
@@ -1151,10 +1152,10 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
   - `.opencode/plugins/README.md` links to `./free-model-filter`, `./coding-model-filter` and `./context-window-filter`, and its setup example registers those paths under `./plugins/`.
   - The tracked tree contains those three plugin directories only under `.opencode/plugins-disabled/`; they do not exist under `.opencode/plugins/`. Only `auto-model-switch` remains in the active plugin directory.
   - The README still describes four active plugins and presents the moved plugins in its active load-order example without explaining that they are disabled.
-  - `README.en.md` refers to `linkedin-feed-jobs/SKILL.md` without the `.opencode/skills/` prefix, so the path does not resolve from the repository root.
+  - README variants document optional feed features that the user has now explicitly requested to remove; delete those sections and their setup instructions rather than repairing their links.
   - `.opencode/agents/job-hunter.md` tells the agent to run `scripts/render.py` without the cover-letter Skill's directory prefix; the actual script is `.opencode/skills/cover-letter/scripts/render.py`.
 - Risk: Following the README produces broken relative links and a plugin configuration that points to missing directories; readers may believe disabled plugins are active.
-- Direction: Align every path with the tracked layout. Document disabled plugins with correct `../plugins-disabled/...` links and keep active setup examples limited to existing directories; use the full `.opencode/skills/...` path for the feed Skill and cover-letter renderer.
+- Direction: Align every retained path with the tracked layout. Document disabled plugins with correct `../plugins-disabled/...` links and keep active setup examples limited to existing directories; remove feed Skill references entirely and use the correct cover-letter renderer path.
 - Acceptance: Every documented plugin / Skill / script path resolves in the repository; setup examples reference only existing active plugin directories; disabled plugin status is explicit.
 
 ### JH-084 — Configured application answers are missing from the deterministic filler
@@ -1252,7 +1253,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reclassified JH-066 after user confirmation: unfinished Apply work is checked and handled manually; the next run keeps the existing job-audit-only previous-run dedupe behavior and does not automatically resume prior Apply work. This is an intentional workflow, not a defect. |
 | 2026-12-12 | Reclassified JH-P01 as superseded by JH-064: its combined-run report ownership concern is the same issue; runtime overwrite reproduction remains part of JH-064 only. |
 | 2026-12-12 | Reclassified JH-P03 as JH-065 after the user confirmed LinkedIn and Indeed do not overlap in the operating schedule; it is not a current-workflow defect. |
-| 2026-12-12 | Audited the opt-in LinkedIn feed workflows and their references: recorded JH-067 because Feed Jobs still reads the retired `reports/job-index.json` despite the active audit contract forbidding that lookup. |
+| 2026-12-12 | User explicitly directed removal of all LinkedIn Feed Review / Feed Jobs functionality; JH-A07 and JH-067 now define complete removal rather than repairing the dormant feed workflow. |
 | 2026-12-12 | Compared Step 1's `appliedOn` wording with the active previous-run audit / today's application-log sources: recorded JH-072 because the stage reference still implies a legacy field without naming a valid source. |
 | 2026-12-12 | Compared generic Step 1 LinkedIn filter checks with config-driven platform mapping: recorded JH-074 because the reference hardcodes `Past 24 hours` and `Full-time` regardless of configured lookback and employment-type subset. |
 | 2026-12-12 | Compared title-filter references with the example config and top-level Skill: recorded JH-075 because the stage references consume `jobTitles.excludeWords`, but no active config contract or tracked example defines it. |
