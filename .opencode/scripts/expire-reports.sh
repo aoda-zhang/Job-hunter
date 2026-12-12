@@ -106,8 +106,8 @@ if ! mkdir "$LOCK" 2>/dev/null; then
   rm -rf "$LOCK"
   mkdir "$LOCK" 2>/dev/null || exit 0
 fi
-print -r -- $ > "$LOCK/pid"
 LOCK_ACQUIRED=1
+print -r -- "${$}" > "$LOCK/pid"
 
 if [ "$MODE" = "delete-repo" ]; then
   if ! command -v gh >/dev/null 2>&1; then
