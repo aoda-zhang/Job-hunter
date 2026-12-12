@@ -568,13 +568,14 @@ Each PR must remain independently reviewable and must not depend on unmerged wor
 | Sequence | Proposed PR | Scope | Dependency |
 |---|---|---|---|
 | 0 | Audit baseline (this PR) | Agree on findings, invariants, acceptance criteria and review protocol | None |
-| 1 | Primary Agent routing cleanup | Remove duplicated Discovery/Apply detail; keep routing and global constraints | PR 0 accepted |
-| 2 | Apply reference extraction | Split Apply Skill into focused on-demand references; preserve behavior and every original rule | PR 0 accepted; can follow PR 1 |
-| 3 | Apply policy / scheduler consistency | Update checker, continuation wording and example config after schema verification | PR 2 |
-| 4 | Discovery audit and cleanup | Only implement confirmed duplication/loading issues from JH-A01 | Separate audit result |
-| 5 | Cover Letter audit and cleanup | Only implement confirmed duplication/contradiction; preserve user-approved content | Separate audit result |
-| 6 | Config/schema consolidation | Remove or migrate stale keys only with compatibility tests and explicit migration notes | JH-A04 complete |
-| 7 | Local regression checks | Add focused local fixtures and one simple command to run them; no CI service or token-measurement project | Relevant behavior fixes merged |
+| 1 | Complete LinkedIn Feed removal | Delete the Feed runner, Skills/references, config, LaunchAgent scheduling, report/publisher/expiry handling, Feed-only dedupe exceptions, docs and tests; verify no residuals | PR 0 accepted; user explicitly requested full removal |
+| 2 | Primary Agent routing cleanup | Remove duplicated Discovery/Apply detail; keep routing and global constraints | PR 0 accepted; Feed removal may be separate |
+| 3 | Apply reference extraction | Split Apply Skill into focused on-demand references; preserve behavior and every original rule | PR 0 accepted; can follow PR 2 |
+| 4 | Apply policy / scheduler consistency | Update checker, continuation wording and example config after schema verification | PR 3 |
+| 5 | Discovery audit and cleanup | Only implement confirmed duplication/loading issues from JH-A01 | Separate audit result |
+| 6 | Cover Letter audit and cleanup | Only implement confirmed duplication/contradiction; preserve user-approved content | Separate audit result |
+| 7 | Config/schema consolidation | Remove or migrate stale keys only with compatibility tests and explicit migration notes | JH-A04 complete |
+| 8 | Local regression checks | Add focused local fixtures and one simple command to run them; no CI service or token-measurement project | Relevant behavior fixes merged |
 
 If review shows that two changes cannot be independently validated, combine them only with a documented reason. Do not combine merely to reduce PR count.
 
