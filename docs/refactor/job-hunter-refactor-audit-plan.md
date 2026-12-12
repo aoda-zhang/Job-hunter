@@ -460,7 +460,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048 and JH-049 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
@@ -725,6 +725,21 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change the separate LinkedIn and Indeed launchd jobs, their schedules, or the source-specific Discovery → Apply order.
 - Acceptance: Run the scheduler with `JOB_HUNTER_PHASES=indeed` and no pre-existing run folder: LinkedIn must be reported as skipped, Indeed must run, and the final exit code must reflect only Indeed's result. Repeat with `JOB_HUNTER_PHASES=linkedin` and with both sources enabled.
 
+
+### JH-049 — A global daily halt file suppresses the independent platform's Apply phase
+
+- Status: Confirmed on current main; conflicts with the user's clarified platform-isolation requirement.
+- Evidence:
+  - `.opencode/scripts/daily-run.sh` uses one shared path, `reports/runs/apply-halt-$RUN_DAY.json`, for both LinkedIn and Indeed.
+  - After LinkedIn Discovery / Apply, the wrapper checks that shared file. If present, it skips LinkedIn Apply/post-processing.
+  - The wrapper then still starts Indeed Discovery. Only after Indeed Discovery has already run does it check the same shared halt file; if present, it skips Indeed Apply and marks no platform-specific distinction.
+  - The injected `STOP_RULE` in `daily-run.sh`, plus the canonical Job Discovery and Job Apply skills, describe a primary-platform signal as stopping the entire run / all applications. The Job Apply rule also says never switch to the other platform.
+- Risk: A LinkedIn-only trust signal can suppress an otherwise-safe Indeed Apply phase after Indeed Discovery has already consumed time and created a report. The reverse direction is also unsafe if the shared file is used for an Indeed-originated halt. This is cross-platform coupling, not a justified safety control.
+- Required behavior: Halt only the platform that emitted the primary-platform trust signal. A LinkedIn halt must prevent further LinkedIn navigation / Discovery / Apply / retry for the rest of the day, while a clear Indeed phase may proceed. An Indeed halt must not suppress LinkedIn. Third-party ATS signals remain per-vacancy blockers.
+- Direction: Replace the shared all-platform halt state with platform-scoped halt records (for example, `apply-halt-YYYY-MM-DD-linkedin.json` and `apply-halt-YYYY-MM-DD-indeed.json`) or an equivalent schema keyed by `platform`. Make each source lifecycle check only its own halt state before every browser phase. Update the injected `STOP_RULE` and both canonical skills to the same platform-scoped rule. Preserve exact signal text, URL, timestamp and manual-clear policy per platform.
+- Acceptance: (1) LinkedIn halt during LinkedIn Discovery prevents LinkedIn Apply and later LinkedIn browser work but permits Indeed Discovery + Apply when Indeed is clear; (2) LinkedIn halt during LinkedIn Apply permits Indeed when clear; (3) Indeed halt prevents Indeed Apply / further Indeed browser work but does not suppress LinkedIn; (4) no halt preserves current independent source order; (5) a halted source is not accidentally re-entered by coverage continuation, trace retry or later scheduled invocation that day.
+- Relationship to JH-047: JH-047's original claim that continuing Indeed Discovery was a defect remains withdrawn. JH-049 records the actual defect: the shared halt incorrectly suppresses the other platform's Apply phase and the canonical policy says to stop both.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -787,4 +802,5 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed the audit-triggered retry return path: recorded JH-045 because daily-run.sh discards retry_thin_phase's exit status and subsequently relies only on the weaker outcome-presence coverage gate. |
 | 2026-12-12 | Compared trace-audit report parsing with Discovery's section contract: recorded JH-046 because Needs manual review rows enter the trace-audit population and dilute its blocked-rate denominator. |
 | 2026-12-12 | User clarified platform isolation: withdrew original JH-047 defect classification; a LinkedIn trust halt must stop LinkedIn only and must not suppress an otherwise-clear Indeed phase. Follow-up is to scope halt records and STOP_RULE by platform. |
+| 2026-12-12 | Traced the shared apply-halt file through daily-run.sh and canonical skills: recorded JH-049 because one platform's halt skips the other platform's Apply phase and current STOP_RULE explicitly couples both platforms. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
