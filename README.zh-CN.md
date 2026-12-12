@@ -6,7 +6,7 @@
 
 ## 1. 它能做什么
 
-Job Hunter 由三部分组成：一份 OpenCode Agent 说明、七个 Skill 说明，以及一个属于你自己的配置文件。项目里没有应用代码——不需要后端、数据库、CLI、CI，也不需要任何 API Key。
+Job Hunter 由三部分组成：一份 OpenCode Agent 说明、五个 Skill 说明，以及一个属于你自己的配置文件。项目里没有应用代码——不需要后端、数据库、CLI、CI，也不需要任何 API Key。
 
 一次运行分三个步骤：
 

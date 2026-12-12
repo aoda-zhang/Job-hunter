@@ -6,7 +6,7 @@
 
 ## 1. Was es tut
 
-Job Hunter besteht aus drei Teilen: einer OpenCode-Agent-Anweisung, sieben Skill-Anweisungen und einer persönlichen Konfigurationsdatei. Es gibt keinen Anwendungscode – kein Backend, keine Datenbank, kein CLI, keine CI und kein API-Key.
+Job Hunter besteht aus drei Teilen: einer OpenCode-Agent-Anweisung, fünf Skill-Anweisungen und einer persönlichen Konfigurationsdatei. Es gibt keinen Anwendungscode – kein Backend, keine Datenbank, kein CLI, keine CI und kein API-Key.
 
 Ein Lauf erledigt vier Dinge:
 

@@ -6,7 +6,7 @@
 
 ## 1. What it does
 
-Job Hunter is a small set of OpenCode instructions (one agent + seven skills) plus one personal config file. There is no application code: no backend, database, CLI, CI or API key.
+Job Hunter is a small set of OpenCode instructions (one agent + five skills) plus one personal config file. There is no application code: no backend, database, CLI, CI or API key.
 
 A run does three steps:
 
