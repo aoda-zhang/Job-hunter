@@ -19,6 +19,19 @@ Use this sequence:
 
 Do not combine unrelated cleanup with behavior changes. Do not merge a refactor PR while its acceptance checks are unverified.
 
+### 1.1 Local single-user scope
+
+Job Hunter is a local tool used by one person to discover, analyze and apply for jobs. Audit and implementation priorities are limited to reliable local execution:
+
+- Find and filter relevant vacancies without silently missing or misclassifying them.
+- Prepare the correct vacancy-specific materials and submit only accurate, verified application data.
+- Record the real outcome and preserve enough local evidence to diagnose failures.
+- Keep LinkedIn and Indeed failure handling independent, as explicitly required by the user.
+
+Do not add product-scale architecture, multi-user support, databases, distributed coordination, generalized plugin systems or infrastructure solely for hypothetical future use. Do not redesign sequential workflows for concurrency the user does not run. Treat disabled or unused workflows as low priority unless they can affect the normal job-search / Apply path. A cleanup is worth doing only when it reduces actual failure risk, removes a real contradiction, or materially simplifies the local workflow without changing its behavior.
+
+When prioritizing findings, distinguish **runtime correctness / data safety** from **documentation-only**, **disabled-path**, **rare conditional** and **style-only** issues. The first group comes first; the others should not block a reliable local Discovery and Apply flow.
+
 ## 2. Principles and non-negotiable invariants
 
 ### 2.1 Behavior preservation
