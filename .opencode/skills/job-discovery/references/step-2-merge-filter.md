@@ -5,7 +5,7 @@ Read this file after every source in step 1 is collected. It turns the raw `job-
 ## 1. Merge
 
 1. Deduplicate by canonical URL / job ID first.
-2. Use normalized `company + title + city` to identify duplicate candidates across this pass's search-title queries; retain distinct job IDs as possible duplicates rather than merging them.
+2. Use the normalized key defined in `step-1-collect.md` to identify duplicate candidates across this pass's search-title queries; retain distinct job IDs as possible duplicates rather than merging them.
 3. One vacancy = one row. Keep every search title that returned it in `Search titles`.
 4. Cross-source duplicates are handled by the rules in §2 of this reference — never merged into a different vacancy or decided differently.
 5. A same-platform duplicate with a different job ID (multi-city, repost, bilingual) is flagged `⚠️ possible duplicate`; add `possibly applied MM-DD` when the earlier twin was applied to. Use the previous-run and applied sets prepared in `step-1-collect.md`, plus this run's rows.
@@ -20,8 +20,6 @@ Use the previous-run and applied sets prepared by `step-1-collect.md`. Apply the
 - When `common.dedupe.crossSource` is `true`, the same normalized `company + title + city` across platforms is one vacancy: keep the first source's row and annotate the later row `⚠️ same job on <source>`. When `false`, apply only canonical URL / job ID dedupe across sources.
 - A same-platform duplicate with a different job ID (multi-city, repost, bilingual) is `⚠️ possible duplicate`; add `⚠️ possibly applied MM-DD` when the earlier twin was applied. Annotate only; do not delete or merge it.
 - Drop a card whose recorded age is outside the effective `common.lookbackHours` (or `platforms.<name>.search.lookbackHours`) before the title filter → `dropped: outside lookback`. Never open its JD or carry it into matched, review or excluded. A card with no printed age stays eligible for step 3 to judge.
-
-Normalize `company + title + city` by lowercasing, stripping punctuation and extra spaces, removing gender markers (`(m/w/d)`, `(f/m/d)`, `(all genders)`) and legal suffixes (GmbH, AG, SE, Inc, Ltd, LLC, GmbH & Co. KG). Keep level words such as Senior, Junior and Lead. Never merge different cities.
 
 ## 3. No stack pre-filter
 
