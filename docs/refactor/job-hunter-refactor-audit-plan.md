@@ -110,8 +110,8 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 
 ### JH-006 — Example config contains an obsolete account restriction
 
-- Status: Confirmed in the initially inspected example config; schema compatibility still requires validation.
-- Evidence: job-hunter.config.example.json contained applications.requireNoAccount, while the active policy had moved toward applications.accountCreation.
+- Status: Confirmed on current main; schema compatibility still requires validation.
+- Evidence: `job-hunter.config.example.json` on current main still contains `applications.requireNoAccount`, while `.opencode/skills/job-apply/SKILL.md` already directs account registration/sign-in through `applications.accountCreation`.
 - Risk: New users may copy a stale setting that no longer controls the intended behavior.
 - Direction: Align the example config with the current runtime schema and account-creation policy. Do not add placeholder credentials or imply that an empty email/password is a valid usable credential.
 - Non-goals: Do not change a user's private job-hunter.config.json; do not silently migrate real credentials.
@@ -152,14 +152,15 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 
 ### JH-010 — PR #18 enables account creation with empty example credentials
 
-- Status: Confirmed in the proposed PR #18 diff; not present as this exact config block on current main.
+- Status: Confirmed as an account-creation configuration defect on current main and in the proposed PR #18 diff, with different failure modes.
 - Evidence:
-  - PR #18 changes `job-hunter.config.example.json` from `applications.requireNoAccount` to `applications.accountCreation` with `enabled: true`, `email: ""` and `password: ""`.
-  - PR #18's extracted application policy says to register with `applications.accountCreation.email` and `.password`, falling back to `applicant.email` only when the accountCreation block is absent. The example block is present, so that fallback does not apply.
-- Risk: A new user copying the example config receives an enabled account-creation policy with unusable blank credentials. The policy checker currently checks for the presence of the accountCreation key/rule, not that enabled credentials are usable.
-- Direction: Do not ship an enabled account-creation block with blank credentials. Define and validate an explicit safe default and fallback contract; if account creation is enabled, require a non-empty email (or a documented fallback) and password before any registration attempt. Keep credentials in the ignored personal config only.
+  - Current main's `.opencode/skills/job-apply/SKILL.md` directs account registration through `applications.accountCreation.enabled` and requires `.email` / `.password`, but current `job-hunter.config.example.json` has no `accountCreation` block and still has `applications.requireNoAccount: true`.
+  - PR #18 changes the example to `applications.accountCreation` with `enabled: true`, `email: ""` and `password: ""`.
+  - PR #18's extracted application policy falls back to `applicant.email` only when the entire `accountCreation` block is absent. The proposed example block is present but its email/password are empty, so the fallback does not apply.
+- Risk: Current main's policy and example config disagree about whether account creation is allowed and where credentials come from. PR #18 removes that stale key but replaces it with an enabled block containing unusable blank credentials. The proposed policy checker checks for the presence of the accountCreation key/rule, not that enabled credentials are usable.
+- Direction: Align the current-main policy and example config, then define and validate an explicit safe default and fallback contract. Do not ship an enabled account-creation block with blank credentials. If account creation is enabled, require a non-empty email (or a documented fallback) and password before any registration attempt. Keep credentials in the ignored personal config only.
 - Non-goals: Do not expose credentials in tracked files, invent a password, or silently enable account creation for users who have not configured it.
-- Acceptance: Example config and schema agree; enabled account creation with missing credentials fails before browser interaction with a clear config error; disabled account creation never attempts registration; fallback behavior is explicit and tested; policy checker catches invalid enabled configuration.
+- Acceptance: Example config and schema agree with the Apply policy; enabled account creation with missing credentials fails before browser interaction with a clear config error; disabled account creation never attempts registration; fallback behavior is explicit and tested; policy checker catches invalid enabled configuration and stale `requireNoAccount` usage.
 
 ## 4. Additional audit areas — not yet signed off
 
