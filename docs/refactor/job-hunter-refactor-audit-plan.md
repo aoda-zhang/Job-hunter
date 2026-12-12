@@ -473,7 +473,7 @@ These areas were identified as needing further inspection. They are not declared
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011, JH-012, JH-072 and JH-074 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
-| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
+| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-016 is confirmed on current main; JH-014, JH-015 and JH-017 apply only to the PR #14 diff; JH-076 and JH-077 are confirmed on current main; complete remaining P1/P2/P4 and renderer/schema alignment checks |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-064 confirmed; JH-065 is a conditional shared-lock constraint, not an active issue under the user's current schedule; JH-050 and JH-066 record the user's intentional rolling job-audit dedupe and manual catch-up workflow, not implementation defects; Potential JH-P01 (combined-run report preservation) requires reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and JH-075 undefined `excludeWords` contract confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023–JH-046 and JH-071 confirmed; continue checking remaining outcome and report-integrity cases |
@@ -1068,6 +1068,31 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change the user's accepted role family or broaden/narrow title matching as part of this audit finding.
 - Acceptance: The active Skill, stage references, example config, README and config validator agree on whether excluded seniority/role words are configurable; tests cover both the default and any configured override.
 
+### JH-076 — Full-stack alignment gate can require technologies absent from the JD
+
+- Status: Confirmed contradictory validation logic on current main.
+- Evidence:
+  - `.opencode/skills/cover-letter/scripts/alignment.py` sets `fullstack` when the word appears anywhere in the JD text or role title.
+  - For every such posting, it requires `core_tech` to name React, TypeScript and Node.js, regardless of which technologies the JD actually mentions.
+  - The same function then rejects any `core_tech` term that is not grounded in the saved JD. A full-stack JD that mentions React and Node.js but not TypeScript therefore cannot satisfy both checks.
+  - `fields.md` and the Skill define `core_tech` as JD-grounded role metadata, and the alignment script itself says a stack the posting never asked for is a relevance problem.
+- Risk: A valid full-stack application can fail the Cover Letter alignment gate solely because the posting does not mention all three preferred technologies, even though its actual requirements are accurately represented.
+- Direction: Keep `core_tech` strictly grounded in the JD. Remove the unconditional React / TypeScript / Node.js requirement, or define a separate, explicitly justified full-stack policy that does not contradict the JD-grounding check.
+- Non-goals: Do not add technologies to the JD, alter the user's fixed P2, or turn `core_tech` into P3 writing content.
+- Acceptance: A full-stack JD mentioning React + Node.js but not TypeScript passes when `core_tech` contains only those grounded terms; a full-stack JD that mentions all three can include all three; an unmentioned technology is never required or accepted as JD-grounded.
+
+### JH-077 — Automated review does not enforce the documented P3 word budget
+
+- Status: Confirmed validation-coverage gap on current main.
+- Evidence:
+  - `p3-guidance.md` defines English P3 as 60–85 words and German P3 as 30–45 words, reduced to 25–35 words when the A2 sentence is included in P4.
+  - `check_letter.py` validates only `len(contribution.split()) >= 8`; it does not enforce the language-specific P3 minimum or maximum.
+  - `review.md` says the scripts own automated checks, tells reviewers not to duplicate or override them manually, and its manual checklist does not include P3 word count.
+- Risk: A P3 paragraph outside the documented budget can pass the required automated review as long as the overall letter still fits the page and total word count.
+- Direction: Validate `contribution` against the documented P3 range using the normalized letter language and `jd_requires_fluent_german` flag. Keep the renderer's overall page geometry and total word limit as separate checks.
+- Non-goals: Do not change the approved P3 ranges or fixed paragraph text.
+- Acceptance: Boundary fixtures cover English 59/60/85/86 words, German 29/30/45/46 words, and German with A2 24/25/35/36 words; only the documented ranges pass.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1151,6 +1176,8 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared Step 1's `appliedOn` wording with the active previous-run audit / today's application-log sources: recorded JH-072 because the stage reference still implies a legacy field without naming a valid source. |
 | 2026-12-12 | Compared generic Step 1 LinkedIn filter checks with config-driven platform mapping: recorded JH-074 because the reference hardcodes `Past 24 hours` and `Full-time` regardless of configured lookback and employment-type subset. |
 | 2026-12-12 | Compared title-filter references with the example config and top-level Skill: recorded JH-075 because the stage references consume `jobTitles.excludeWords`, but no active config contract or tracked example defines it. |
+| 2026-12-12 | Reviewed the Cover Letter JD-alignment gate: recorded JH-076 because full-stack roles are forced to include React, TypeScript and Node.js in `core_tech` even when the JD does not mention all three, while the same gate rejects ungrounded stack terms. |
+| 2026-12-12 | Compared P3 word budgets with the mandatory automated review path: recorded JH-077 because `check_letter.py` enforces only an eight-word minimum for `contribution` and does not enforce the documented language-specific P3 ranges. |
 | 2026-12-12 | Compared report-publisher pruning with the private application-log policy: recorded JH-068 because the publisher's broad Markdown allowlist preserves any existing `reports/applications/*.md` files in the remote repo. |
 | 2026-12-12 | Compared Desktop-copy implementation with trace-audit outputs: recorded JH-069 because the recursive copy loop includes non-hidden `audit/trace.json`, `audit/retry.json` and `audit/trace.txt`, beyond the documented report-artifact scope. |
 | 2026-12-12 | Traced fields.json contents from Apply form answers to report publishing: recorded JH-070 because applicant-provided values can be copied to the configured report remote without redaction. |
