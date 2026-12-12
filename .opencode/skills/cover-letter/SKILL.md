@@ -46,6 +46,8 @@ This file is the index. Read only the reference the current step needs.
    P2 is supplied entirely by the renderer and must never be generated or modified per application.
    Every free-text value is written in `language`: for `de`, `contribution`
    is German, not English translated by the renderer.
+When Discovery's JD review finds a `Message to the Hiring Team` textarea, also create `<letter dir>/message.md` with a shortened 3–5 sentence version of this vacancy's letter in the JD's language. The Apply Skill uses this file for that text field. Do not create it when no message field is present.
+
 5. **Render** → `references/structure.md` for paragraph formulas and transitions
    ```bash
    python3 .opencode/skills/cover-letter/scripts/render.py <cover-letter.json>
