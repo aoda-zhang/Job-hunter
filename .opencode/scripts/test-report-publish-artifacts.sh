@@ -64,7 +64,6 @@ git clone --quiet "$REMOTE" "$CHECKOUT"
 EXPECTED=(
   "2026-12-12/run-1200/report.md"
   "2026-12-12/run-1200/nested/jd.txt"
-  "2026-12-12/run-1200/nested/fields.json"
   "2026-12-12/run-1200/nested/cover-letter.json"
   "2026-12-12/run-1200/nested/letter.pdf"
 )
@@ -73,6 +72,7 @@ for path in "${EXPECTED[@]}"; do
 done
 
 UNEXPECTED=(
+  "2026-12-12/run-1200/nested/fields.json"
   "2026-12-12/run-1200/.step2.py"
   "2026-12-12/run-1200/audit/trace.json"
   "2026-12-12/run-1200/application.log"
@@ -93,4 +93,4 @@ expected="$(printf '%s\n' "${EXPECTED[@]}" | sort)"
   exit 1
 }
 
-print -r -- "PASS: publisher copied only the five allowed report artifact paths."
+print -r -- "PASS: publisher copied only the four allowed report artifact paths."
