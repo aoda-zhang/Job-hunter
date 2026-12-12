@@ -460,7 +460,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050 and JH-052 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050, JH-052 and JH-053 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
@@ -781,6 +781,20 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) A pending bot-check is retried after an interrupted first pass; (2) continuation never skips `pending retry` entries; (3) final Blocked after two failed retries is not retried again automatically; (4) successful retry transitions to Submitted with verification evidence and no stale blocked marker; (5) a primary-platform halt is never treated as a third-party retry candidate.
 - Non-goals: Do not retry final missing-answer, missing-document, expired-posting or policy blockers; do not override the platform-scoped halt requirement recorded in JH-047/JH-049.
 
+
+### JH-053 — Legitimate no-open Skipped outcomes are required to carry an actual-attempt timestamp
+
+- Status: Confirmed contradiction between current main Apply Skill schema and coverage-gate behavior.
+- Evidence:
+  - `.opencode/skills/job-apply/SKILL.md` §1 step 2 requires a duplicate already handled in the previous run to be marked `skipped: already applied` without opening a form or filling any field. §1 step 6 similarly skips a vacancy already applied on another platform.
+  - §1 step 5 skips jobs with prior terminal statuses without opening the form; §6 also says a row skipped because another platform already had the application is never touched.
+  - §6 defines `applyAttemptedAt` as the ISO date-time of an actual application attempt and makes it mandatory for `submitted`, `blocked`, `failed` and `skipped`. It also makes `attemptEvidence` mandatory for every `skipped` row.
+  - `.opencode/scripts/check-apply-coverage.sh` explicitly recognizes duplicate-location rows as legitimately never opened and accepts a concrete `Skipped` applications-log row without requiring a `fields.json` attempt timestamp/trail. Its comment says such rows “are legitimately never opened”.
+- Risk: The schema asks the agent to invent an actual-attempt timestamp for a deliberate no-open dedupe skip, or to omit a mandatory field and contradict the Skill. Different agents/runs may produce inconsistent evidence and reports.
+- Direction: Separate decision-time metadata from attempt-time metadata. For a no-open policy/dedupe skip, use a field such as `applySkippedAt` (ISO timestamp) plus `applySkipReason` / matched prior application reference; do not set `applyAttemptedAt` or fabricate an `attempts[]` entry. Reserve `applyAttemptedAt` and concrete page evidence for vacancies actually opened/attempted. Keep a concrete `Skipped` application-log row as the durable report outcome.
+- Acceptance: (1) Previously Submitted duplicate is skipped without opening a page and passes coverage with explicit prior-application evidence; (2) duplicate-location skip is accepted without a fabricated attempt timestamp; (3) a genuine ATS-based Skipped outcome still requires its own observed page evidence; (4) coverage rejects a no-open skip with no concrete reason or prior-vacancy reference; (5) timestamps clearly distinguish skip decision time from actual application attempt time.
+- Non-goals: Do not weaken evidence for ATS-based Skipped outcomes after opening a vacancy; do not convert a prior Submitted outcome into a new application attempt.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -847,4 +861,5 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared the lifetime 'never submit one job twice' rule with the two-source rolling dedupe window: recorded JH-050 because a prior Submitted application can disappear from both lookup sets after one intervening run. |
 | 2026-12-12 | Enumerated repository test scripts and scenarios: recorded JH-051 because the only test script has 16 coverage-gate cases and no scheduler halt-isolation or multi-day Submitted-dedupe regression tests. |
 | 2026-12-12 | Traced the third-party bot-check retry state through Apply Skill and scheduler continuation: recorded JH-052 because pending-retry Blocked entries are explicitly skipped by continuation instructions. |
+| 2026-12-12 | Compared no-open dedupe skips with the apply evidence schema and coverage gate: recorded JH-053 because legitimate Skipped outcomes are required to carry an actual-attempt timestamp despite no page being opened. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
