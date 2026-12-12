@@ -353,6 +353,15 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not change which documents are required, their source paths, or the submit policy.
 - Acceptance: A fixture with separate CV and Cover Letter controls proves each file is attached to its matching input; ambiguous or unmatched controls leave all inputs unchanged and return a clear failure.
 
+### JH-026 — Scanner and filler use divergent field-mapping rules
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/form-scan.js` and `.opencode/scripts/form-fill.js` each define an independent `RULES` array. The scanner recognizes labels including `homepage`, `birthday`, `place of residence` and `sicherheitsüberprüfung`; the filler has no equivalent rules for those labels. The Apply workflow instructs the operator to inspect the scanner's `unmappedRequired` before filling.
+- Risk: The scan can classify a required field as mapped even though the filler cannot resolve it. The two copies can also drift further as mappings change.
+- Direction: Establish one authoritative mapping definition or generate both scanner and filler behavior from the same shared rules. Ensure scan output represents fields the filler can actually handle.
+- Non-goals: Do not broaden candidate answers, infer missing values, or change existing field semantics as part of deduplication.
+- Acceptance: A shared fixture set proves scanner and filler agree on every mapped label; every required field reported as mapped is actually fillable from a configured value or explicitly identified as requiring a separate handler.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -363,7 +372,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024 and JH-025 confirmed; continue checking upload verification and output contracts |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025 and JH-026 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -492,6 +501,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-023 | Form pipeline safety fix | Restrict filling to the application form; prove unrelated forms remain untouched |
 | JH-024 | Form pipeline select matching fix | Remove positional fallback; never select an unverified option |
 | JH-025 | Form pipeline upload-target fix | Associate each file with its intended upload field; verify the matching input |
+| JH-026 | Form mapping contract fix | Use one authoritative mapping source; scanner must not overstate filler capability |
 
 ## 8. Current implementation PR handling
 
@@ -534,3 +544,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Added a concise-writing standard: short, direct, non-repetitive instructions with one authoritative rule location; preserve all behavior and safety constraints. |
 | 2026-12-12 | Continued JH-A05 form-pipeline audit: recorded JH-023 (filler processes fields across all visible forms) and JH-024 (failed select matching falls back to option index 1). |
 | 2026-12-12 | Continued JH-A05 inspection: recorded JH-025 because the upload helper selects the first file input rather than the input associated with the requested document field, and verifies attachment page-wide. |
+| 2026-12-12 | Compared form-scan.js and form-fill.js mapping rules: recorded JH-026 because the scanner marks some required labels as mapped although the filler has no corresponding rule. |
