@@ -69,6 +69,8 @@ if [ "$JOB_HUNTER_PHASE" = "discovery" ]; then
   mkdir -p "$folder"
   if [ "$TEST_REPORT_STATE" = "missing" ]; then
     :
+  elif [ "$TEST_REPORT_STATE" = "missing-audit" ]; then
+    printf '| Matched | 1 |\n' > "$folder/report.md"
   elif [ "$TEST_REPORT_STATE" = "partial" ]; then
     printf '# Partial report\n' > "$folder/report.md"
   elif [ "$TEST_REPORT_STATE" = "zero" ]; then
@@ -76,7 +78,7 @@ if [ "$JOB_HUNTER_PHASE" = "discovery" ]; then
   else
     printf '| Matched | 1 |\n' > "$folder/report.md"
   fi
-  if [ "$TEST_REPORT_STATE" != "partial" ] && [ "$TEST_REPORT_STATE" != "missing" ]; then
+  if [ "$TEST_REPORT_STATE" != "partial" ] && [ "$TEST_REPORT_STATE" != "missing" ] && [ "$TEST_REPORT_STATE" != "missing-audit" ]; then
     if [ "$TEST_REPORT_STATE" = "zero" ]; then
       cards=0
       unique=0
@@ -149,6 +151,7 @@ run_case "indeed-halt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin
 run_case "linkedin-prehalt" "linkedin,indeed" "linkedin" $'indeed/discovery\nindeed/apply' "true"
 run_case "indeed-prehalt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply' "true"
 run_case "missing-report" "linkedin" "" "linkedin/discovery" "false" "missing" "1"
+run_case "missing-audit" "linkedin" "" "linkedin/discovery" "false" "missing-audit" "1"
 run_case "partial-report" "linkedin" "" "linkedin/discovery" "false" "partial" "1"
 run_case "zero-match" "linkedin" "" "linkedin/discovery" "false" "zero" "0"
 run_case "linkedin-transport-recovered" "linkedin" "" $'linkedin/discovery\nlinkedin/apply' "false" "matched" "0" "7"
