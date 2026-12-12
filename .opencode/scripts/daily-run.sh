@@ -389,10 +389,6 @@ else
     print -r -- "=== $(date) phase linkedin discovery CLI exited $linkedin_code but the report is complete; continuing with apply ===" >> "$LOG"
     linkedin_code=0
   fi
-  if [ -n "$folder" ] && [ -f "$folder/report.md" ] && report_ready "$folder" && [ "$indeed_code" -ne 0 ]; then
-    print -r -- "=== $(date) phase indeed discovery CLI exited $indeed_code but the report is complete; continuing with apply ===" >> "$LOG"
-    indeed_code=0
-  fi
   if [ -z "$folder" ] || [ ! -f "$folder/report.md" ] || ! report_ready "$folder"; then
     print -r -- "=== $(date) phase linkedin incomplete: discovery wrote no complete report (exit $linkedin_code); apply phase not started ===" >> "$LOG"
     mark_incomplete "$folder" linkedin
@@ -436,6 +432,10 @@ else
   wait_for_report "$folder" "${JOB_HUNTER_REPORT_WAIT:-900}" || true
   matched="$(report_matched "$folder")"
   print -r -- "=== $(date) phase indeed discovery matched=${matched:-0} ===" >> "$LOG"
+  if [ -n "$folder" ] && [ -f "$folder/report.md" ] && report_ready "$folder" && [ "$indeed_code" -ne 0 ]; then
+    print -r -- "=== $(date) phase indeed discovery CLI exited $indeed_code but the report is complete; continuing with apply ===" >> "$LOG"
+    indeed_code=0
+  fi
   if [ -z "$folder" ] || [ ! -f "$folder/report.md" ] || ! report_ready "$folder"; then
     print -r -- "=== $(date) phase indeed incomplete: discovery wrote no complete report (exit $indeed_code); apply phase not started ===" >> "$LOG"
     mark_incomplete "$folder" indeed
