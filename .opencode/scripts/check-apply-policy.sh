@@ -47,8 +47,12 @@ DOCS=(
   "$REPO"/.opencode/skills/*/references/*.md
 )
 
+if ! grep -qF -- "## 4c. Mandatory post-fill verification" "$REPO/.opencode/skills/job-apply/references/verification.md"; then
+  print -u2 -- "apply-policy: post-fill verification reference is missing"
+  exit 1
+fi
+
 for required in \
-  "## 4c. Mandatory post-fill verification" \
   "Every eligible JD is attempted; no inference-based skipping." \
   "Third-party errors are per job, never per run." \
   "A run may end early only for an explicit reason." \
@@ -62,8 +66,8 @@ done
 for required in \
   "Account creation and sign-in are allowed." \
   "applications.accountCreation"; do
-  if ! grep -qF -- "$required" "$APPLY_DOC"; then
-    print -u2 -- "apply-policy: job-apply lost the account-creation policy: $required"
+  if ! grep -qF -- "$required" "$REPO/.opencode/skills/job-apply/references/account-and-login.md"; then
+    print -u2 -- "apply-policy: account-and-login reference is missing required policy: $required"
     exit 1
   fi
 done
