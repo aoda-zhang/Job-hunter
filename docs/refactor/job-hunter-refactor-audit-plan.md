@@ -398,6 +398,15 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not fabricate answers or treat an unsuccessful fill as complete merely because a mapping key exists.
 - Acceptance: Tests cover required fields with no mapping, a mapping with an empty config value, and a mapped field whose interaction fails; all appear in the blocker output with distinct reasons. Successfully filled required fields do not appear.
 
+### JH-031 — Filler skips ordinary fields without an id
+
+- Status: Confirmed on current main.
+- Evidence: In `.opencode/scripts/form-fill.js`, ordinary input handling creates a locator only when `f.id` exists. When the field has no ID, it immediately adds `skipped: no id` and returns, even if the field has a usable `name`. The scanner inventories both `id` and `name` and can therefore identify such a field.
+- Risk: Valid fields without IDs are recognized during scanning but never filled, creating avoidable incomplete applications and a mismatch between scanner capability and filler capability.
+- Direction: Support stable alternative locators such as a unique `name` within the resolved application form. Require uniqueness and correct form ownership; if no unambiguous locator exists, leave the field unchanged and report why.
+- Non-goals: Do not use broad page-wide selectors or select the first matching field when multiple controls share a name.
+- Acceptance: Fixtures cover a unique name-only field, duplicate names in separate forms, and an unidentifiable field; only the unique application-form field is filled, while ambiguous cases are skipped with explicit reasons.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -408,7 +417,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029 and JH-030 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030 and JH-031 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -542,6 +551,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-028 | Checkbox/radio group matching fix | Match within the correct group and never fall back to unrelated page-wide options |
 | JH-029 | Required-field detection consistency fix | Share required detection so label-marked mandatory fields are not omitted |
 | JH-030 | Required-answer blocker reporting fix | Include mapped required fields with missing values or failed fills in blocker output |
+| JH-031 | Stable field locator fix | Support unique name-based locators when fields have no id; fail closed on ambiguity |
 
 ## 8. Current implementation PR handling
 
@@ -589,3 +599,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed checkbox/radio matching: recorded JH-028 because identified inputs are searched as containers (excluding themselves), while controls without IDs are matched page-wide without using the field label. |
 | 2026-12-12 | Compared required-field detection in form-scan.js and form-fill.js: recorded JH-029 because the filler ignores required markers present only in the associated label. |
 | 2026-12-12 | Reviewed form-fill.js result construction: recorded JH-030 because required fields with a known mapping but no configured value appear in skipped, not unmappedRequired. |
+| 2026-12-12 | Reviewed ordinary field locator logic: recorded JH-031 because fields without an id are skipped even when the scanner identifies a usable name. |
