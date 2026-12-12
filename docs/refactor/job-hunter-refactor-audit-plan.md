@@ -200,6 +200,28 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not add repeated trace audits, repeat the same audit retry list, or increase the scheduled continuation cap.
 - Acceptance: Manual and scheduled scenarios are tested separately: manual runs continue processing unattempted rows after the one audit retry until coverage passes; scheduled runs obey the configured continuation cap and report incomplete when it is exhausted.
 
+### JH-014 — PR #14 P3 validator rejects part of its documented German A2 word budget
+
+- Status: Confirmed in the proposed PR #14 diff; not a current-main behavior.
+- Evidence:
+  - PR #14's `p3-guidance.md` allows German P3 to contain 25–35 words when the A2 sentence is included in P4.
+  - PR #14's `scripts/p3_validation.py` sets the maximum to 35 for this case but leaves the minimum at 30, so valid 25–29-word German P3 paragraphs are rejected.
+- Risk: The validator and writing guidance disagree; a valid short German P3 can fail validation and trigger unnecessary regeneration or a blocked letter.
+- Direction: When `jd_requires_fluent_german` is true and the letter language is German, validate the documented 25–35 range. Keep the normal German range at 30–45.
+- Non-goals: Do not change the approved P3 word budgets or fixed P1/P2/P4 text.
+- Acceptance: Add boundary tests for 24, 25, 29, 30, 35 and 36 words for German with A2; only 25–35 pass.
+
+### JH-015 — PR #14 P3 validator does not enforce its exact three-sentence structure
+
+- Status: Confirmed in the proposed PR #14 diff; not a current-main behavior.
+- Evidence:
+  - PR #14's P3 guidance and validator comments define exactly three sentences: one immutable Foundation and two dynamic sentences.
+  - `scripts/p3_validation.py` only fails when the dynamic part has fewer than two terminal punctuation marks (`len(terminals) < 2`); it does not reject three or more dynamic sentences.
+- Risk: A P3 with four or more sentences can pass the structural validator despite violating the specified format and increasing the risk of exceeding the word/page budget.
+- Direction: Enforce exactly two dynamic sentences after the fixed Foundation, using sentence-boundary handling that does not split abbreviations or punctuation inside URLs.
+- Non-goals: Do not rewrite the Foundation or change the three-sentence design.
+- Acceptance: Tests prove one or three-plus dynamic sentences fail, exactly two dynamic sentences pass, and punctuation edge cases do not create false boundaries.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -207,7 +229,7 @@ These areas were identified as needing further inspection. They are not declared
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
-| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Identify duplicated/contradictory rules; preserve the approved four-paragraph structure and fixed P2 behavior |
+| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 and JH-015 confirmed in open PR #14; continue reviewing evidence, first-person voice, P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 requires a two-source report-preservation test; also verify manual vs scheduled paths, source ordering, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 identifies an invalid enabled/empty-credential example in PR #18; complete the field-by-field schema inventory before changing any |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Verify script/reference contracts, input/output schemas, submit gating and failure handling |
@@ -304,6 +326,8 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-011 | Discovery instruction deduplication PR | One authoritative location per matching rule; prove identical classification results |
 | JH-012 | Discovery concurrency-safety PR | Restore the manual-run live-lock check before any browser interaction |
 | JH-013 | Apply completion-policy PR | Separate one-time trace audit retry from manual coverage loop; retain bounded scheduled behavior |
+| JH-014 | PR #14 P3 validator fix | Align German A2 minimum with the documented 25-word lower bound |
+| JH-015 | PR #14 P3 validator fix | Enforce exactly two dynamic sentences after the immutable Foundation |
 
 ## 8. Current implementation PR handling
 
@@ -334,3 +358,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Completed a focused Discovery instruction comparison and recorded JH-011: matching rules are duplicated across the top-level Skill and the mandatory step-2 / step-3 references. |
 | 2026-12-12 | Reviewed PR #18's Primary Agent diff against Discovery entrypoints and recorded JH-012: the manual-run live scheduler-lock check is removed but not relocated. |
 | 2026-12-12 | Compared Apply's general coverage-loop rule with §4g and PR #18's extracted retry reference; recorded JH-013, a confirmed conflict between manual continuation and post-audit stop instructions. |
+| 2026-12-12 | Started JH-A02 review of open PR #14 and recorded JH-014 (German A2 P3 lower-bound mismatch) and JH-015 (P3 validator accepts more than the required two dynamic sentences). |
