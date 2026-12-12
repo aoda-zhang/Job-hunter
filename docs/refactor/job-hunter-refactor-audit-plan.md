@@ -443,6 +443,15 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not retain the full inspected field table or unnecessary applicant data for successful submissions; do not weaken the pre-submit live-page verification requirement.
 - Acceptance: A successful-submission fixture retains the six per-item verification outcomes and timestamp/association to the vacancy; the coverage gate fails when verification is absent or any item is not pass.
 
+### JH-036 — Coverage gate accepts incomplete attempt entries
+
+- Status: Confirmed by static inspection of current main; runtime fixture not yet run.
+- Evidence: `.opencode/skills/job-apply/SKILL.md` §6 defines each `attempts[]` entry with `at`, `url`, `action` and `result`. `check-apply-coverage.sh` `attempts_ok()` checks only that `at` is truthy and at least one of `url` or `action` is truthy; it does not require both fields or a non-empty `result`. Thus an entry missing the action or outcome can satisfy the gate for `blocked` / `failed` rows.
+- Risk: Incomplete or non-actionable audit entries can be accepted as proof of a concrete attempt, weakening the required action-by-action trace.
+- Direction: Validate the required schema for every entry: parseable timestamp, non-empty URL, allowed action, and non-empty result. Keep any action-specific required fields (such as scan counts) validated separately.
+- Non-goals: Do not impose timestamp ordering or retry-count semantics beyond the current documented contract without a separate finding and evidence.
+- Acceptance: Fixtures missing each required key independently fail; valid entries for every allowed action pass; scan entries still require the §4e scan fields when used to claim no form/empty page.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -453,7 +462,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034 and JH-035 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035 and JH-036 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -592,6 +601,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-033 | Apply timestamp contract enforcement | Require applyAttemptedAt wherever the Skill mandates it, including log-backed coverage paths |
 | JH-034 | Read-only inspection timestamp contract fix | Use applyInspectedAt consistently; do not treat inspection as an application attempt |
 | JH-035 | Submitted verification evidence retention | Preserve durable per-item pre-submit verification evidence and require it in the coverage gate |
+| JH-036 | Attempt-entry schema validation | Require timestamp, URL, action and result for every attempts[] entry |
 
 ## 8. Current implementation PR handling
 
@@ -643,3 +653,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed scanner label fallback and required detection: recorded JH-032 because asterisk detection can consume shared ancestor text containing neighboring field labels. |
 | 2026-12-12 | Continued JH-A05 outcome-record review: recorded JH-033 because log-backed Submitted/Skipped outcomes can pass coverage without the mandatory applyAttemptedAt field, and JH-034 because the Skill contradicts itself on timestamps for read-only inspection. |
 | 2026-12-12 | Continued Apply audit-trail review: recorded JH-035 because successful submissions are required to write per-item verification to fields.json before submit, but the same workflow then discards that file and the coverage gate does not validate retained verification evidence. |
+| 2026-12-12 | Continued attempts[] validation review: recorded JH-036 because the coverage gate accepts entries missing required action or result fields, despite the Skill defining both as mandatory per-step evidence. |
