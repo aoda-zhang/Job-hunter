@@ -307,11 +307,13 @@ Review every instruction change for behavioral completeness and unnecessary word
   - `house_number: "1"` even though no house-number field exists in the tracked candidate config;
   - `place_of_birth` from postal-address city or `applicant.currentCity`, which is not evidence of place of birth;
   - `current_employee: "No"` and `security_clearance: "No"` as unconditional literals;
-  - `resides_in_germany: "No"` whenever `countryOfResidence` is empty or not exactly Germany.
-- Risk: The pipeline can submit invented or unverified personal/legal answers despite the Agent and Apply policy explicitly requiring unknown values to remain unanswered and never be guessed.
-- Direction: Populate each field only from a matching explicit config value or a separately approved deterministic derivation. If no authoritative value exists, leave the field empty and report it as unmapped / unanswered; never use a fabricated fallback.
-- Non-goals: Do not add personal facts to the tracked example config, infer birthplace from residence, or auto-answer legal declarations.
-- Acceptance: Unit fixtures prove missing values remain blank; configured values are copied exactly; residence is answered only when `countryOfResidence` is explicitly present; house number, birthplace, current-employee and clearance answers are never synthesized.
+  - `resides_in_germany: "No"` whenever `countryOfResidence` is empty or not exactly Germany;
+  - `phone_device_type: "Mobile"` without a corresponding candidate-config field;
+  - `noticePeriod` defaults to `"30 days"` when absent, and the script then derives a start date from that invented duration, contrary to `job-apply` §5's missing-notice handling.
+- Risk: The pipeline can submit invented or unverified personal/legal answers and availability dates despite the Agent and Apply policy explicitly requiring unknown values to remain unanswered and never be guessed.
+- Direction: Populate each field only from a matching explicit config value or a separately approved deterministic derivation. If no authoritative value exists, leave it empty and report it as unmapped / unanswered; never use a fabricated fallback.
+- Non-goals: Do not add personal facts to the tracked example config, infer birthplace from residence, invent a notice period, or auto-answer legal declarations.
+- Acceptance: Unit fixtures prove missing values remain blank; configured values are copied exactly; residence is answered only when `countryOfResidence` is explicitly present; notice period is used only when configured or when an explicitly valid full-date fallback is provided; house number, birthplace, phone type, current-employee and clearance answers are never synthesized.
 
 ### JH-022 — Regression coverage is concentrated on the Apply coverage gate
 
