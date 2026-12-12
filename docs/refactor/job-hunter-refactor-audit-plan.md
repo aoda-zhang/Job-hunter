@@ -464,7 +464,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
-| JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
+| JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | In progress: feed paths are disabled by default and isolated from normal job discovery; JH-067 confirms a stale `job-index.json` lookup in Feed Jobs; complete remaining enabled-path and report-ownership checks |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | In progress: only test-coverage-guard.sh exists under scripts with 16 run_case scenarios; scheduler phase / platform-halt isolation and previous-run audit-integrity regression coverage remain outstanding (JH-051, JH-063) |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Confirm configured default agent exists and all entrypoints select the intended agent |
 | JH-A10 | Documentation and references | README, all Skill/Reference links and scripts | Find broken paths, stale instructions and references to removed sections |
@@ -872,10 +872,11 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
   - `.opencode/scripts/daily-run.sh` lines 41–53 implement the advertised single-instance lock by checking whether `.daily-run.lock` exists, reading and probing its PID, then writing the current PID.
   - The existence check and PID write are separate filesystem operations; there is no atomic lock primitive such as `mkdir`, `flock` or an exclusive-create operation around acquisition.
   - `.opencode/scripts/apply-schedule.sh` creates separate launchd jobs for LinkedIn and Indeed, both invoking `daily-run.sh`. Their schedules can overlap or fire close together, so both processes can observe no lock before either writes it.
-  - The EXIT trap removes the shared lock path unconditionally. If two processes pass the race, one process can remove the lock while the other is still active, allowing a third process to start.
+  - `.opencode/scripts/feed-review-run.sh` independently repeats the same check-then-write lock acquisition against the same `.daily-run.lock` path and also removes it unconditionally in its EXIT trap. A feed run can therefore participate in the same race when that opt-in workflow is enabled.
+  - The EXIT trap removes the shared lock path unconditionally. If competing processes pass the race, one process can remove the lock while another is still active, allowing a third process to start.
 - Risk: Two scheduled runs can concurrently control the same Chrome session, write shared daily application/run state, and race on the lock file. The lock therefore does not guarantee the single-browser-instance invariant it claims to enforce.
 - Direction: Replace check-then-write with atomic acquisition (for example, atomic `mkdir` with owner metadata, or a supported OS lock). Release only a lock owned by the current process; stale-lock recovery must not remove a live owner's lock. Keep the lock shared across source-specific runs so it still prevents concurrent browser control.
-- Acceptance: (1) Two near-simultaneous invocations result in exactly one owner; (2) the rejected process exits without launching Chrome or OpenCode; (3) the owner exiting releases the lock; (4) a stale lock can be recovered safely; (5) a non-owner cannot remove another process's lock; (6) a concurrency regression test repeatedly starts competing processes and proves mutual exclusion.
+- Acceptance: (1) Two near-simultaneous job-search invocations, or a job-search and enabled feed invocation, result in exactly one lock owner; (2) the rejected process exits without launching Chrome or OpenCode; (3) the owner exiting releases the lock; (4) a stale lock can be recovered safely; (5) a non-owner cannot remove another process's lock; (6) a concurrency regression test repeatedly starts competing processes and proves mutual exclusion.
 - Non-goals: Do not serialize LinkedIn and Indeed sequentially within a single run; do not change platform-scoped trust halts; this lock only prevents concurrent browser sessions.
 
 ### JH-060 — Collision-suffixed run folders are not passed to Apply
@@ -971,6 +972,19 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change which prior-run audit entries are considered by the existing dedupe rules; do not use the applications log as a new cross-run recovery queue; do not automatically resubmit vacancies from an interrupted run.
 - Acceptance / preservation check: A normal next run reads the previous run's `job-audit.md` using the existing logic, does not resume the earlier Apply queue, and does not alter source ordering or application scope. The user remains responsible for checking and manually catching up unfinished applications.
 
+### JH-067 — Feed Jobs still reads the retired job index
+
+- Status: Confirmed stale data-source reference in the disabled-by-default Feed Jobs workflow.
+- Evidence:
+  - `.opencode/skills/job-discovery/references/job-index-and-audit.md` explicitly defines `reports/job-index.json` as legacy and says never to read or write it.
+  - `.opencode/skills/job-discovery/SKILL.md` repeats that the legacy index is never read or written.
+  - `.opencode/skills/linkedin-feed-jobs/SKILL.md` §5 nevertheless checks `appliedOn`, `matched` and `review` state in `reports/job-index.json` when deduplicating feed-sourced vacancies.
+  - The shipped config sets `platforms.LinkedIn.feedJobs.enabled` to `false`; `feed-review-run.sh` exits before starting OpenCode when both feed features are disabled. The stale lookup is therefore dormant under the current configuration.
+- Risk: If Feed Jobs is enabled, its dedupe decisions can depend on an obsolete or stale index that the active system no longer maintains, producing inconsistent duplicate suppression.
+- Direction: Remove the retired index lookup from Feed Jobs and use only explicitly supported feed-workflow sources. Keep any feed-specific report-window or application-log checks distinct from normal job-discovery dedupe; do not broaden normal Discovery beyond the user-approved previous-run `job-audit.md` policy.
+- Non-goals: Do not enable the feed workflow; do not make feed posts part of normal Discovery; do not introduce a replacement lifetime application-history store.
+- Acceptance: With Feed Jobs enabled in a fixture, no code or instruction reads `reports/job-index.json`; feed-specific dedupe uses documented active sources; normal job-search previous-run dedupe remains unchanged.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1049,6 +1063,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Traced combined LinkedIn / Indeed source phases against report ownership and Discovery step order: recorded JH-064 because isolated source sessions target the same run artifacts while the wrapper interleaves each source's Apply before the next source's Discovery; runtime overwrite behavior remains unverified. |
 | 2026-12-12 | Reclassified JH-065 after the user clarified the operating schedule: Indeed runs once on weekends and is not intended to overlap LinkedIn. The shared-lock rejection is real but conditional, so no queue/redesign is justified unless configured times or run duration create overlap. |
 | 2026-12-12 | Reclassified JH-066 after user confirmation: unfinished Apply work is checked and handled manually; the next run keeps the existing job-audit-only previous-run dedupe behavior and does not automatically resume prior Apply work. This is an intentional workflow, not a defect. |
+| 2026-12-12 | Audited the opt-in LinkedIn feed workflows and their references: recorded JH-067 because Feed Jobs still reads the retired `reports/job-index.json` despite the active audit contract forbidding that lookup. |
 | 2026-12-12 | Compared the mandatory job-audit artifact with previous-run dedupe and scheduler readiness: recorded JH-063 because a present-but-partial merged list is trusted without a completion or integrity check, bypassing the documented report fallback. |
 | 2026-12-12 | Compared multi-city deduplication across Discovery, step-2 merge, application-log rules and Cover Letter / Apply: recorded JH-058 because one-location-per-role conflicts with the explicit never-merge-different-cities rule. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
