@@ -136,14 +136,11 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not weaken or remove existing safety gates.
 - Acceptance: Checker passes with the new source-of-truth locations; deliberately removing a required rule causes a clear failure.
 
-### JH-006 — Example config contains an obsolete account restriction
+### JH-006 — Withdrawn as duplicate
 
-- Status: Confirmed on current main; schema compatibility still requires validation.
-- Evidence: `job-hunter.config.example.json` on current main still contains `applications.requireNoAccount`, while `.opencode/skills/job-apply/SKILL.md` already directs account registration/sign-in through `applications.accountCreation`.
-- Risk: New users may copy a stale setting that no longer controls the intended behavior.
-- Direction: Align the example config with the current runtime schema and account-creation policy. Do not add placeholder credentials or imply that an empty email/password is a valid usable credential.
-- Non-goals: Do not change a user's private job-hunter.config.json; do not silently migrate real credentials.
-- Acceptance: Example config parses; schema/config validation recognizes the documented fields; account creation on/off behavior is covered by tests; no stale key remains in active docs/config.
+- Status: Withdrawn during the 2026-12-12 duplicate review; consolidated into JH-010.
+- Reason: The obsolete `applications.requireNoAccount` example key is already included in JH-010's account-creation policy mismatch. JH-010 additionally captures the missing `accountCreation` block on current main, the proposed enabled block with blank credentials, and the broken empty-block fallback behavior. These belong to one account-creation configuration contract and should be fixed and tested together.
+- Canonical finding: JH-010. Keep this withdrawn entry only as audit history.
 
 ### JH-007 — Apply report-back requirements must survive extraction
 
@@ -182,7 +179,7 @@ Review every instruction change for behavioral completeness and unnecessary word
 
 - Status: Confirmed as an account-creation configuration defect on current main and in the proposed PR #18 diff, with different failure modes.
 - Evidence:
-  - Current main's `.opencode/skills/job-apply/SKILL.md` directs account registration through `applications.accountCreation.enabled` and requires `.email` / `.password`, but current `job-hunter.config.example.json` has no `accountCreation` block and still has `applications.requireNoAccount: true`.
+  - Current main's `.opencode/skills/job-apply/SKILL.md` directs account registration through `applications.accountCreation.enabled` and requires `.email` / `.password`, but current `job-hunter.config.example.json` has no `accountCreation` block and still has the obsolete `applications.requireNoAccount: true` key (the original JH-006 observation).
   - PR #18 changes the example to `applications.accountCreation` with `enabled: true`, `email: ""` and `password: ""`.
   - PR #18's extracted application policy falls back to `applicant.email` only when the entire `accountCreation` block is absent. The proposed example block is present but its email/password are empty, so the fallback does not apply.
 - Risk: Current main's policy and example config disagree about whether account creation is allowed and where credentials come from. PR #18 removes that stale key but replaces it with an enabled block containing unusable blank credentials. The proposed policy checker checks for the presence of the accountCreation key/rule, not that enabled credentials are usable.
@@ -604,7 +601,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-003 | Scheduler consistency PR | Manual and scheduled scenarios; continuation cap and incomplete status |
 | JH-004 | Discovery/Apply ordering tests | Per-Discovery English/German/Other ordering; no cross-source queue |
 | JH-005 | Policy checker PR | Positive and negative checker tests |
-| JH-006 | Config/schema PR | Schema validation, account creation on/off, stale-key scan |
+| JH-006 | No implementation | Withdrawn as duplicate; consolidated into JH-010 |
 | JH-007 | Apply extraction PR | Report status and audit semantics preserved exactly |
 | JH-008 | Agent / Discovery policy alignment PR | Source-scoped scheduler lifecycle and per-Discovery language ordering; no cross-source queue |
 | JH-009 | Discovery language-rule clarification PR | Language does not affect classification; it only orders matched rows after classification |
@@ -1328,6 +1325,8 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 4. Do not lose commits or discard work until the replacement PRs contain the corresponding reviewed changes.
 
 ## 9. Change log
+
+| 2026-12-12 | Cross-checked the early config findings and withdrew JH-006 as a duplicate of JH-010. The stale `applications.requireNoAccount` key is retained in JH-010's evidence so account-creation defaults, credentials and fallback behavior are fixed under one contract. |
 
 | Date | Change |
 | 2026-12-12 | Rechecked auto-model-switch lifecycle cleanup: recorded JH-094 because the three delayed model-refresh timers are not retained or cleared by the plugin unload hook. Static lifecycle comparison with OpenCode's documented cleanup contract; unload-timing fixture remains outstanding. |
