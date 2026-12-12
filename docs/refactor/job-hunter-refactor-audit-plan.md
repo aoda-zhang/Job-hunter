@@ -164,6 +164,15 @@ The same trust-signal policy is loaded more than once within each active phase:
 
 Keep one shared rule owner per phase. Platform References should retain only platform-specific signal recognition and point to the Discovery Skill for the response; Step 1 should point to the same rule. In Apply, keep the always-loaded hard gate and make the shorter queue rule a pointer, or vice versa. Preserve the separate Discovery and Apply gates because they run in separate sessions.
 
+### Additional Apply Skill self-duplication
+
+The always-loaded `job-apply/SKILL.md` repeats two operational rules internally:
+
+- One-vacancy-at-a-time appears in the queue overview, the global application rule and `§1a`. Keep the global rule once; `§1a` should add only the record-before-next requirement.
+- The CAPTCHA prohibition appears in the global hard rules and again in the detailed third-party signal rule (and in the conditional recovery Reference). Keep the prohibition once in the always-loaded hard rules; the detailed rule should cover classification and retry routing only.
+
+These are safe wording consolidations; preserve the per-vacancy sequence and the no-bypass safety gate.
+
 ## PR #40 JD-expansion rule check
 
 One instruction removed from Discovery Step 3 is not explicit in the new Cover Letter owner:
