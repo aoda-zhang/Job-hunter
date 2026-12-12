@@ -39,7 +39,7 @@ The folder exists for every matched row that has an apply control. One-click for
 - A second run on the same day gets its own new folder. **Never merge across runs, never append today's results to an earlier run's folder, and never rewrite an earlier run's report.**
 - The same run keeps one folder: a later step of that run (`job-apply`) edits the files the run created, not "today's report".
 - Create the directories when missing.
-- Deduplicate inside a run's report by canonical URL; without one, use `source + company + title + location` and flag a possible duplicate.
+- The report reflects final row decisions from `job-audit`. Do not run another dedupe pass while formatting; `job-index-and-audit.md` §1 owns within-run, cross-source and cross-day dedupe.
 - Keep `runs/` and `reports/applications/` out of the report and out of `common.reportRepo`. Run folders (report plus per-job `fields.json`, `cover-letter.json`, `jd.txt` and the PDF) are published. `report-publish.sh` copies only `*.md`, `*.pdf`, `fields.json`, `cover-letter.json` and per-vacancy `jd.txt`, so hidden scratch helpers (`.step2.py`, `.q1.tsv`, `.DS_Store`, JSON/TSV dumps) are never pushed.
 
 Write human-readable text in `common.preferredReportLanguage`; fall back to English when absent or unsupported.
@@ -303,7 +303,7 @@ Always the last job table.
 - A top-applicant job that failed a check lists only the failed dimension.
 - Cards skipped before opening never appear here. That includes cards dropped at collection for being outside the lookback: they stay in `job-audit.md` as `dropped: outside lookback` and are never an exclusion row.
 - `Link` is mandatory: `[Open](URL)` for the page opened in this run.
-- Never use excluded URLs as a cross-day dedup key.
+- Cross-day dedupe for excluded rows follows `job-index-and-audit.md` §1; do not create a report-level exception.
 
 ## 9. Blocked / needs your answer
 
