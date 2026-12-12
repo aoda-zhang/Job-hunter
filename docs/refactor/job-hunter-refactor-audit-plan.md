@@ -259,6 +259,20 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not change P1–P4 wording, P2 immutability, P3 logic or the cover-letter renderer in this routing fix.
 - Acceptance: Agent routing tests or manual scenarios prove standalone cover-letter creation, PDF rendering and revision load the cover-letter skill, while routine job discovery does not load it unnecessarily.
 
+### JH-019 — Config example and README expose stale or unsupported settings
+
+- Status: Confirmed on current main for the listed settings; full config inventory still required.
+- Evidence:
+  - `job-hunter.config.example.json` includes `common.skipPreviousReport`, `common.technicalKeywords.matchMode`, `applications.scope`, `applications.requireExternalRedirect`, `applications.screening.germanLevelPolicy`, and `platforms.Indeed.search.filters.language/quickApply`.
+  - The active Discovery rules use `common.dedupe.previousRunOnly` / `checkAppliedHistory` defaults and `technicalKeywords.minMatches`; they do not define `skipPreviousReport` or `matchMode`.
+  - The active Apply Skill does not define `applications.scope` or `applications.requireExternalRedirect`; the matching and apply scope is governed by the current matched-row workflow and `applications.externalApply`.
+  - The active Indeed Discovery instructions do not use language or Quick Apply as search filters; JD language is metadata and one-click channel detection happens on the posting.
+  - `README.md` still documents these obsolete controls and also describes the old `applications.scope` / `requireNoAccount` policy.
+- Risk: Users can change a tracked config option and reasonably expect behavior to change, while the current Agent / Skill / scripts ignore it. The README and example config therefore describe a different system from the active workflow.
+- Direction: Complete a config-key inventory against current code and skill references. For every key, mark active, deprecated or unsupported. Remove stale knobs from the example and README, or explicitly implement them only when the user still wants the behavior. Document active `common.dedupe.previousRunOnly` / `checkAppliedHistory` consistently if they remain configurable.
+- Non-goals: Do not change matching thresholds, previous-run dedupe semantics, application scope, platform filters or application-channel behavior as part of documentation cleanup.
+- Acceptance: Every key in the example config has one active consumer and a documented meaning, or is explicitly marked deprecated with a removal path; README and example agree with the active Skill/scripts; a static check detects unknown/stale config keys and required active keys.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -268,7 +282,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011, JH-012 and JH-018 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
-| JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 identifies an invalid enabled/empty-credential example in PR #18; complete the field-by-field schema inventory before changing any |
+| JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Verify script/reference contracts, input/output schemas, submit gating and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
@@ -391,6 +405,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-016 | P3 guidance / review PR | Enforce first-person voice throughout dynamic P3 content without repetitive sentence starts |
 | JH-017 | PR #14 P3 validator fix | Allow required target-company mention while still blocking repeated P2 evidence |
 | JH-018 | PR #18 Primary Agent routing fix | Restore explicit standalone Cover Letter skill routing |
+| JH-019 | Config / README consolidation PR | Remove or implement stale settings; align every example key with an active consumer |
 
 ## 8. Current implementation PR handling
 
@@ -427,3 +442,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared current-main and PR #14 P3 guidance with the user's first-person requirement; recorded JH-016 because the dynamic sentences are not explicitly constrained to first-person voice. |
 | 2026-12-12 | Reviewed PR #14's P2 anti-repetition validator against its required company-name check; recorded JH-017, which prevents a valid Manulife-targeted P3 from passing. |
 | 2026-12-12 | Compared current-main and PR #18 Primary Agent routes; recorded JH-018 because explicit standalone Cover Letter requests no longer route to the cover-letter skill. |
+| 2026-12-12 | Compared the config example and README against active Discovery / Apply / Indeed instructions; recorded JH-019 for stale or unsupported settings and mismatched documentation. |
