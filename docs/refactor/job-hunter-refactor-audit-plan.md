@@ -482,7 +482,7 @@ Review every instruction change for behavioral completeness and unnecessary word
 
 ### JH-096 — Coverage-guard test deletes fixed-date user report data
 
-- Status: Confirmed by static inspection of the only tracked regression test on current main.
+- Status: Confirmed by static inspection of the only tracked regression test on current main. Fix PR: [#21](https://github.com/aoda-zhang/Job-hunter/pull/21) is open as Draft; runtime validation is pending.
 - Evidence:
   - `.opencode/scripts/test-coverage-guard.sh` hardcodes `DAY="2000-01-01"`, then writes fixtures under `reports/daily/2000-01-01/` and `reports/applications/2000-01-01.md`.
   - Before running, it executes `rm -rf "$REPO/reports/daily/$DAY"` and truncates the application log with `: > "$APPLOG"`.
@@ -494,7 +494,7 @@ Review every instruction change for behavioral completeness and unnecessary word
 
 ### JH-097 — Report-expiry dry run mutates local state
 
-- Status: Confirmed by static inspection of `.opencode/scripts/expire-reports.sh`.
+- Status: Confirmed by static inspection of `.opencode/scripts/expire-reports.sh`. Fix PR: [#22](https://github.com/aoda-zhang/Job-hunter/pull/22) is open as Draft; runtime validation is pending.
 - Evidence:
   - The script documents `--dry-run` as “show what would happen, change nothing”.
   - Before the dry-run branch, it creates the cache parent and log directory, acquires a filesystem lock, and either clones the report repository into the configured cache or reuses the existing cache.
@@ -1525,6 +1525,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Continued duplicate review across application evidence / coverage and vacancy identity (JH-033–JH-043, JH-052–JH-058). No exact duplicate was found. Related findings remain separate because they validate different contracts: timestamp presence in the authoritative outcome record (JH-033) versus timestamp syntax (JH-042); inspection timestamp semantics (JH-034) versus no-open skip metadata (JH-053); pre-submit verification retention (JH-035) versus applicant-data publication privacy (JH-070); attempt-entry schema completeness (JH-036) versus timestamp format (JH-042); duplicate report rows (JH-037), incomplete / weak identity matching (JH-039), extra-folder dedupe (JH-043), and per-vacancy folder collision / trace-folder resolution (JH-055); temporary bot-check retry state (JH-052) versus trace-audit remediation retry (JH-045); and cross-source mirrored postings (JH-057) versus multi-city identity policy (JH-058). These findings should share a canonical vacancy-identity contract where appropriate, but their independent acceptance tests must remain. Static cross-finding review only; no new runtime tests were run. |
 ## 9. Audit activity log
 | 2026-12-12 | Expanded JH-097 after rechecking the complete `--dry-run` path: in addition to checkout/reset/clean, it can create the configured cache by cloning, change the cache origin URL, fetch/update remote-tracking refs, and create/remove a lock. The no-change contract therefore covers all local cache and filesystem state, not only tracked/untracked worktree files. Static source confirmation; isolated state-preservation fixture outstanding. |
+| 2026-12-12 | Opened independent Draft implementation PRs for the two data-safety findings: [#21](https://github.com/aoda-zhang/Job-hunter/pull/21) isolates the coverage-test fixtures for JH-096; [#22](https://github.com/aoda-zhang/Job-hunter/pull/22) runs expiry previews in a disposable cache for JH-097. Both still require local zsh/runtime validation. |
 ## 10. OpenCode documentation and runtime conformance (mandatory audit area)
 **Requirement:** Job-hunter is primarily operated through OpenCode. All OpenCode-facing files and instructions must conform to the current official OpenCode documentation and the current published configuration schema. A README or skill must not describe unsupported fields, obsolete APIs, incorrect discovery paths, or behavior that differs from the installed OpenCode runtime. Official documentation and schema are the source of truth; third-party guides are not authoritative.
 **Official references checked on 2026-12-12:**
