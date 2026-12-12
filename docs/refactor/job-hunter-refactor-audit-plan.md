@@ -716,14 +716,18 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - This is a policy correction, not a confirmed runtime defect.
 
 
-### JH-048 — Indeed-only scheduled runs are marked incomplete by the skipped LinkedIn phase
+### JH-048 — Skipped source phases still execute the source lifecycle
 
-- Status: Confirmed on current main.
-- Evidence: `.opencode/scripts/apply-schedule.sh` creates a separate Indeed launchd job with `JOB_HUNTER_PHASES=indeed`. In `.opencode/scripts/daily-run.sh`, `run_phase linkedin ... discovery` correctly returns success after logging that LinkedIn is skipped, but the caller then continues into LinkedIn report handling without checking whether the phase was enabled. On a normal Indeed-only invocation there is no run folder/report yet, so the wrapper logs `LinkedIn discovery wrote no report` and sets `linkedin_code=1`. It later runs Indeed normally, but the final exit condition includes the spurious LinkedIn failure and exits 1.
-- Risk: Every Indeed-only scheduled invocation can be reported to launchd as failed even when Indeed Discovery/Apply completes successfully. This creates false failure alerts and obscures actual Indeed errors.
-- Direction: Skip the entire source lifecycle (discovery post-processing, apply, audit, coverage, publish and desktop copy) when that source is not in `JOB_HUNTER_PHASES`. Do not treat an intentionally skipped source as an incomplete run.
+- Status: Confirmed on current main; both single-source schedule directions are affected.
+- Evidence:
+  - `.opencode/scripts/apply-schedule.sh` creates separate LinkedIn and Indeed launchd jobs, setting `JOB_HUNTER_PHASES=linkedin` or `indeed`.
+  - In `.opencode/scripts/daily-run.sh`, `run_phase()` returns success when a source is not selected, but the caller does not guard the rest of that source lifecycle.
+  - For an Indeed-only invocation, the skipped LinkedIn lifecycle still searches for a report, finds none, and sets `linkedin_code=1`; the final scheduler exit is therefore a false failure even if Indeed succeeds.
+  - For a LinkedIn-only invocation, the skipped Indeed lifecycle still calls `run_folder()`. That helper can return the LinkedIn run folder; the wrapper then interprets its matched count as Indeed's and may launch the Indeed Apply prompt against the LinkedIn report. The prompt's source restriction is not a code-level guard and does not make this lifecycle safe.
+- Risk: Indeed-only runs can be falsely reported as failed. More seriously, LinkedIn-only runs can enter an unintended Indeed Apply session using another platform's report, creating cross-source processing risk.
+- Direction: Skip the entire source lifecycle (report resolution, discovery post-processing, apply, audit, coverage, continuation, publish and desktop copy) when that source is not in `JOB_HUNTER_PHASES`. A skipped phase must not reuse another source's run folder or trigger any browser session.
 - Non-goals: Do not change the separate LinkedIn and Indeed launchd jobs, their schedules, or the source-specific Discovery → Apply order.
-- Acceptance: Run the scheduler with `JOB_HUNTER_PHASES=indeed` and no pre-existing run folder: LinkedIn must be reported as skipped, Indeed must run, and the final exit code must reflect only Indeed's result. Repeat with `JOB_HUNTER_PHASES=linkedin` and with both sources enabled.
+- Acceptance: (1) With `JOB_HUNTER_PHASES=indeed`, LinkedIn is skipped without report lookup or Apply; Indeed runs and the final exit reflects only Indeed. (2) With `JOB_HUNTER_PHASES=linkedin`, Indeed is skipped without reusing the LinkedIn folder or starting Indeed Apply. (3) With both sources enabled, both lifecycles run normally. (4) Tests assert no OpenCode Apply session is launched for a skipped source.
 
 
 ### JH-049 — A global daily halt file suppresses the independent platform's Apply phase
