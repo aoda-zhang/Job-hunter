@@ -139,13 +139,22 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not change JD language classification, matching eligibility, source schedules, source order, or the user's English-before-German preference within each Discovery run.
 - Acceptance: Agent, Discovery Skill and scheduler prompts describe the same source-scoped lifecycle; tests or a deterministic fixture prove language ordering within one source; a two-source scenario proves LinkedIn Apply completes before Indeed Discovery/Apply begins and no cross-source queue is implied.
 
+### JH-009 — JD-language classification text contradicts report ordering
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/skills/job-discovery/references/step-3-jd-review.md` says JD language "never excludes, defers, reorders or down-ranks" a job. The same Discovery Skill and `daily-report-format.md` require matched rows to be ordered English → German → Other → Unknown within each source section.
+- Risk: The phrase can be read as prohibiting the explicitly required report/application ordering, causing inconsistent interpretation between JD classification and report generation.
+- Direction: Clarify that JD language never changes match eligibility or classification; after classification, it is used only as a presentation/application-priority key within the current source run.
+- Non-goals: Do not change language detection, match results, report sort keys beyond the already approved language-first ordering, or source order.
+- Acceptance: The JD-review rule, Discovery Skill and report format consistently distinguish classification from post-classification ordering; a German JD remains eligible under the same matching checks as an English JD.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
 
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
-| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008 confirmed; continue checking stage ownership, conditional reference loading, duplicated filters and source behavior |
+| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008 and JH-009 confirmed; continue checking stage ownership, conditional reference loading, duplicated filters and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Identify duplicated/contradictory rules; preserve the approved four-paragraph structure and fixed P2 behavior |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | Verify manual vs scheduled paths, source ordering, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Build a field-by-field schema inventory; identify stale, unused or undocumented fields before changing any |
@@ -227,6 +236,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-006 | Config/schema PR | Schema validation, account creation on/off, stale-key scan |
 | JH-007 | Apply extraction PR | Report status and audit semantics preserved exactly |
 | JH-008 | Agent / Discovery policy alignment PR | Source-scoped scheduler lifecycle and per-Discovery language ordering; no cross-source queue |
+| JH-009 | Discovery language-rule clarification PR | Language does not affect classification; it only orders matched rows after classification |
 
 ## 8. Current implementation PR handling
 
@@ -251,3 +261,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 |---|---|
 | 2026-12-12 | Initial P0 findings and proposed review workflow recorded. Confirmed findings are based on the initial inspection and must be revalidated against the latest main before implementation. |
 | 2026-12-12 | Revalidated language-ordering scope against current main and scheduler: recorded JH-008, a confirmed contradiction between cross-source global-queue instructions and source-scoped scheduled Discovery/Apply cycles. |
+| 2026-12-12 | Continued JH-A01 inspection: recorded JH-009, a confirmed wording conflict between JD-language classification and the required post-classification report ordering. |
