@@ -497,7 +497,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A08 | Local regression checks | scripts, fixtures and run traces | Static test inventory complete: only test-coverage-guard.sh exists with 16 coverage cases; local regression fixtures for scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope are missing (JH-051, JH-063, JH-082); no runtime tests are claimed |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Static source review complete: JH-P02 confirms the project default depends on an untracked global `orchestrator`; scheduled entrypoints explicitly select job-hunter; clean-runtime verification remains |
 | JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | Static documentation / link review complete: JH-009, JH-019, JH-048, JH-049, JH-050, JH-070, JH-083, JH-087 and JH-088 record policy, schedule and path drift; relative-link scan across all 34 Markdown files found no additional missing links; documentation fixes remain separate implementation work |
-| JH-A11 | OpenCode documentation and runtime conformance | Config schema, Agents, Skills, plugins, CLI commands and all OpenCode-facing docs | Static review confirms Feed instructions remain in the primary Agent and Feed Skills remain discoverable; JH-085 records V2 Session API drift; JH-090 and JH-091 record model-transform reload and cache-invalidation defects; JH-094 records uncancelled delayed refresh timers and unhandled async rejections; full schema validation, clean discovery, SDK type-check and runtime checks remain outstanding |
+| JH-A11 | OpenCode documentation and runtime conformance | Config schema, Agents, Skills, plugins, CLI commands and all OpenCode-facing docs | Static review confirms Feed instructions remain in the primary Agent and Feed Skills remain discoverable; JH-085 records V2 Session API drift; JH-090 and JH-091 record model-transform reload and cache-invalidation defects; JH-094 records uncancelled delayed refresh timers; full schema validation, clean discovery, SDK type-check and runtime checks remain outstanding |
 
 ### JH-P01 — source-specific scheduler sessions reuse one report folder
 
@@ -1292,12 +1292,12 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Evidence:
   - `.opencode/plugins/auto-model-switch/index.ts` schedules three one-shot callbacks at 3, 10 and 30 seconds using `setTimeout()`, but does not retain the timer handles.
   - The plugin cleanup returned from `setup` only calls `controller.abort()` for the event subscription. It does not cancel the pending timers or guard their callbacks after disposal.
-  - The timer callback invokes the async `refreshAndReload()` without awaiting it or attaching a rejection handler. Unlike the event-subscription path, a rejected `ctx.model.reload()` from a delayed check can become an unhandled promise rejection.
+  - The timer callback invokes the async `refreshAndReload()` without awaiting its promise. Its current internal operations catch model-list and model-reload errors, so this audit does not establish an unhandled-rejection defect; the confirmed issue is that callbacks can outlive the plugin instance.
   - The official OpenCode server-plugin lifecycle documentation defines the returned cleanup function as the unload hook and demonstrates clearing scheduled work from that cleanup.
-- Risk: If the plugin is disabled or reloaded before a delayed check fires, the old instance can still call `refreshAndReload()` against its stale context after unload, causing unnecessary or overlapping model-registry refreshes.
+- Risk: If the plugin is disabled or reloaded before a delayed check fires, the old instance can still call `refreshAndReload()` against its stale context after unload, causing unnecessary model-list / registry activity and potentially overlapping with the replacement instance.
 - Direction: Retain all timeout handles and clear them in the returned cleanup; add a disposed guard if an asynchronous refresh may already be in flight.
-- Non-goals: Do not change the 3/10/30-second delays or the model-refresh policy.
-- Acceptance: (1) Unloading before each scheduled delay prevents the old callback from listing or reloading models; (2) active plugin instances still run each delayed check; (3) a rejected delayed reload is handled without an unhandled promise rejection; (4) cleanup remains safe when called more than once.
+- Non-goals: Do not change the 3/10/30-second delays or the model-refresh policy; do not claim an unhandled rejection without a reproducing path.
+- Acceptance: (1) Unloading before each scheduled delay prevents the old callback from listing or reloading models; (2) active plugin instances still run each delayed check; (3) cleanup remains safe when called more than once; (4) any future uncaught async failure has an explicit rejection handler.
 
 
 ### JH-095 — Withdrawn as duplicate
