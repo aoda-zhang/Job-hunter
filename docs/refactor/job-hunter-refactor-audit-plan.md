@@ -234,6 +234,19 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not require every sentence to begin with “I”; do not make the prose repetitive or force a mechanical template.
 - Acceptance: Add positive and negative examples; review fixtures reject impersonal company summaries and JD paraphrases while accepting natural first-person sentences in both English and German.
 
+### JH-017 — PR #14 P3 anti-repetition rule rejects the required target-company name "Manulife"
+
+- Status: Confirmed in the proposed PR #14 diff; not a current-main behavior.
+- Evidence:
+  - PR #14's P3 validator includes `manulife` in `P2_ONLY_TERMS` and rejects any P3 containing that term.
+  - The same validator requires the dynamic company-alignment sentence to name the target company.
+  - Therefore, a letter addressed to Manulife cannot satisfy both checks: the required company name is also an unconditional banned term.
+  - This conflict was also raised in the existing PR #14 review discussion.
+- Risk: The P3 validator rejects a valid application to Manulife even when the name appears only to identify the target employer, not to repeat P2 evidence.
+- Direction: Separate target-company identification from repeated candidate evidence. Exempt the exact required target-company name in the company-alignment sentence from the P2 repetition check, while continuing to reject unrelated P2 references and proof points.
+- Non-goals: Do not permit P2 achievements, metrics or project details to be repeated in P3.
+- Acceptance: Add a Manulife fixture that passes when the required target-company mention is present, plus negative fixtures that still reject references to Manulife as the candidate's prior employer or repeated P2 proof.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -241,7 +254,7 @@ These areas were identified as needing further inspection. They are not declared
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
-| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014, JH-015 and JH-016 confirmed; continue reviewing P1/P2/P4 invariants and script/test alignment |
+| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 identifies an invalid enabled/empty-credential example in PR #18; complete the field-by-field schema inventory before changing any |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Verify script/reference contracts, input/output schemas, submit gating and failure handling |
@@ -364,6 +377,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-014 | PR #14 P3 validator fix | Align German A2 minimum with the documented 25-word lower bound |
 | JH-015 | PR #14 P3 validator fix | Enforce exactly two dynamic sentences after the immutable Foundation |
 | JH-016 | P3 guidance / review PR | Enforce first-person voice throughout dynamic P3 content without repetitive sentence starts |
+| JH-017 | PR #14 P3 validator fix | Allow required target-company mention while still blocking repeated P2 evidence |
 
 ## 8. Current implementation PR handling
 
@@ -398,3 +412,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared Apply's general coverage-loop rule with §4g and PR #18's extracted retry reference; recorded JH-013, a confirmed conflict between manual continuation and post-audit stop instructions. |
 | 2026-12-12 | Started JH-A02 review of open PR #14 and recorded JH-014 (German A2 P3 lower-bound mismatch) and JH-015 (P3 validator accepts more than the required two dynamic sentences). |
 | 2026-12-12 | Compared current-main and PR #14 P3 guidance with the user's first-person requirement; recorded JH-016 because the dynamic sentences are not explicitly constrained to first-person voice. |
+| 2026-12-12 | Reviewed PR #14's P2 anti-repetition validator against its required company-name check; recorded JH-017, which prevents a valid Manulife-targeted P3 from passing. |
