@@ -159,11 +159,11 @@ Review every instruction change for behavioral completeness and unnecessary word
 ### JH-009 — JD-language classification text contradicts report ordering
 
 - Status: Confirmed on current main.
-- Evidence: `.opencode/skills/job-discovery/references/step-3-jd-review.md` says JD language "never excludes, defers, reorders or down-ranks" a job. The same Discovery Skill and `daily-report-format.md` require matched rows to be ordered English → German → Other → Unknown within each source section.
+- Evidence: `.opencode/skills/job-discovery/references/step-3-jd-review.md` says JD language "never excludes, defers, reorders or down-ranks" a job. The same Discovery Skill and `daily-report-format.md` require matched rows to be ordered English → German → Other → Unknown within each source section. `README.md` repeats the broad "never excludes, defers or reorders" wording, while `.opencode/agents/job-hunter.md` explicitly requires English applications first, then German, then other / unknown.
 - Risk: The phrase can be read as prohibiting the explicitly required report/application ordering, causing inconsistent interpretation between JD classification and report generation.
-- Direction: Clarify that JD language never changes match eligibility or classification; after classification, it is used only as a presentation/application-priority key within the current source run.
+- Direction: Clarify in the JD-review reference and README that JD language never changes match eligibility or classification; after classification, it is used as the approved English → German → Other / Unknown presentation and application-priority key.
 - Non-goals: Do not change language detection, match results, report sort keys beyond the already approved language-first ordering, or source order.
-- Acceptance: The JD-review rule, Discovery Skill and report format consistently distinguish classification from post-classification ordering; a German JD remains eligible under the same matching checks as an English JD.
+- Acceptance: The JD-review rule, Discovery Skill, report format, primary agent and README consistently distinguish matching from post-classification ordering; a German JD remains eligible under the same matching checks as an English JD, while English applications are processed first.
 
 ### JH-010 — PR #18 enables account creation with empty example credentials
 
