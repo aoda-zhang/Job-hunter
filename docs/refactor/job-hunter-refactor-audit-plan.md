@@ -852,6 +852,19 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) Same vacancy across LinkedIn and Indeed with different URLs but matching stable identity produces one application candidate; (2) genuinely distinct postings remain independently eligible; (3) a duplicate marker cannot enter the Apply queue; (4) counts and audit records distinguish duplicate cards from distinct vacancies; (5) a two-source regression fixture proves no duplicate submission.
 - Non-goals: Do not change the user's approved platform-isolated halt behavior; do not merge genuinely distinct postings merely because company, title and city match.
 
+### JH-058 — Multi-city vacancy deduplication rules contradict each other
+
+- Status: Confirmed instruction-level conflict; exact runtime handling depends on which reference the Discovery / Apply agent follows.
+- Evidence:
+  - `.opencode/skills/job-discovery/SKILL.md` §2 defines one location per company + role: keep the preferred city and do not list, open or apply to the other city rows.
+  - `.opencode/skills/job-discovery/references/step-2-merge-filter.md` §1 says a same-platform duplicate with a different job ID, including a multi-city posting, is only flagged as `⚠️ possible duplicate`; it does not instruct the workflow to remove that row from JD review.
+  - `.opencode/skills/job-discovery/references/job-index-and-audit.md` §1 says soft dedup must keep different cities separate, explicitly says “Never merge different cities”, and says duplicate annotations never delete or reclassify rows.
+  - `.opencode/skills/cover-letter/SKILL.md` repeats the one-location policy and requires other-city letters to carry `duplicate_of`, while Apply only skips a vacancy when its letter JSON has that marker. This is not reconciled with the Discovery instruction that the duplicate row should never be listed or opened.
+- Risk: The same vacancy can be reviewed and applied to in multiple cities if the soft-dedup path is followed, or a genuinely distinct vacancy can be suppressed if the one-location rule is applied using company/title alone. The current instructions do not define how stable posting identity distinguishes those cases.
+- Direction: Establish one authoritative rule: first determine whether the city variants share the same canonical vacancy identity / employer posting; if they are the same vacancy, retain the configured preferred location and mark all others as non-applicable duplicates before JD review and Apply queue construction. If stable identities prove they are distinct vacancies, retain both. Align Discovery, audit, cover-letter and Apply rules to that decision; do not use company/title alone to collapse distinct postings.
+- Acceptance: (1) Same canonical vacancy across multiple cities yields one eligible application row; (2) non-preferred city rows remain in the audit with an explicit duplicate reference but never enter JD review or Apply; (3) distinct canonical vacancy IDs remain independently eligible even when company/title match; (4) report counts and application logs reflect the canonical-vacancy decision; (5) regression fixtures cover same-ID multi-city and different-ID same-title cases.
+- Non-goals: Do not change the preferred-city ordering unless separately requested; do not collapse genuinely distinct vacancies solely because company and title match.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -923,4 +936,5 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared canonical-URL report deduplication with company/title-only artifact folders and Coverage Gate folder lookup: recorded JH-055 because distinct vacancies can collide and ambiguous matches silently select the first folder. |
 | 2026-12-12 | Traced the cover-letter JSON schema, check_letter.py and alignment.py against the Apply Skill's exact-vacancy requirement: recorded JH-056 because neither structured identity nor automated JD-to-vacancy binding is enforced. |
 | 2026-12-12 | Revalidated JH-057 against the Apply queue: confirmed the instruction conflict and missing same-run exclusion for unapplied mirrored rows; retained end-to-end duplicate-submission reproduction as a regression-test requirement. |
+| 2026-12-12 | Compared multi-city deduplication across Discovery, step-2 merge, application-log rules and Cover Letter / Apply: recorded JH-058 because one-location-per-role conflicts with the explicit never-merge-different-cities rule. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
