@@ -496,6 +496,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A08 | Local regression checks | scripts, fixtures and run traces | Static test inventory complete: only test-coverage-guard.sh exists with 16 coverage cases; local regression fixtures for scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope are missing (JH-051, JH-063, JH-082); no runtime tests are claimed |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Static source review complete: JH-P02 confirms the project default depends on an untracked global `orchestrator`; scheduled entrypoints explicitly select job-hunter; clean-runtime verification remains |
 | JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | Static documentation / link review complete: JH-009, JH-019, JH-049, JH-050, JH-070 and JH-083 record policy drift and broken paths; relative-link scan across all 34 Markdown files found no additional missing links; documentation fixes remain separate implementation work |
+| JH-A11 | OpenCode documentation and runtime conformance | Config schema, Agents, Skills, plugins, CLI commands and all OpenCode-facing docs | Initial static review confirms Feed instructions remain in the primary Agent and Feed Skills remain discoverable; JH-085 records V2 plugin API-contract drift; schema, discovery, type-check and runtime checks remain outstanding |
 
 ### JH-P01 — source-specific scheduler sessions reuse one report folder
 
@@ -1174,6 +1175,20 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not invent missing values, change the user's configured answers, or auto-answer fields that the Skill says must remain unanswered when null.
 - Acceptance: Fixtures cover every supported §5 config-backed field; when a value exists it is passed to the filler and mapped to the correct label, when absent a required field remains unresolved, and scanner output never claims a field is fillable unless the filler or an explicit manual handler can fill it.
 
+### JH-085 — Auto-model-switch probes undocumented session APIs
+
+- Status: Confirmed static API-contract mismatch; runtime behavior and the plugin's installed-SDK type-check remain unverified.
+- Evidence:
+  - .opencode/plugins/auto-model-switch/index.ts casts ctx.session to any and probes send, submit, resubmit and retryTurn after switching models.
+  - The current official V2 server-plugin reference documents ctx.session.prompt(...) for submitting a user prompt and ctx.session.context(...) for reading session messages; it does not document those four probed methods.
+  - The plugin reads message history from ctx.session.get(...) (messages, turns or history fallbacks), while the documented API separates session metadata (get) from transcript retrieval (context).
+  - The README says the failed message is not resent automatically, but the implementation contains an attempted resend path. That behavior is neither supported by the documented API contract nor described consistently.
+  - Official references: https://opencode.ai/docs/build/plugins/server/ and https://opencode.ai/docs/build/plugins/migrate-v1
+- Risk: The fallback path may silently do nothing on the supported V2 SDK, and the code can give a false impression that a failed turn is retried. The any cast can conceal API drift from TypeScript.
+- Direction: Decide explicitly whether model switching affects only the next prompt or should resubmit the failed prompt. Keep the README and implementation consistent; use only documented V2 session methods and typed return shapes. Do not add automatic resubmission unless its retry semantics are explicitly intended and tested.
+- Non-goals: Do not change model ranking, retry thresholds, or failure-event selection as part of this API-conformance finding.
+- Acceptance: Type-check against the supported @opencode/plugin version with no any-based API probing; fixture/runtime checks prove the chosen next-prompt or resubmission behavior; README matches the observed behavior.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1288,6 +1303,8 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 
 | 2026-12-12 | Ran helper-level JH-062 fixtures against the current-main report parsing expressions: a partial existing report fails `report_ready` but `report_matched` returns 0; an explicit valid zero-match summary passes readiness and returns 0. This confirms the parser ambiguity; the complete zsh scheduler path remains unexecuted. |
 
+
+| 2026-12-12 | Rechecked current main against the official OpenCode V2 server-plugin reference: the primary Agent still contains Feed re-enable / invocation instructions and both Feed Skills plus feed-review-run.sh remain tracked, so the confirmed Feed-removal decision is not yet reflected in the runtime-facing files; recorded this as remaining JH-067 acceptance work. Inspected auto-model-switch: its V2 entrypoint, model transforms/reload, session model switching and event subscription are documented, but its any-cast probes for session.send/submit/resubmit/retryTurn are not documented, and transcript retrieval is incorrectly attempted through session.get() rather than session.context(); recorded JH-085. Static review only; no SDK type-check or OpenCode runtime test was run. |
 
 ## 10. OpenCode documentation and runtime conformance (mandatory audit area)
 
