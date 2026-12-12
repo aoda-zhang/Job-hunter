@@ -460,7 +460,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050, JH-052, JH-053, JH-054, JH-055, JH-056 and JH-059 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 and JH-060 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
@@ -878,6 +878,19 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) Two near-simultaneous invocations result in exactly one owner; (2) the rejected process exits without launching Chrome or OpenCode; (3) the owner exiting releases the lock; (4) a stale lock can be recovered safely; (5) a non-owner cannot remove another process's lock; (6) a concurrency regression test repeatedly starts competing processes and proves mutual exclusion.
 - Non-goals: Do not serialize LinkedIn and Indeed sequentially within a single run; do not change platform-scoped trust halts; this lock only prevents concurrent browser sessions.
 
+### JH-060 — Collision-suffixed run folders are not passed to Apply
+
+- Status: Confirmed path-contract mismatch between Discovery and the scheduler; runtime reproduction remains a regression-test requirement.
+- Evidence:
+  - `.opencode/skills/job-discovery/SKILL.md` defines one report directory per run and explicitly allows `-2` / `-3` suffixes when the minute-based `YYYY-MM-DD-HHMM` path collides.
+  - `.opencode/scripts/daily-run.sh` sets `JOB_HUNTER_RUN_STAMP` to minute precision and both LinkedIn / Indeed Discovery prompts instruct the agent to write to the unsuffixed `reports/daily/$RUN_DAY/$RUN_STAMP/report.md`.
+  - Both Apply prompts also hardcode that unsuffixed path when reading the report; they do not receive or resolve the actual collision-suffixed folder.
+  - The wrapper's `run_folder()` independently searches `$RUN_STAMP*` and selects the lexicographically last folder. Thus wrapper-side coverage / publishing may target a suffixed folder while the model's Apply prompt reads the base folder, potentially a different run's report.
+- Risk: When two sequential runs start within the same minute and the later Discovery correctly creates a `-2` folder, its Apply phase can read the earlier run's unsuffixed report. The wrapper can then run coverage, publish and copy a different folder from the one the Apply agent processed.
+- Direction: Resolve the actual run folder once, create it atomically with collision-safe naming, and pass that exact path to Discovery, Apply, coverage, publishing and desktop-copy operations. Do not independently rediscover the folder using a wildcard or lexicographic ordering. Persist the resolved path as the run identity for the whole process.
+- Acceptance: (1) Two sequential runs with the same minute stamp receive distinct folders; (2) each Apply prompt reads its own Discovery report; (3) coverage, trace audit, publish and desktop copy use the same resolved folder; (4) an existing base folder and `-2` folder cannot be mistaken for the current run; (5) a regression test exercises collision handling end-to-end.
+- Non-goals: Do not change the report's human-readable timestamp format; do not merge separate runs or change source-specific phase order.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -950,5 +963,6 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Traced the cover-letter JSON schema, check_letter.py and alignment.py against the Apply Skill's exact-vacancy requirement: recorded JH-056 because neither structured identity nor automated JD-to-vacancy binding is enforced. |
 | 2026-12-12 | Revalidated JH-057 against the Apply queue: confirmed the instruction conflict and missing same-run exclusion for unapplied mirrored rows; retained end-to-end duplicate-submission reproduction as a regression-test requirement. |
 | 2026-12-12 | Inspected daily-run.sh lock acquisition and the separate LinkedIn / Indeed launchd jobs: recorded JH-059 because check-then-write is non-atomic and the EXIT trap can remove a lock without verifying ownership. |
+| 2026-12-12 | Compared minute-based run IDs, collision suffix policy, scheduler Discovery / Apply prompts and wrapper folder resolution: recorded JH-060 because Apply hardcodes the unsuffixed path while wrapper helpers independently select a wildcard match. |
 | 2026-12-12 | Compared multi-city deduplication across Discovery, step-2 merge, application-log rules and Cover Letter / Apply: recorded JH-058 because one-location-per-role conflicts with the explicit never-merge-different-cities rule. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
