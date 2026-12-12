@@ -488,7 +488,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | Static source review complete: JH-008, JH-009, JH-011, JH-012, JH-072 and JH-074 recorded; regression fixtures remain in A08 |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Static source review complete: JH-016 and JH-076–JH-079 recorded on current main; JH-014, JH-015 and JH-017 apply only to the PR #14 diff; regression fixtures remain in A08 |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | Static source review complete: JH-048, JH-049 and JH-052–JH-064 recorded; JH-P01 is superseded by JH-064; JH-065 is conditional, not a current defect; JH-050 / JH-066 are user-confirmed behavior; runtime reproductions remain in A08 |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | Static source review complete: JH-048, JH-049 and JH-052–JH-064 recorded; JH-059 is conditional on overlapping runs; JH-064 applies only to combined-source wrapper invocations, not normal source-specific schedules; JH-P01 is superseded by JH-064; JH-065 is not a current defect; JH-050 / JH-066 are user-confirmed behavior; runtime reproductions remain in A08 |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Static inventory complete: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and missing central schema, JH-075 missing `excludeWords` contract; config validation fixtures remain in A08 |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Static source review complete: JH-020, JH-021, JH-023–JH-046, JH-071 and JH-084 recorded; regression fixtures remain in A08 |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Static source review complete: JH-063 and JH-068–JH-070 recorded alongside existing status / identity / coverage findings; regression and remote-visibility checks remain in A08 |
@@ -894,15 +894,15 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 ### JH-059 — Daily-run lock acquisition is not atomic
 
-- Status: Confirmed race condition by static control-flow inspection; concurrent runtime reproduction remains a regression-test requirement.
+- Status: Conditional race condition by static control-flow inspection; not a current-workflow defect under the user's confirmed sequential operating schedule.
 - Evidence:
   - `.opencode/scripts/daily-run.sh` lines 41–53 implement the advertised single-instance lock by checking whether `.daily-run.lock` exists, reading and probing its PID, then writing the current PID.
   - The existence check and PID write are separate filesystem operations; there is no atomic lock primitive such as `mkdir`, `flock` or an exclusive-create operation around acquisition.
   - `.opencode/scripts/apply-schedule.sh` creates separate launchd jobs for LinkedIn and Indeed, both invoking `daily-run.sh`. Their schedules can overlap or fire close together, so both processes can observe no lock before either writes it.
   - `.opencode/scripts/feed-review-run.sh` independently repeats the same check-then-write lock acquisition against the same `.daily-run.lock` path and also removes it unconditionally in its EXIT trap. A feed run can therefore participate in the same race when that opt-in workflow is enabled.
   - The EXIT trap removes the shared lock path unconditionally. If competing processes pass the race, one process can remove the lock while another is still active, allowing a third process to start.
-- Risk: Two scheduled runs can concurrently control the same Chrome session, write shared daily application/run state, and race on the lock file. The lock therefore does not guarantee the single-browser-instance invariant it claims to enforce.
-- Direction: Replace check-then-write with atomic acquisition (for example, atomic `mkdir` with owner metadata, or a supported OS lock). Release only a lock owned by the current process; stale-lock recovery must not remove a live owner's lock. Keep the lock shared across source-specific runs so it still prevents concurrent browser control.
+- Risk: If two runs are started concurrently, they could control the same Chrome session and race on shared state. The user has confirmed that LinkedIn and Indeed are not run concurrently, so this is not a reason to redesign the local scheduler now.
+- Direction: Keep the current simple single-run guard. Revisit atomic ownership only if the actual operating schedule changes or a real overlap is observed.
 - Acceptance: (1) Two near-simultaneous job-search invocations, or a job-search and enabled feed invocation, result in exactly one lock owner; (2) the rejected process exits without launching Chrome or OpenCode; (3) the owner exiting releases the lock; (4) a stale lock can be recovered safely; (5) a non-owner cannot remove another process's lock; (6) a concurrency regression test repeatedly starts competing processes and proves mutual exclusion.
 - Non-goals: Do not serialize LinkedIn and Indeed sequentially within a single run; do not change platform-scoped trust halts; this lock only prevents concurrent browser sessions.
 
@@ -963,14 +963,14 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 ### JH-064 — Combined source phases have conflicting ownership of one run report
 
-- Status: Confirmed scheduler / Discovery contract mismatch; destructive overwrite or merge behavior remains unverified.
+- Status: Conditional scheduler / Discovery contract mismatch; relevant only when both sources are run in one `daily-run.sh` invocation. The normal launchd configuration creates separate source-specific invocations.
 - Evidence:
   - `.opencode/scripts/daily-run.sh` creates one `RUN_STAMP` before either source phase and exports it for the whole invocation. With the default `JOB_HUNTER_PHASES=linkedin,indeed`, both source Discovery sessions receive the same run day and stamp.
   - The LinkedIn and Indeed Discovery prompts each instruct their isolated session to create the run's `report.md` at that identical path, while each prompt also restricts its own session to one source and tells it not to merge with another run.
   - The wrapper runs LinkedIn Discovery and LinkedIn Apply before it starts Indeed Discovery and Indeed Apply. Thus the Indeed Discovery session is started after the LinkedIn Apply session has already read and updated the shared report path.
   - `daily-report-format.md` defines one report per run, with one matched section per source in configured source order, and says the same run keeps one folder. It does not define how a second isolated source Discovery session must merge its results into an already populated report and `job-audit.md` without losing prior-source content or outcomes.
   - The Discovery Skill also says step 1 must finish every source before step 2 starts, which the combined wrapper's source-by-source Discovery → Apply → next-source Discovery sequence does not follow.
-- Risk: The second source session may initialize or rewrite artifacts already populated by the first source. If it preserves them, the required merge/update contract is still unspecified. Either behavior can leave a report, job-audit, run audit or published copy that does not represent a coherent combined run. The exact data-loss outcome is not claimed until a two-source reproduction is run.
+- Risk: A manual combined-source invocation may leave report ownership ambiguous. The user's normal sequential source-specific schedule avoids this path, so it should not block fixes to the regular local Discovery / Apply flow.
 - Direction: Define one authoritative lifecycle for combined runs. Ensure each report and audit artifact has a single writer or an explicit source-aware merge operation that preserves prior-source rows, statuses, notes, applications and ordering. Align the scheduler's phase order with the Discovery step contract, or explicitly revise the contract and report model. Keep separately scheduled single-source runs isolated.
 - Acceptance: (1) A combined LinkedIn + Indeed run creates one unambiguous run identity; (2) both source sections and both source audit lists survive in the final artifacts; (3) LinkedIn Apply outcomes survive the subsequent Indeed Discovery update; (4) source order and per-source counts reconcile; (5) the final run audit and published / desktop copies point to the same complete report; (6) a two-source fixture detects overwrite, truncation, duplicate sections and stale counts.
 - Non-goals: Do not merge separately scheduled LinkedIn-only and Indeed-only runs; do not change platform-scoped halt behavior; do not claim runtime data loss without reproducing it.
@@ -1001,7 +1001,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 ### JH-067 — Feed Jobs still reads the retired job index
 
-- Status: Confirmed stale data-source reference in the disabled-by-default Feed Jobs workflow.
+- Status: Confirmed stale data-source reference in a disabled-by-default, non-core Feed Jobs workflow; low priority and not a normal job-search / Apply defect.
 - Evidence:
   - `.opencode/skills/job-discovery/references/job-index-and-audit.md` explicitly defines `reports/job-index.json` as legacy and says never to read or write it.
   - `.opencode/skills/job-discovery/SKILL.md` repeats that the legacy index is never read or written.
@@ -1145,7 +1145,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 ### JH-083 — Plugin and Skill documentation contains broken paths
 
-- Status: Confirmed broken documentation paths on current main.
+- Status: Confirmed documentation-only issue; low priority because the affected plugin paths are disabled and do not affect the normal local Discovery / Apply workflow.
 - Evidence:
   - `.opencode/plugins/README.md` links to `./free-model-filter`, `./coding-model-filter` and `./context-window-filter`, and its setup example registers those paths under `./plugins/`.
   - The tracked tree contains those three plugin directories only under `.opencode/plugins-disabled/`; they do not exist under `.opencode/plugins/`. Only `auto-model-switch` remains in the active plugin directory.
