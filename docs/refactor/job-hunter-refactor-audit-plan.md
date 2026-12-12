@@ -462,7 +462,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035 and JH-036 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036 and JH-037 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -602,6 +602,16 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-034 | Read-only inspection timestamp contract fix | Use applyInspectedAt consistently; do not treat inspection as an application attempt |
 | JH-035 | Submitted verification evidence retention | Preserve durable per-item pre-submit verification evidence and require it in the coverage gate |
 | JH-036 | Attempt-entry schema validation | Require timestamp, URL, action and result for every attempts[] entry |
+| JH-037 | Duplicate report-row coverage | Prevent one application-log outcome from satisfying duplicate vacancy rows |
+
+### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/check-apply-coverage.sh` parses every eligible daily-report row into `report_rows`, then evaluates each row independently. For each row, `log_status(company, title)` searches the same applications log and returns a matching status; there is no consumed-record tracking or duplicate-vacancy check. Therefore, two duplicate rows with the same company/title can both reuse one `Submitted` log row and each increment `attempted`, allowing the coverage gate to pass without two independently evidenced outcomes. The report parser also does not enforce unique vacancy identity.
+- Risk: Duplicate rows can inflate attempted coverage and conceal a missing application outcome. This undermines the gate's guarantee that every matched vacancy has its own recorded result.
+- Direction: Normalize a stable vacancy identity and reject or explicitly reconcile duplicate report rows before coverage counting. Ensure one application-log outcome cannot satisfy multiple distinct report rows; preserve legitimate same-company, different-role vacancies.
+- Non-goals: Do not deduplicate solely by company name or use fuzzy title matching as proof that two vacancies are identical.
+- Acceptance: A fixture with two identical company/title rows and one matching Submitted log entry must fail or be explicitly reconciled; two distinct roles at the same company must remain independently countable.
 
 ## 8. Current implementation PR handling
 
@@ -654,3 +664,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Continued JH-A05 outcome-record review: recorded JH-033 because log-backed Submitted/Skipped outcomes can pass coverage without the mandatory applyAttemptedAt field, and JH-034 because the Skill contradicts itself on timestamps for read-only inspection. |
 | 2026-12-12 | Continued Apply audit-trail review: recorded JH-035 because successful submissions are required to write per-item verification to fields.json before submit, but the same workflow then discards that file and the coverage gate does not validate retained verification evidence. |
 | 2026-12-12 | Continued attempts[] validation review: recorded JH-036 because the coverage gate accepts entries missing required action or result fields, despite the Skill defining both as mandatory per-step evidence. |
+| 2026-12-12 | Reviewed daily-report and applications-log coverage matching; recorded JH-037 because duplicate report rows can reuse one matching applications-log outcome and each count as attempted. |
