@@ -371,6 +371,15 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not retry indefinitely, invoke a native file chooser automatically, or submit the application.
 - Acceptance: Tests prove successful attachment returns zero; `attached: false`, malformed verification output and browser-command failure return non-zero with an explicit reason; no failure case can be reported as success based only on the shell exit status.
 
+### JH-028 — Checkbox/radio matching uses the wrong search scope
+
+- Status: Confirmed on current main.
+- Evidence: In `.opencode/scripts/form-fill.js`, the checkbox/radio branch resolves an input by `id`, assigns that input itself as `scope`, then searches only its descendants with `querySelectorAll`. An input does not contain itself, so an identified checkbox/radio is not included among the candidates. When no ID exists, the search falls back to the entire document; the supplied field label is not used to constrain the group.
+- Risk: Identified checkbox/radio fields cannot be matched by this path, while fields without IDs can cause an option from an unrelated question to be selected.
+- Direction: Resolve the actual checkbox/radio group from its associated label or field container, include the control itself when appropriate, and constrain matching to that group. If the group cannot be identified unambiguously, leave it unchanged.
+- Non-goals: Do not change the configured answer or introduce broader fuzzy matching.
+- Acceptance: Fixtures cover identified single controls, grouped radios, grouped checkboxes and multiple unrelated groups; only the intended group can change, and ambiguous groups remain untouched with a clear result.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -381,7 +390,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026 and JH-027 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027 and JH-028 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -512,6 +521,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-025 | Form pipeline upload-target fix | Associate each file with its intended upload field; verify the matching input |
 | JH-026 | Form mapping contract fix | Use one authoritative mapping source; scanner must not overstate filler capability |
 | JH-027 | Form upload failure-propagation fix | Return non-zero on failed upload/verification and preserve browser command errors |
+| JH-028 | Checkbox/radio group matching fix | Match within the correct group and never fall back to unrelated page-wide options |
 
 ## 8. Current implementation PR handling
 
@@ -556,3 +566,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Continued JH-A05 inspection: recorded JH-025 because the upload helper selects the first file input rather than the input associated with the requested document field, and verifies attachment page-wide. |
 | 2026-12-12 | Compared form-scan.js and form-fill.js mapping rules: recorded JH-026 because the scanner marks some required labels as mapped although the filler has no corresponding rule. |
 | 2026-12-12 | Reviewed form-upload.sh failure paths: recorded JH-027 because failed attachment verification is printed but not converted to a failing exit status, and tail pipelines can mask browser command errors. |
+| 2026-12-12 | Reviewed checkbox/radio matching: recorded JH-028 because identified inputs are searched as containers (excluding themselves), while controls without IDs are matched page-wide without using the field label. |
