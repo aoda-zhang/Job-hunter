@@ -66,7 +66,9 @@ printf '%s/%s\n' "$JOB_HUNTER_PLATFORM" "$JOB_HUNTER_PHASE" >> "$CALL_LOG"
 if [ "$JOB_HUNTER_PHASE" = "discovery" ]; then
   folder="reports/daily/$JOB_HUNTER_RUN_DAY/$JOB_HUNTER_RUN_STAMP"
   mkdir -p "$folder"
-  if [ "$TEST_REPORT_STATE" = "partial" ]; then
+  if [ "$TEST_REPORT_STATE" = "missing" ]; then
+    :
+  elif [ "$TEST_REPORT_STATE" = "partial" ]; then
     printf '# Partial report\n' > "$folder/report.md"
   elif [ "$TEST_REPORT_STATE" = "zero" ]; then
     printf '| Matched | 0 |\n' > "$folder/report.md"
@@ -117,6 +119,7 @@ run_case "linkedin-halt" "linkedin,indeed" "linkedin" $'linkedin/discovery\ninde
 run_case "indeed-halt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery'
 run_case "linkedin-prehalt" "linkedin,indeed" "linkedin" $'indeed/discovery\nindeed/apply' "true"
 run_case "indeed-prehalt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply' "true"
+run_case "missing-report" "linkedin" "" "linkedin/discovery" "false" "missing" "1"
 run_case "partial-report" "linkedin" "" "linkedin/discovery" "false" "partial" "1"
 run_case "zero-match" "linkedin" "" "linkedin/discovery" "false" "zero" "0"
 run_case "linkedin-transport-recovered" "linkedin" "" $'linkedin/discovery\nlinkedin/apply' "false" "matched" "0" "7"
