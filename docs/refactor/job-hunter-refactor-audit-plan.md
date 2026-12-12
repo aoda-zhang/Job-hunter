@@ -274,6 +274,17 @@ These areas were identified as needing further inspection. They are not declared
 - Required verification: Generate a dry-run plist with both source schedules at the same time; confirm whether launchd can start both and whether the second job is reliably retried or is lost. Check staggered schedules and long-running first-source runs as well.
 - Do not remove the lock or allow concurrent browser sessions as a workaround. Any fix must preserve single-browser ownership and make skipped source execution observable/recoverable.
 
+### Potential JH-P02 — repository default agent is not present in the tracked agent directory
+
+- Status: Potential; global / user-level OpenCode agent configuration has not been inspected.
+- Evidence:
+  - `.opencode/opencode.json` sets `default_agent` to `orchestrator`.
+  - The tracked `.opencode/agents/orchestrator.md` path returns not found; the tracked Primary Agent is `.opencode/agents/job-hunter.md`.
+  - `.opencode/scripts/daily-run.sh` explicitly invokes `opencode run --agent job-hunter`, so the scheduled wrapper does not depend on the repository default.
+- Risk: Interactive OpenCode sessions launched in the repository may select an agent that is not available in the repository, unless it is supplied by a global/user-level configuration.
+- Required verification: Check the actual OpenCode agent resolution in the user's runtime and determine whether `orchestrator` is a built-in or globally installed agent. Test an interactive invocation with the repository config and confirm the selected agent.
+- Do not change `default_agent` until the runtime dependency and intended interactive entrypoint are confirmed.
+
 ## 5. Proposed implementation PR sequence
 
 Each PR must remain independently reviewable and must not depend on unmerged work unless explicitly stated.
@@ -381,6 +392,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed PR #18's config diff and extracted account policy: recorded JH-010, an enabled account-creation example with blank credentials and a fallback condition that does not apply when the empty block exists. |
 | 2026-12-12 | Scheduler review identified Potential JH-P01: combined LinkedIn + Indeed wrapper invocations reuse one report folder; report preservation across the second Discovery remains to be reproduced before any code change. |
 | 2026-12-12 | Reviewed apply-schedule.sh and daily-run.sh lock behavior; recorded Potential JH-P03 because simultaneous or overlapping LinkedIn / Indeed launchd jobs may cause one source invocation to exit on the shared lock without an automatic retry. |
+| 2026-12-12 | Inspected the repository default-agent setting and tracked agent paths; recorded Potential JH-P02 pending confirmation of global/user-level OpenCode agent resolution. |
 | 2026-12-12 | Completed a focused Discovery instruction comparison and recorded JH-011: matching rules are duplicated across the top-level Skill and the mandatory step-2 / step-3 references. |
 | 2026-12-12 | Reviewed PR #18's Primary Agent diff against Discovery entrypoints and recorded JH-012: the manual-run live scheduler-lock check is removed but not relocated. |
 | 2026-12-12 | Compared Apply's general coverage-loop rule with §4g and PR #18's extracted retry reference; recorded JH-013, a confirmed conflict between manual continuation and post-audit stop instructions. |
