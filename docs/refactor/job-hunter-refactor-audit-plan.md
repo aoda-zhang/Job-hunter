@@ -109,6 +109,18 @@ The Apply Skill instructs the Agent when to read each. In particular, account ha
 
 **Proposed resolution — PR #40:** Discovery Step 3 keeps only generation triggers, the `message.md` artifact, field evidence and report timing. Cover Letter References each retain their own rule domain. The report Reference keeps report language and structure only; the example fence is fixed.
 
+## PR #40 behavior-preservation review
+
+Static review found one scope issue that must be resolved before PR #40 is merged:
+
+- Its Step 3 rewrite changes the Discovery generation trigger from `common.isNeededCover=true` to also generate a letter whenever an inspected form exposes a cover-letter field, even when the setting is false.
+- The existing Apply workflow already owns this field-triggered case: `job-apply/SKILL.md` §4 and `references/cover-letter-application.md` generate the vacancy-specific letter when a form exposes a field and no letter exists.
+- Therefore the new Step 3 condition moves this generation earlier, from Apply into Discovery. It is not required to remove duplicated instructions and changes phase ownership/timing.
+
+**Required for a behavior-preserving context refactor:** keep Discovery generation controlled by `common.isNeededCover`; retain full JD capture when either the setting is enabled or `coverLetterField=true`, so Apply has the source it needs; let the existing Apply Reference generate a field-triggered letter during Apply. If earlier generation is an intentional product change, separate it from PR #40 and review it as a distinct behavior change.
+
+No runtime checks were run for this documentation/context audit. PR #40 is Draft and currently has no submitted reviews or check runs visible.
+
 ## Target ownership
 
 | Concern | Single authoritative location |
