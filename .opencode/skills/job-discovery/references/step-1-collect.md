@@ -2,14 +2,9 @@
 
 Read this file when starting a run. It builds the `job-audit` list: every card the platforms returned, with no JD opened.
 
-## 0. One tab
+## 0. Browser tab
 
-Open the platform once and keep that tab's id for the whole step. Every query, filter change and page turn happens in that same tab.
-
-- Never call `browse.navigate` with a URL and no `tab`: that opens a new background tab. Pass the tab id you already hold to every browser call.
-- Never open a second tab for a fallback URL or a UI experiment. Load it in the existing tab instead.
-- If an extra tab appears anyway, close it immediately and record `tab hygiene` in `limitations`.
-- At the end of step 1 the search tab may stay open until the first JD is opened; step 3 reuses it.
+Use the single tab for the whole Discovery run as defined in `SKILL.md` §4. Step 1 does not open job postings; Step 3 reuses this tab.
 
 ## 1. Queries
 
@@ -61,7 +56,7 @@ For every card, and nothing more:
 
 **Do not open the posting, do not read the JD, do not judge the title in this step.**
 
-Cards in the previous-run set or with `appliedOn` set are not opened or judged: record them with status `previously reported` / `already applied (skipped)`.
+Cards in the previous-run or applied sets defined in `job-index-and-audit.md` are not opened or judged; record their required skip status.
 
 ## 5. job-audit output
 
