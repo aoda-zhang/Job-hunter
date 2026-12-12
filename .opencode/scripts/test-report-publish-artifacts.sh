@@ -42,7 +42,6 @@ JSON
 
 print -r -- "# Run report" > "$SOURCE/report.md"
 print -r -- "Example job description" > "$SOURCE/nested/jd.txt"
-print -r -- '{"attempts":[]}' > "$SOURCE/nested/fields.json"
 print -r -- '{"version":1}' > "$SOURCE/nested/cover-letter.json"
 print -r -- "PDF fixture" > "$SOURCE/nested/letter.pdf"
 print -r -- "temporary helper" > "$SOURCE/.step2.py"
@@ -72,7 +71,6 @@ for path in "${EXPECTED[@]}"; do
 done
 
 UNEXPECTED=(
-  "2026-12-12/run-1200/nested/fields.json"
   "2026-12-12/run-1200/.step2.py"
   "2026-12-12/run-1200/audit/trace.json"
   "2026-12-12/run-1200/application.log"
