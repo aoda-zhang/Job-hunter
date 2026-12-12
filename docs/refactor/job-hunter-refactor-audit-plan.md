@@ -482,7 +482,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | In progress: feed paths are disabled by default and isolated from normal job discovery; JH-067 confirms a stale `job-index.json` lookup in Feed Jobs; complete remaining enabled-path and report-ownership checks |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | In progress: only test-coverage-guard.sh exists with 16 coverage cases; scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope regression coverage remain outstanding (JH-051, JH-063, JH-082) |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Confirm configured default agent exists and all entrypoints select the intended agent |
-| JH-A10 | Documentation and references | README variants, all Skill/Reference links and scripts | In progress: global platform-halt wording remains in all README variants (JH-049); stale config descriptions remain in translated READMEs (JH-019); markdown-link scan found only placeholder values, continue checking inline script/reference paths and cross-language parity |
+| JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | In progress: global platform-halt wording remains in all README variants (JH-049); stale config descriptions remain in translated READMEs (JH-019); JH-083 confirms broken plugin paths in `.opencode/plugins/README.md`; continue checking inline script/reference paths and cross-language parity |
 
 ### Potential JH-P01 — source-specific scheduler sessions reuse one report folder
 
@@ -1131,6 +1131,17 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not add tests for lifetime Submitted-history dedupe or automatic interrupted-run recovery; preserve the user-approved previous-run-only audit policy.
 - Acceptance: Each critical script has deterministic positive and negative fixtures; privacy tests use synthetic personal data; the CI gate fails on any fixture failure and reports the affected script / case.
 
+### JH-083 — Plugin README links and setup example reference moved directories
+
+- Status: Confirmed broken documentation paths on current main.
+- Evidence:
+  - `.opencode/plugins/README.md` links to `./free-model-filter`, `./coding-model-filter` and `./context-window-filter`, and its setup example registers those paths under `./plugins/`.
+  - The tracked tree contains those three plugin directories only under `.opencode/plugins-disabled/`; they do not exist under `.opencode/plugins/`. Only `auto-model-switch` remains in the active plugin directory.
+  - The README still describes four active plugins and presents the moved plugins in its active load-order example without explaining that they are disabled.
+- Risk: Following the README produces broken relative links and a plugin configuration that points to missing directories; readers may believe disabled plugins are active.
+- Direction: Align the plugin README with the tracked layout. Either document the three plugins explicitly as disabled and link to `../plugins-disabled/...`, or restore them to the active plugin directory only if they are intended to be enabled. Keep the setup example limited to active paths.
+- Acceptance: Every relative plugin link resolves in the repository; the setup example references only existing active plugin directories; disabled plugin status is explicit.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1219,6 +1230,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared the P3 company-name rule and batch-check claims with actual validators: recorded JH-078 because neither per-letter validation nor the batch script enforces the required target-company mention, despite the batch docstring claiming it does. |
 | 2026-12-12 | Inspected `check_batch.py` failure handling: recorded JH-079 because unreadable JSON files are printed as failures but do not affect the final exit code, and batch mode does not run the per-letter checker. |
 | 2026-12-12 | Compared the repository's only test script with the deterministic form, cover-letter and report-publishing pipelines: recorded JH-082 because none of those critical paths has automated fixture coverage. |
+| 2026-12-12 | Checked relative links in the plugin documentation against the tracked tree: recorded JH-083 because three plugin links still point to directories moved under `plugins-disabled`. |
 | 2026-12-12 | Compared report-publisher pruning with the private application-log policy: recorded JH-068 because the publisher's broad Markdown allowlist preserves any existing `reports/applications/*.md` files in the remote repo. |
 | 2026-12-12 | Compared Desktop-copy implementation with trace-audit outputs: recorded JH-069 because the recursive copy loop includes non-hidden `audit/trace.json`, `audit/retry.json` and `audit/trace.txt`, beyond the documented report-artifact scope. |
 | 2026-12-12 | Traced fields.json contents from Apply form answers to report publishing: recorded JH-070 because applicant-provided values can be copied to the configured report remote without redaction. |
