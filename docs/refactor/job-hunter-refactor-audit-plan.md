@@ -416,14 +416,14 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not weaken native `required` or `aria-required` detection, or infer mandatory status from unrelated page text.
 - Acceptance: A fixture with two sibling fields (one required and one optional) inside a shared container proves only the required field is marked required; explicit and localized label markers remain supported when attached to the correct field.
 
-### JH-033 — Coverage gate bypasses required attempt timestamps for log-backed outcomes
+### JH-033 — Coverage gate accepts log-backed outcomes without validating their timestamp
 
 - Status: Confirmed by static inspection of current main; runtime fixture not yet run.
-- Evidence: `.opencode/skills/job-apply/SKILL.md` §6 requires `applyAttemptedAt` for `submitted`, `blocked`, `failed` and `skipped` outcomes. In `.opencode/scripts/check-apply-coverage.sh`, the `skipped` branch accepts a matching applications-log row directly (`logged in {"skipped", "failed"}`) without calling `field_ok`; for other outcomes, `evidence_ok` also accepts a matching log status without requiring `fields.json.applyAttemptedAt`. The gate therefore accepts log-backed `Submitted` / `Skipped` outcomes even when the required timestamp is absent from `fields.json`.
-- Risk: The coverage gate can report complete while the per-vacancy audit record violates the documented schema, weakening traceability and making downstream consumers see incomplete state.
-- Direction: Enforce the required timestamp at the authoritative record boundary for every status that requires it. If the applications log is intentionally sufficient evidence for a specific status, explicitly amend the schema and downstream contract rather than silently bypassing the field requirement.
+- Evidence: `.opencode/skills/job-apply/SKILL.md` §6 requires `applyAttemptedAt` for `submitted`, `blocked`, `failed` and `skipped` outcomes. In `.opencode/scripts/check-apply-coverage.sh`, the `skipped` branch accepts a matching applications-log row directly (`logged in {"skipped", "failed"}`) without calling `field_ok`. Other log-backed outcomes also bypass the timestamp check: `log_status()` reads status and notes but never validates the log's `Applied at` column, while `evidence_ok` accepts the matching status without `fields.json.applyAttemptedAt`. This matters because §6 separately says successful submissions do not retain the per-job `fields.json` record.
+- Risk: The coverage gate can report complete when neither the retained per-job record nor the applications log proves the mandatory attempt timestamp.
+- Direction: Validate the timestamp in the authoritative record for each outcome: `fields.json.applyAttemptedAt` where that file is retained, or the applications-log `Applied at` value where the successful-submission workflow intentionally omits it. Keep the storage rule explicit.
 - Non-goals: Do not require an `attempts[]` trail for statuses where the Skill does not require one; do not change read-only inspection semantics in this finding.
-- Acceptance: Fixtures for each applicable status fail when `applyAttemptedAt` is missing and pass when it is present; log-only and fields-only paths obey the same documented contract.
+- Acceptance: Fixtures for Submitted, Skipped, Blocked and Failed fail when their applicable authoritative timestamp is absent and pass when it is present; log-only and fields-backed paths obey the documented storage contract.
 
 ### JH-034 — Read-only inspection timestamp requirements contradict each other
 
