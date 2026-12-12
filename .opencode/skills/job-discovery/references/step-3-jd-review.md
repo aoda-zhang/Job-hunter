@@ -9,7 +9,7 @@ Read this file after step 2. Open the `sent to JD review` rows one at a time, in
 3. Never reopen a JD for a missing report field — write `Not stated` / `unknown` / `review` instead.
 4. Reuse the single working tab from step 1: navigate it to each canonical URL. Do not open a second tab, not even for a fallback URL or a re-check — the merged list in `job-audit.md` is the search record, so the search page does not need to stay open. An apply-form tab (external ATS) is the only allowed second tab and is closed immediately after its row is written; a `fill`-mode tab the user must submit stays open and is reported. Close the working tab when the last row is written.
 
-Strictly sequential: one posting, one tab, one row at a time.
+One posting and one row at a time; reuse the single working tab from step 1.
 
 ## 2. Checks, in order — stop at the first confirmed mismatch
 
