@@ -10,8 +10,8 @@
 #       reports/2026-11-24/2026-11-24-1500
 #
 # A run folder is published as a filtered tree: only report artifacts
-# (report.md, job-audit.md, per-vacancy
-# fields.json / cover-letter.json / jd.txt / *.pdf) are copied. Hidden scratch files
+# (Markdown, PDFs, per-vacancy cover-letter.json and jd.txt) are copied.
+# Form answers in fields.json and internal application / run data stay local. Hidden scratch files
 # (.step2.py, .q1.tsv, .DS_Store, ...) never reach the report repo. A legacy
 # destination ending in report.md publishes the folder that contains it, so old
 # invocations keep working without creating a directory named report.md.
@@ -48,9 +48,12 @@ case "$SRC_ABS" in
     print -u2 -- "private report source cannot be published: $SRC"
     exit 2
     ;;
+  */fields.json)
+    print -u2 -- "fields.json is local-only and cannot be published"
+    exit 2
+    ;;
 esac
 
-# Normalize harmless path spelling before enforcing destination boundaries.
 # Normalize harmless path spelling before enforcing destination boundaries.
 while :; do
   normalized="$(print -r -- "$DEST" | sed -E 's#^(\./)+##; s#//+#/#g; s#/\./#/#g; s#/\.$##; s#/$##')"
@@ -72,6 +75,12 @@ fi
 case "$DEST_CHECK" in
   reports/applications|reports/applications/*|reports/runs|reports/runs/*)
     print -u2 -- "private report destination cannot be published: $DEST"
+    exit 2
+    ;;
+esac
+case "$DEST" in
+  fields.json|*/fields.json)
+    print -u2 -- "fields.json is local-only and cannot be published"
     exit 2
     ;;
 esac
@@ -148,7 +157,7 @@ prune_report_repo() {
       .*) rm -f "$f"; continue ;;
     esac
     case "$rel" in
-      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
+      *.md|*.pdf|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
       *) rm -f "$f" ;;
     esac
   done < <(find reports -type f 2>/dev/null)
@@ -166,7 +175,7 @@ copy_report_tree() {
       .*) skipped=$((skipped + 1)); continue ;;
     esac
     case "$rel" in
-      *.md|*.pdf|*/fields.json|fields.json|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
+      *.md|*.pdf|*/cover-letter.json|cover-letter.json|*/jd.txt) ;;
       *) skipped=$((skipped + 1)); continue ;;
     esac
     mkdir -p "$target/${rel:h}"
