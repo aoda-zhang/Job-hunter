@@ -1222,9 +1222,9 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 
 ### JH-082 — Form, cover-letter and report pipelines have no regression fixtures
 
-- Status: Confirmed test-coverage gap on current main.
+- Status: Confirmed test-coverage gap on current main. Open Draft PRs #23–#29 and #32 add focused publisher, Desktop, privacy, form-profile, batch-failure and dropdown-helper tests; none are merged, and browser / full-pipeline coverage remains absent.
 - Evidence:
-  - The repository contains only `.opencode/scripts/test-coverage-guard.sh`; there is no dedicated local fixture suite for the other critical workflows.
+  - The current main branch contains only `.opencode/scripts/test-coverage-guard.sh`; there is no merged dedicated local fixture suite for the other critical workflows.
   - No automated fixtures exercise `form-scan.js`, `form-fill.js`, `form-fill.sh`, `form-upload.sh`, the cover-letter `render.py` / `check_letter.py` / `alignment.py` / `check_batch.py` pipeline, or `report-publish.sh` / `copy-report-to-desktop.sh`.
   - The static audit has identified correctness and privacy-boundary issues in these paths (including JH-020, JH-021, JH-071, JH-076–JH-079 and JH-068–JH-070), but no existing tests would detect regressions in them.
 - Risk: These high-impact paths can change without deterministic feedback. Manual review alone does not reliably catch fabricated candidate answers, invalid form mapping, failed uploads, cover-letter gate regressions, or publication of private artifacts.
