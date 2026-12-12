@@ -29,5 +29,5 @@ fi
 TMP="$(mktemp "${TMPDIR:-/tmp}/form-fill.XXXXXX.js")"
 trap 'rm -f "$TMP"' EXIT
 
-python3 "$REPO/.opencode/scripts/build_form_profile.py" "$CONFIG" "$REPO/.opencode/scripts/form-fill.js" "$TMP" "$FOLDER"
+python3 "$REPO/.opencode/scripts/build_form_profile.py" "$CONFIG" "$REPO/.opencode/scripts/form-fill.js" "$TMP" "$FOLDER" || exit $?
 browse execute --file "$TMP" --tab "$TAB" --timeoutMs=180000
