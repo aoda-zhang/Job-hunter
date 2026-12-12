@@ -94,7 +94,7 @@ cp help.example.json help.json
 | `common.technicalKeywords.supportingOnly` | 否 | 单独出现永不触发匹配的词（REST APIs、Microservices、Microfrontend、Responsive Web Design、Azure、Docker、Kubernetes、GitHub Actions、CI/CD、DevOps、Git、GitHub、Figma、Jira、Confluence、Agile/Scrum）。它们只在已命中具体 CV 技术点后作为补充。 |
 | `common.technicalKeywords.matchMode` | 是 | `any`：配置的 CV 技术点都可计入，但至少要有 `minMatches` 个不同词命中；`all`：必须全部命中。 |
 | `common.workModes` / `common.employmentTypes` / `common.seniority.include` | 否 | 可选匹配维度。全列或为空 = 不筛选。 |
-| `common.skipPreviousReport` | 否 | 默认 `true`。上一轮**职位检索**的 `job-audit.md` 合并列表里出现过的职位直接跳过，无论上一轮最终状态是 matched、review、excluded、浅过滤还是已跳过仅当该 audit 缺失时回退到该轮日报表格，并记录回退。 |
+| `common.skipPreviousReport` | 否 | 默认 `true`。上一轮**职位检索**的 `job-audit.md` 合并列表里出现过的职位直接跳过，无论上一轮最终状态是 matched、review、excluded、浅过滤还是已跳过；仅当该 audit 缺失时回退到该轮日报表格，并记录回退。 |
 | `common.dedupe.crossSource` | 否 | 默认 `true`。公司 + 职位 + 城市（规范化后）相同即视为同一职位，第二个平台的行加注记而不重复列出。 |
 | `common.dedupe.skipApplied` | 否 | 默认 `true`。某个职位在一个平台投递过，其他平台就跳过，永不重复投递。 |
 | `common.report.splitBySource` | 否 | 默认 `true`。日报按平台分节，顺序同 `sources`，每节只有一张合并表。 |

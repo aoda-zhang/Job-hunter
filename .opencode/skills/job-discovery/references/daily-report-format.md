@@ -242,7 +242,7 @@ A single top-level section, always immediately before the excluded table (sectio
 |---|---|---|---|---|---|---|---|---|---|---|
 
 - Heading: `Submitted` (translated in the report language).
-- Only matched rows whose application was submitted (`applyStatus: "submitted"` / `appliedOn` set, `Apply form` = `Submitted`); excluded, review and feed rows never appear here.
+- Only matched rows whose application was submitted (`applyStatus: "submitted"` / `appliedOn` set, `Apply form` = `Submitted`); excluded and review rows never appear here.
 - Same columns as Matched jobs. Number `#` from 1 across the whole section.
 - Order by `sources` order first (LinkedIn, then Indeed), then `common.sortBy`/`common.sortDirection`; ties keep the order they had in the matched table.
 - When an application is submitted, move the row out of its source section into this section and renumber the source section's `#`.
