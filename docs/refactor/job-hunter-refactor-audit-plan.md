@@ -491,6 +491,20 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not change coverage-gate behavior or test assertions as part of this safety fix; do not add test infrastructure unrelated to filesystem isolation.
 - Acceptance: Pre-create sentinel files in the target daily directory and application log, run the test, and prove both remain byte-for-byte unchanged; prove all generated fixtures are removed; prove parallel test runs use independent temporary roots.
 
+### JH-097 — Report-expiry dry run mutates and cleans the local cache
+
+- Status: Confirmed by static inspection of `.opencode/scripts/expire-reports.sh`.
+- Evidence:
+  - The script documents `--dry-run` as “show what would happen, change nothing”.
+  - Before entering the dry-run branch, it clones or reuses the report-repository cache, fetches the remote, and resolves the target branch.
+  - Inside the `--dry-run` branch it executes `git checkout -B "$BRANCH" "origin/$BRANCH"`, `git reset --hard "origin/$BRANCH"` and `git clean -fdq` before calculating and displaying the proposed expiry.
+  - These commands can discard local modifications and remove untracked files from the cache, including when the caller has explicitly set `JOB_HUNTER_REPORT_CACHE` to a non-default path. The dry run does not push, but it is not locally read-only.
+- Risk: A user can lose uncommitted cache changes or untracked files while only asking to preview expiry. The impact is confined to the configured report-repository cache; this does not directly delete local daily reports or rewrite the remote repository.
+- Direction: Make dry-run inspection read-only. Calculate expiry from a temporary disposable clone/worktree, or inspect the fetched remote tree without resetting or cleaning the configured cache.
+- Non-goals: Do not change expiry policy, retention calculations, or remote history-rewrite behavior in this fix.
+- Acceptance: Seed the configured cache with a modified tracked file and an untracked sentinel, run `expire-reports.sh --dry-run`, and prove both remain byte-for-byte unchanged while the proposed expiry output is correct; also verify the remote ref and history are unchanged.
+
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -702,6 +716,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-094 | OpenCode plugin timer cleanup | Cancel delayed model-refresh timers on plugin unload |
 | JH-095 | No implementation | Withdrawn as duplicate of JH-029 / JH-030 |
 | JH-096 | Regression-harness filesystem isolation | Run fixtures under isolated temporary paths; preserve pre-existing report data |
+| JH-097 | Expiry dry-run cache safety | Preview expiry without resetting or cleaning the configured cache |
 | JH-P02 | Project default-agent self-containment | Select a tracked primary agent or track the intended orchestrator; verify in a clean environment |
 | JH-P01 | No implementation | Superseded by JH-064; combined-source report ownership is tracked there |
 | JH-P03 | No implementation | Superseded by JH-065 after the sequential-schedule clarification |
@@ -1505,6 +1520,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Continued cross-finding duplicate review across form mapping / requiredness (JH-020, JH-026, JH-029, JH-030, JH-032, JH-071, JH-084), test coverage (JH-022, JH-051, JH-082), scheduler / trace / report integrity (JH-044, JH-045, JH-059–JH-064), privacy and artifact boundaries (JH-068–JH-070), and Cover Letter validation (JH-076–JH-079). No additional exact duplicate was found in these clusters. The findings share adjacent workflows but have distinct failure conditions or affected outputs: phone normalization vs missing phone-country mapping; mapping-rule drift vs absent configured-answer plumbing; requiredness false-negative vs ancestor-text false-positive vs missing-answer blocker omission; separate coverage and trace parsers; distinct trace-audit failure vs retry-result handling; distinct run-path, transport recovery, incomplete report, audit completeness and combined-source ownership defects; separate remote-publisher, Desktop-copy and applicant-data exposure boundaries; and separate alignment, P3 word-budget, company-name and batch-exit checks. JH-022 is a broad test-coverage inventory; JH-051 and JH-082 retain the scheduler and form/cover/report-specific test scopes. JH-059's concurrency acceptance criteria were removed because the user confirmed sequential platform execution; no lock redesign or concurrency test is authorized under the current workflow. This is a static document-level dedupe review, not fresh runtime validation. |
 | 2026-12-12 | Continued duplicate review across application evidence / coverage and vacancy identity (JH-033–JH-043, JH-052–JH-058). No exact duplicate was found. Related findings remain separate because they validate different contracts: timestamp presence in the authoritative outcome record (JH-033) versus timestamp syntax (JH-042); inspection timestamp semantics (JH-034) versus no-open skip metadata (JH-053); pre-submit verification retention (JH-035) versus applicant-data publication privacy (JH-070); attempt-entry schema completeness (JH-036) versus timestamp format (JH-042); duplicate report rows (JH-037), incomplete / weak identity matching (JH-039), extra-folder dedupe (JH-043), and per-vacancy folder collision / trace-folder resolution (JH-055); temporary bot-check retry state (JH-052) versus trace-audit remediation retry (JH-045); and cross-source mirrored postings (JH-057) versus multi-city identity policy (JH-058). These findings should share a canonical vacancy-identity contract where appropriate, but their independent acceptance tests must remain. Static cross-finding review only; no new runtime tests were run. |
 ## 9. Audit activity log
+| 2026-12-12 | Added JH-097 after tracing the report-expiry `--dry-run` path: it resets the configured cache to the remote branch and removes untracked files before reporting the proposed expiry, despite promising no changes. Scope is limited to local cache mutation; remote history remains untouched. Static source confirmation; sentinel-preservation fixture outstanding. |
 ## 10. OpenCode documentation and runtime conformance (mandatory audit area)
 **Requirement:** Job-hunter is primarily operated through OpenCode. All OpenCode-facing files and instructions must conform to the current official OpenCode documentation and the current published configuration schema. A README or skill must not describe unsupported fields, obsolete APIs, incorrect discovery paths, or behavior that differs from the installed OpenCode runtime. Official documentation and schema are the source of truth; third-party guides are not authoritative.
 **Official references checked on 2026-12-12:**
