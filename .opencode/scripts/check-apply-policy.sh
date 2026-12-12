@@ -47,7 +47,7 @@ DOCS=(
   "$REPO"/.opencode/skills/*/references/*.md
 )
 
-if ! grep -qF -- "## 4c. Mandatory post-fill verification" "$REPO/.opencode/skills/job-apply/references/verification-recovery.md"; then
+if ! grep -qF -- "## 4c. Mandatory post-fill verification" "$REPO/.opencode/skills/job-apply/references/verification.md"; then
   print -u2 -- "apply-policy: post-fill verification reference is missing"
   exit 1
 fi
