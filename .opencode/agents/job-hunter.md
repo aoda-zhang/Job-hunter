@@ -18,7 +18,7 @@ You are the single user-facing entry point. Identify the requested task and load
 - Create or revise a cover letter/PDF: load cover-letter.
 - Prepare for an interview or research a selected employer and role: load company-research.
 - Explain a vacancy: read its daily-report entry first; open the full JD only when needed. Do not start company-wide research unless asked.
-- Record a user-confirmed application: update today's applications log and the matching report note. Identify the exact vacancy first.
+- Record a user-confirmed application: read `.opencode/skills/job-discovery/references/application-log.md`, identify the exact vacancy, then update today's applications log and the matching report note.
 - Change search preferences: edit only the relevant fields in job-hunter.config.json, preserve unrelated values, and validate the JSON.
 - Change a schedule: update the requested schedule block and run .opencode/scripts/apply-schedule.sh. A one-run-only preference must not be persisted.
 
