@@ -152,6 +152,7 @@ The PR #40 branch still leaves a few instructions in multiple active context sou
 2. **Full JD capture:** Cover Letter's `jd-analysis.md` owns complete JD capture and `jd.txt`. Apply's `cover-letter-application.md` repeats the expansion/copy procedure when the file is missing. Keep the recovery path, but route it through the Cover Letter Skill rather than maintaining a second capture procedure.
 3. **Apply cover-letter routing:** `job-apply/SKILL.md` already decides when to load `cover-letter-application.md`; that Reference repeats the same load condition in its introduction. The Skill should own routing, while the Reference owns the procedure.
 4. **Phase boundaries:** The Primary Agent states the `JOB_HUNTER_PHASE` boundaries, and Discovery repeats the same split-phase prohibitions. Keep the global gate in the always-loaded Agent; the Skill should describe only its stage handoff and link back to that gate.
+5. **Cover Letter Skill summary:** `cover-letter/SKILL.md` repeats complete JD capture/ranking/language, P3 source limits, P2 immutability and review/check instructions already defined by `jd-analysis.md`, `p3-guidance.md`, `structure.md` and `review.md`. Keep the Skill as a short ordered router (read the relevant Reference, render, review); keep detailed rules in their References.
 
 These are context-only consolidation candidates. Preserve the missing-artifact recovery, phase isolation and existing application outcomes; do not remove safeguards merely to reduce line count.
 
