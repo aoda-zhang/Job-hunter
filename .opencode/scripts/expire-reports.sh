@@ -22,7 +22,6 @@ setopt NULL_GLOB
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 CONFIG="${JOB_HUNTER_CONFIG:-$REPO/job-hunter.config.json}"
 CACHE="${JOB_HUNTER_REPORT_CACHE:-$HOME/Library/Caches/job-hunter/report-repo}"
-LOCK="$CACHE.lock"
 LOG="${JOB_HUNTER_EXPIRE_LOG:-$HOME/Library/Logs/jobhunter-expire.log}"
 MANIFEST=".expiry.json"
 
@@ -38,6 +37,27 @@ for arg in "$@"; do
     *) print -u2 -- "unknown argument: $arg"; exit 2 ;;
   esac
 done
+
+DRY_RUN_ROOT=""
+if [ "$DRY_RUN" = "1" ]; then
+  DRY_RUN_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/job-hunter-expiry-dry-run.XXXXXX")" || exit 1
+  CACHE="$DRY_RUN_ROOT/report-repo"
+  LOG="$DRY_RUN_ROOT/expiry.log"
+fi
+LOCK="$CACHE.lock"
+LOCK_ACQUIRED=0
+cleanup() {
+  if [ "$LOCK_ACQUIRED" = "1" ]; then
+    rm -rf "$LOCK"
+  fi
+  if [ -n "$DRY_RUN_ROOT" ]; then
+    rm -rf "$DRY_RUN_ROOT"
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
 
 log() { print -r -- "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG"; }
 
@@ -73,7 +93,9 @@ if ! [[ "$HOURS" =~ '^[0-9]+([.][0-9]+)?$' ]]; then
 fi
 TTL="$(awk -v h="$HOURS" 'BEGIN { printf "%d", h * 3600 }')"
 
-mkdir -p "$HOME/Library/Logs" "$(dirname "$CACHE")"
+if [ "$DRY_RUN" != "1" ]; then
+  mkdir -p "$HOME/Library/Logs" "$(dirname "$CACHE")"
+fi
 
 # One cleanup at a time: a slow push must not race the next timer tick.
 if ! mkdir "$LOCK" 2>/dev/null; then
@@ -84,8 +106,8 @@ if ! mkdir "$LOCK" 2>/dev/null; then
   rm -rf "$LOCK"
   mkdir "$LOCK" 2>/dev/null || exit 0
 fi
-print -r -- $$ > "$LOCK/pid"
-trap 'rm -rf "$LOCK"' EXIT INT TERM HUP
+print -r -- $ > "$LOCK/pid"
+LOCK_ACQUIRED=1
 
 if [ "$MODE" = "delete-repo" ]; then
   if ! command -v gh >/dev/null 2>&1; then
