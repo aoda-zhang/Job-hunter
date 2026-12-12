@@ -126,13 +126,26 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not simplify status categories or redefine what counts as an attempt.
 - Acceptance: The extracted workflow retains the exact status semantics, help.json question IDs, unattempted count and explicit incomplete-run reporting.
 
+### JH-008 — Language-priority instructions still require a cross-source global queue
+
+- Status: Confirmed on current main.
+- Evidence:
+  - `.opencode/agents/job-hunter.md` instructs Apply to process English, then German, then Other/Unknown "across every source" and to build one global queue across all sources.
+  - `.opencode/skills/job-discovery/SKILL.md` says the Apply phase uses one global language-priority queue across all sources and posting types.
+  - `.opencode/scripts/daily-run.sh` executes a complete LinkedIn discovery → LinkedIn apply cycle before starting the Indeed discovery → Indeed apply cycle. It does not discover all sources first and then apply globally.
+  - The user-approved requirement is language ordering within each Discovery run, not a cross-source global queue.
+- Risk: The instructions promise an ordering the scheduler cannot implement. They can also cause the agent to wait for jobs from a source whose Discovery has not started, or misrepresent the actual application order.
+- Direction: Align the Agent and Discovery Skill with the existing source-scoped scheduler: after each source's Discovery, apply that source's matched jobs in English → German → Other/Unknown order, preserving report order within each language group. Do not introduce cross-source buffering or change scheduler phase order.
+- Non-goals: Do not change JD language classification, matching eligibility, source schedules, source order, or the user's English-before-German preference within each Discovery run.
+- Acceptance: Agent, Discovery Skill and scheduler prompts describe the same source-scoped lifecycle; tests or a deterministic fixture prove language ordering within one source; a two-source scenario proves LinkedIn Apply completes before Indeed Discovery/Apply begins and no cross-source queue is implied.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
 
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
-| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | Confirm stage ownership, conditional reference loading, no duplicated filters or changed source behavior |
+| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008 confirmed; continue checking stage ownership, conditional reference loading, duplicated filters and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Identify duplicated/contradictory rules; preserve the approved four-paragraph structure and fixed P2 behavior |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | Verify manual vs scheduled paths, source ordering, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Build a field-by-field schema inventory; identify stale, unused or undocumented fields before changing any |
@@ -213,6 +226,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-005 | Policy checker PR | Positive and negative checker tests |
 | JH-006 | Config/schema PR | Schema validation, account creation on/off, stale-key scan |
 | JH-007 | Apply extraction PR | Report status and audit semantics preserved exactly |
+| JH-008 | Agent / Discovery policy alignment PR | Source-scoped scheduler lifecycle and per-Discovery language ordering; no cross-source queue |
 
 ## 8. Current implementation PR handling
 
@@ -236,3 +250,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | Date | Change |
 |---|---|
 | 2026-12-12 | Initial P0 findings and proposed review workflow recorded. Confirmed findings are based on the initial inspection and must be revalidated against the latest main before implementation. |
+| 2026-12-12 | Revalidated language-ordering scope against current main and scheduler: recorded JH-008, a confirmed contradiction between cross-source global-queue instructions and source-scoped scheduled Discovery/Apply cycles. |
