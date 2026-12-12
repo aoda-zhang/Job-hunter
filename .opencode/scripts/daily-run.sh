@@ -287,7 +287,7 @@ continue_apply_phase() {
     --auto \
     --archived \
     --title "$title continuation $attempt $(date +%F)" \
-    "Coverage gate failed for $folder (continuation $attempt). Load job-apply and process only the unmatched vacancies listed below, in order. Do not run Discovery or modify rows that already have an outcome. Update the required records and rerun the coverage gate.
+    "Coverage gate failed for $folder (continuation $attempt). Load job-apply and process only the unattempted matched vacancies listed below, in order. Do not run Discovery or modify rows that already have an outcome. Update the required records and rerun the coverage gate.
 $jobs" \
     >> "$LOG" 2>&1
   unset JOB_HUNTER_PHASE
