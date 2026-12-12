@@ -144,6 +144,15 @@ The PR #40 branch still leaves a few instructions in multiple active context sou
 
 These are context-only consolidation candidates. Preserve the missing-artifact recovery, phase isolation and existing application outcomes; do not remove safeguards merely to reduce line count.
 
+## Trust-signal rule duplication
+
+The same trust-signal policy is loaded more than once within each active phase:
+
+- **Discovery:** the Primary Discovery Skill defines primary-platform stop-all and third-party per-vacancy handling. The LinkedIn and Indeed References restate both actions, and Step 1 repeats the CAPTCHA/login/rate-limit stop rule.
+- **Apply:** the Apply Skill states third-party per-job handling in both its queue rules and detailed hard rules; primary-platform halt behavior is also repeated in the hard-rule section.
+
+Keep one shared rule owner per phase. Platform References should retain only platform-specific signal recognition and point to the Discovery Skill for the response; Step 1 should point to the same rule. In Apply, keep the always-loaded hard gate and make the shorter queue rule a pointer, or vice versa. Preserve the separate Discovery and Apply gates because they run in separate sessions.
+
 ## Target ownership
 
 | Concern | Single authoritative location |
