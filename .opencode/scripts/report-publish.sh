@@ -50,9 +50,29 @@ case "$SRC_ABS" in
     ;;
 esac
 
+# Normalize harmless path spelling before enforcing destination boundaries.
+while [[ "$DEST" == ./* ]]; do
+  DEST="${DEST#./}"
+done
+while [[ "$DEST" == *//* ]]; do
+  DEST="${DEST//\\/\\//\\/}"
+done
+
 # Keep every write inside the report cache.
 case "/$DEST/" in
   //*|*/../*|*/..) print -u2 -- "invalid destination: $DEST"; exit 2 ;;
+esac
+
+# A legacy run-folder destination ending in report.md resolves to its parent.
+DEST_CHECK="$DEST"
+if [ -d "$SRC_ABS" ] && [ "${DEST_CHECK:t}" = "report.md" ]; then
+  DEST_CHECK="${DEST_CHECK:h}"
+fi
+case "$DEST_CHECK" in
+  reports/applications|reports/applications/*|reports/runs|reports/runs/*)
+    print -u2 -- "private report destination cannot be published: $DEST"
+    exit 2
+    ;;
 esac
 
 if ! command -v jq >/dev/null 2>&1; then
