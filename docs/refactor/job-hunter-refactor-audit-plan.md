@@ -153,6 +153,16 @@ The same trust-signal policy is loaded more than once within each active phase:
 
 Keep one shared rule owner per phase. Platform References should retain only platform-specific signal recognition and point to the Discovery Skill for the response; Step 1 should point to the same rule. In Apply, keep the always-loaded hard gate and make the shorter queue rule a pointer, or vice versa. Preserve the separate Discovery and Apply gates because they run in separate sessions.
 
+## PR #40 JD-expansion rule check
+
+One instruction removed from Discovery Step 3 is not explicit in the new Cover Letter owner:
+
+- The old Step 3 required clicking `… more`, `Show more` or `Mehr anzeigen` before saving the complete posting.
+- The PR #40 `jd-analysis.md` says to read and save the complete JD, but does not state how to expand a collapsed description.
+- Discovery's technical-stack check already expands the JD, and Apply's missing-`jd.txt` recovery also says to expand it. However, a standalone Cover Letter Skill invocation does not have that explicit instruction.
+
+**Required:** put the expand-before-capture rule in `cover-letter/references/jd-analysis.md`, its canonical owner. This preserves the old behavior across Discovery, Apply recovery and standalone cover-letter requests without keeping a duplicate in Step 3.
+
 ## Target ownership
 
 | Concern | Single authoritative location |
