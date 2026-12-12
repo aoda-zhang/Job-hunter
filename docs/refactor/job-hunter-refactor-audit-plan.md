@@ -1186,6 +1186,8 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
   - The README's statement that the failed message is not resent automatically is consistent with the documented behavior of the current implementation; the dead/unsupported resend attempt should be removed unless automatic resubmission is deliberately selected and tested.
   - The event names used by the plugin — model.updated, session.model.selected, session.step.failed and session.execution.failed — are present in the current OpenCode event schema. Do not classify these event names as API mismatches.
   - Official references: https://opencode.ai/docs/build/plugins/server/ and https://github.com/anomalyco/opencode/blob/dev/packages/schema/src/session-event.ts
+- Risk: The `any` cast hides API drift and leaves dead, undocumented retry code in the plugin. This is not evidence that the failed prompt is currently retried; the documented behavior remains a model switch for the next prompt.
+- Direction: Preserve the README's current next-prompt-only behavior unless the user explicitly chooses otherwise. Remove the message-history lookup and undocumented resend probes; if resubmission is later required, retrieve messages with `ctx.session.context()` and use the documented `ctx.session.prompt()` method with deliberate duplicate-delivery semantics.
 - Non-goals: Do not change model ranking, retry thresholds, or failure-event selection as part of this API-conformance finding.
 - Acceptance: Type-check against the supported @opencode/plugin version with no any-based API probing; fixture/runtime checks prove the chosen next-prompt or resubmission behavior; README matches the observed behavior.
 
