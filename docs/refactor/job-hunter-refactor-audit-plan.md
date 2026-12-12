@@ -460,7 +460,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059, JH-060 and JH-061 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-062 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
@@ -908,6 +908,20 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) LinkedIn and Indeed both recover when the CLI exits non-zero but their own report is complete; (2) both remain failed when the report is missing or incomplete; (3) Apply and Coverage Gate still run only after report completion; (4) final exit status reflects actual phase / coverage outcome rather than a recovered transport error; (5) regression tests cover both sources symmetrically.
 - Non-goals: Do not suppress genuine Discovery, Apply or Coverage Gate failures; do not alter platform-scoped halt behavior.
 
+### JH-062 — An incomplete report file can be treated as a successful zero-match Discovery
+
+- Status: Confirmed scheduler control-flow defect; runtime reproduction with a deliberately partial report remains a regression-test requirement.
+- Evidence:
+  - `.opencode/scripts/daily-run.sh` defines `report_ready()` to require a report summary row matching `Matched / Matches / 匹配` and a numeric count.
+  - Both source lifecycles call `wait_for_report "$folder" ... || true`, explicitly discard the readiness timeout/failure.
+  - After waiting, each lifecycle checks only whether `$folder/report.md` exists. It does not require `report_ready "$folder"` to succeed before proceeding.
+  - `report_matched()` prints `0` when the report is missing the summary row. If a partial report file exists, the lifecycle therefore takes the zero-match branch, skips Apply and never runs the coverage gate for those rows.
+  - The final exit status only checks `linkedin_code` and `indeed_code`; this incomplete-report path does not set either code non-zero.
+- Risk: Discovery can write or leave behind a partial `report.md` and then stall or fail before the summary is written. The scheduler may interpret it as a valid zero-match result, skip all applications and coverage checks, and exit successfully. This silently loses matched vacancies and produces a false-success run.
+- Direction: Treat report readiness as a hard phase postcondition. Preserve the result of `wait_for_report`; if readiness times out or the completion marker is absent, mark that source incomplete and set its exit code non-zero. Never interpret an absent / malformed summary as zero matches. Consider validating the mandatory run header, summary and required audit artifact before Apply.
+- Acceptance: (1) Missing report fails the source phase; (2) partial report file without the completion summary fails and never starts Apply; (3) a valid report with an explicit matched count of zero is accepted as zero matches; (4) a valid positive-match report proceeds to Apply and Coverage Gate; (5) both LinkedIn and Indeed behave identically; (6) regression tests prove the overall scheduler exits non-zero for partial reports.
+- Non-goals: Do not change the Discovery transport-recovery behavior when a complete report is eventually written; do not classify a valid zero-match report as a failure.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -982,5 +996,6 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Inspected daily-run.sh lock acquisition and the separate LinkedIn / Indeed launchd jobs: recorded JH-059 because check-then-write is non-atomic and the EXIT trap can remove a lock without verifying ownership. |
 | 2026-12-12 | Compared minute-based run IDs, collision suffix policy, scheduler Discovery / Apply prompts and wrapper folder resolution: recorded JH-060 because Apply hardcodes the unsuffixed path while wrapper helpers independently select a wildcard match. |
 | 2026-12-12 | Compared LinkedIn and Indeed Discovery recovery branches: recorded JH-061 because Indeed can continue after a recovered transport error but retains a non-zero source exit code. |
+| 2026-12-12 | Audited report readiness handling: recorded JH-062 because both source lifecycles discard wait_for_report failure and can treat an incomplete existing report as zero matches. |
 | 2026-12-12 | Compared multi-city deduplication across Discovery, step-2 merge, application-log rules and Cover Letter / Apply: recorded JH-058 because one-location-per-role conflicts with the explicit never-merge-different-cities rule. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
