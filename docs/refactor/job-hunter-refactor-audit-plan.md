@@ -298,6 +298,19 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not add personal facts to the tracked example config, infer birthplace from residence, or auto-answer legal declarations.
 - Acceptance: Unit fixtures prove missing values remain blank; configured values are copied exactly; residence is answered only when `countryOfResidence` is explicitly present; house number, birthplace, current-employee and clearance answers are never synthesized.
 
+### JH-022 — Regression coverage is concentrated on the Apply coverage gate
+
+- Status: Confirmed on current main's tracked test files.
+- Evidence:
+  - The current-main repository tree contains `.opencode/scripts/test-coverage-guard.sh` as the only tracked test suite.
+  - There are no tracked automated tests for Discovery classification / language ordering, config-key validation, scheduler lock and phase orchestration, form-scan / form-fill / upload behavior, or the current Cover Letter renderer and P3 rules.
+  - PR #14 adds a P3 unit-test file, but its own PR description states that the test suite has not been executed.
+  - PR #18's validation section also states that runtime shell checks and the apply-policy / coverage scripts have not been run.
+- Risk: The proposed refactors touch several behavior-critical workflows, but the repository cannot currently prove that most of those workflows remain unchanged after edits.
+- Direction: Add focused tests alongside each small implementation PR, using deterministic fixtures and fake page / config inputs. Keep tests close to the behavior they protect; do not introduce a large test framework unless the existing scripts cannot support the required checks.
+- Non-goals: Do not treat documentation assertions or file-size reductions as regression tests; do not claim a check passed unless it was executed.
+- Acceptance: At minimum, add repeatable coverage for Discovery ordering / matching, config validation, scheduler source phases and locking, form field mapping / candidate-data safety, application coverage / audit semantics, and Cover Letter P1–P4 / P3 validation. Record exact commands and results in each PR.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -433,6 +446,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-019 | Config / README consolidation PR | Remove or implement stale settings; align every example key with an active consumer |
 | JH-020 | Form pipeline phone-data fix | Use configured phone country and preserve local digits during normalization |
 | JH-021 | Form pipeline candidate-data safety fix | Never fabricate house number, birthplace, employment, clearance or residence answers |
+| JH-022 | Regression test coverage PRs | Add behavior-level tests for Discovery, config, scheduler, form pipeline, audit and Cover Letter |
 
 ## 8. Current implementation PR handling
 
@@ -471,3 +485,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared current-main and PR #18 Primary Agent routes; recorded JH-018 because explicit standalone Cover Letter requests no longer route to the cover-letter skill. |
 | 2026-12-12 | Compared the config example and README against active Discovery / Apply / Indeed instructions; recorded JH-019 for stale or unsupported settings and mismatched documentation. |
 | 2026-12-12 | Audited form-fill.sh / form-fill.js against the candidate-data rules; recorded JH-020 (hardcoded China and unsafe phone-prefix stripping) and JH-021 (fabricated personal answers). |
+| 2026-12-12 | Reviewed the current-main repository test tree and open PR validation statements; recorded JH-022 because regression tests are concentrated on the Apply coverage gate and most critical workflows lack automated coverage. |
