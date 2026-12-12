@@ -463,7 +463,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-064 confirmed; JH-065 is a conditional shared-lock constraint, not an active issue under the user's current schedule; JH-050 and JH-066 record the user's intentional rolling job-audit dedupe and manual catch-up workflow, not implementation defects; Potential JH-P01 (combined-run report preservation) requires reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
-| JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
+| JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | In progress: preserve IDs, status semantics, report shape, dedupe and traceability; JH-068–JH-070 record publisher privacy-boundary and desktop-copy scope gaps |
 | JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | In progress: feed paths are disabled by default and isolated from normal job discovery; JH-067 confirms a stale `job-index.json` lookup in Feed Jobs; complete remaining enabled-path and report-ownership checks |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | In progress: only test-coverage-guard.sh exists under scripts with 16 run_case scenarios; scheduler phase / platform-halt isolation and previous-run audit-integrity regression coverage remain outstanding (JH-051, JH-063) |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Confirm configured default agent exists and all entrypoints select the intended agent |
@@ -985,6 +985,39 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not enable the feed workflow; do not make feed posts part of normal Discovery; do not introduce a replacement lifetime application-history store.
 - Acceptance: With Feed Jobs enabled in a fixture, no code or instruction reads `reports/job-index.json`; feed-specific dedupe uses documented active sources; normal job-search previous-run dedupe remains unchanged.
 
+### JH-068 — Publisher pruning does not exclude private application logs
+
+- Status: Confirmed cleanup-boundary gap; whether private logs already exist in the configured remote is not established.
+- Evidence:
+  - `.opencode/skills/job-discovery/references/job-index-and-audit.md` and `.gitignore` define `reports/applications/` as local-only personal data that must never be published.
+  - `.opencode/scripts/report-publish.sh` `prune_report_repo()` allows every file matching `*.md` under `reports/` and does not exclude the `reports/applications/` directory before applying that extension allowlist.
+  - Consequently, an existing `reports/applications/YYYY-MM-DD.md` file in the report remote survives the next publish/prune cycle. The normal run-folder copy does not itself add the local application log, so a historical remote leak is not claimed.
+- Risk: Application history already present in the remote can remain exposed indefinitely despite the documented local-only policy.
+- Direction: Explicitly exclude and remove `reports/applications/` and `reports/runs/` before the artifact allowlist; reject private directories as publish sources. Keep normal report and feed artifacts unaffected.
+- Acceptance: Seed a test report remote with `reports/applications/YYYY-MM-DD.md` and `reports/runs/` data, publish an unrelated report, and verify private paths are removed and never staged while approved report artifacts remain.
+
+### JH-069 — Desktop copy includes internal trace-audit artifacts
+
+- Status: Confirmed copy-scope mismatch on current main.
+- Evidence:
+  - `.opencode/scripts/copy-report-to-desktop.sh` documents that only report artifacts are copied, but its recursive `**/*(.N)` loop copies every non-hidden file in the run folder without an artifact allowlist.
+  - `.opencode/scripts/audit-run-trace.py` writes `audit/trace.json`, `audit/retry.json` and `audit/trace.txt` inside that same run folder.
+  - `daily-run.sh` runs the trace audit after Apply and then invokes `copy_desktop_report`, so these non-hidden audit files are present when the Desktop copy runs.
+- Risk: Desktop snapshots include internal trace/retry evidence that the copy script's documented artifact boundary says should remain out of the report snapshot.
+- Direction: Apply an explicit report-artifact allowlist to Desktop copying, and exclude internal audit directories/files while preserving `report.md`, `job-audit.md` and intended per-vacancy deliverables.
+- Acceptance: A fixture containing report files, per-vacancy deliverables, `audit/trace.json`, `audit/retry.json`, `audit/trace.txt` and unrelated files copies only the approved report artifacts.
+
+### JH-070 — Published fields.json can expose applicant form values
+
+- Status: Confirmed privacy risk when a report remote is configured; actual remote visibility depends on the user's remote configuration.
+- Evidence:
+  - `daily-report-format.md` defines `fields.json` as containing form-field answers as well as workflow metadata.
+  - `job-apply/SKILL.md` fills fields from `applicant` and `applications.screening`, including identity, email, phone, location and other candidate-provided values, and stores form evidence in the vacancy's `fields.json`.
+  - `.opencode/scripts/report-publish.sh` explicitly allows and copies every `fields.json` file from a run folder to `common.reportRepo` without redaction or a private-repository check.
+- Risk: If `common.reportRepo` is public or accessible beyond the user, publishing a run can expose applicant personal data and application answers.
+- Direction: Keep full `fields.json` local. Publish only a deliberately sanitized, non-sensitive projection when needed; do not rely on the report remote being private unless that is explicitly enforced and verified.
+- Acceptance: A publish fixture containing synthetic name, email, phone, address and screening answers in `fields.json` leaves none of those values in the remote; local evidence remains intact.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1064,6 +1097,9 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reclassified JH-065 after the user clarified the operating schedule: Indeed runs once on weekends and is not intended to overlap LinkedIn. The shared-lock rejection is real but conditional, so no queue/redesign is justified unless configured times or run duration create overlap. |
 | 2026-12-12 | Reclassified JH-066 after user confirmation: unfinished Apply work is checked and handled manually; the next run keeps the existing job-audit-only previous-run dedupe behavior and does not automatically resume prior Apply work. This is an intentional workflow, not a defect. |
 | 2026-12-12 | Audited the opt-in LinkedIn feed workflows and their references: recorded JH-067 because Feed Jobs still reads the retired `reports/job-index.json` despite the active audit contract forbidding that lookup. |
+| 2026-12-12 | Compared report-publisher pruning with the private application-log policy: recorded JH-068 because the publisher's broad Markdown allowlist preserves any existing `reports/applications/*.md` files in the remote repo. |
+| 2026-12-12 | Compared Desktop-copy implementation with trace-audit outputs: recorded JH-069 because the recursive copy loop includes non-hidden `audit/trace.json`, `audit/retry.json` and `audit/trace.txt`, beyond the documented report-artifact scope. |
+| 2026-12-12 | Traced fields.json contents from Apply form answers to report publishing: recorded JH-070 because applicant-provided values can be copied to the configured report remote without redaction. |
 | 2026-12-12 | Compared the mandatory job-audit artifact with previous-run dedupe and scheduler readiness: recorded JH-063 because a present-but-partial merged list is trusted without a completion or integrity check, bypassing the documented report fallback. |
 | 2026-12-12 | Compared multi-city deduplication across Discovery, step-2 merge, application-log rules and Cover Letter / Apply: recorded JH-058 because one-location-per-role conflicts with the explicit never-merge-different-cities rule. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
