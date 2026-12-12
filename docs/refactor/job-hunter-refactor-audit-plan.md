@@ -205,7 +205,7 @@ Review every instruction change for behavioral completeness and unnecessary word
 
 ### JH-012 — PR #18 removes the manual-run scheduler-lock check without relocating it
 
-- Status: Confirmed in the proposed PR #18 diff; current main still has the rule in the Primary Agent.
+- Status: Historical PR #18 concern; not a current-main defect. Current main still has the manual-run lock check in the Primary Agent.
 - Evidence:
   - Current-main `.opencode/agents/job-hunter.md` says a manually started Discovery run must check `reports/runs/.daily-run.lock` before its first browser call and stop if the scheduled-run PID is alive.
   - PR #18 removes this instruction from the Primary Agent.
@@ -230,7 +230,7 @@ Review every instruction change for behavioral completeness and unnecessary word
 
 ### JH-014 — PR #14 P3 validator rejects part of its documented German A2 word budget
 
-- Status: Confirmed in the proposed PR #14 diff; not a current-main behavior.
+- Status: Historical PR #14-only finding; not present in current main and not an implementation candidate.
 - Evidence:
   - PR #14's `p3-guidance.md` allows German P3 to contain 25–35 words when the A2 sentence is included in P4.
   - PR #14's `scripts/p3_validation.py` sets the maximum to 35 for this case but leaves the minimum at 30, so valid 25–29-word German P3 paragraphs are rejected.
@@ -277,7 +277,7 @@ Review every instruction change for behavioral completeness and unnecessary word
 
 ### JH-018 — PR #18 removes the standalone Cover Letter routing path
 
-- Status: Confirmed in the proposed PR #18 Primary Agent diff; current main retains the route.
+- Status: Historical PR #18-only concern; current main retains the standalone Cover Letter route, so no change is needed.
 - Evidence:
   - Current-main `.opencode/agents/job-hunter.md` routes explicit requests for a cover letter or cover-letter PDF to the `cover-letter` skill and its renderer/checker.
   - PR #18's replacement Primary Agent retains job discovery, application, vacancy inspection, interview preparation and company research routes, but has no route for a user directly asking to write, generate, inspect or render a cover letter.
@@ -487,7 +487,7 @@ These areas were identified as needing further inspection. They are not declared
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | Static source review complete: JH-008, JH-009, JH-011, JH-012, JH-072 and JH-074 recorded; regression fixtures remain in A08 |
-| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Static source review complete: JH-016 and JH-076–JH-079 recorded on current main; JH-014, JH-015 and JH-017 apply only to the PR #14 diff; regression fixtures remain in A08 |
+| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | Static source review complete: JH-016 and JH-076–JH-079 are current-main findings; JH-014, JH-015 and JH-017 are historical PR #14-only findings, not implementation candidates; regression fixtures remain in A08 |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | Static source review complete: JH-048, JH-049 and JH-052–JH-064 recorded; JH-059 is conditional on overlapping runs; JH-064 applies only to combined-source wrapper invocations, not normal source-specific schedules; JH-P01 is superseded by JH-064; JH-065 is not a current defect; JH-050 / JH-066 are user-confirmed behavior; runtime reproductions remain in A08 |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | Static inventory complete: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and missing central schema, JH-075 missing `excludeWords` contract; config validation fixtures remain in A08 |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Static source review complete: JH-020, JH-021, JH-023–JH-046, JH-071 and JH-084 recorded; regression fixtures remain in A08 |
@@ -1261,6 +1261,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Inspected `check_batch.py` failure handling: recorded JH-079 because unreadable JSON files are printed as failures but do not affect the final exit code, and batch mode does not run the per-letter checker. |
 | 2026-12-12 | Compared the repository's only test script with the deterministic form, cover-letter and report-publishing pipelines: recorded JH-082 because none of those critical paths has automated fixture coverage. |
 | 2026-12-12 | Checked relative links in the plugin documentation against the tracked tree: recorded JH-083 because three plugin links still point to directories moved under `plugins-disabled`. |
+| 2026-12-12 | Rechecked PR-only findings against current main: JH-012, JH-014, JH-015, JH-017 and JH-018 are historical PR-diff concerns, not current-main implementation items. |
 | 2026-12-12 | Compared report-publisher pruning with the private application-log policy: recorded JH-068 because the publisher's broad Markdown allowlist preserves any existing `reports/applications/*.md` files in the remote repo. |
 | 2026-12-12 | Compared Desktop-copy implementation with trace-audit outputs: recorded JH-069 because the recursive copy loop includes non-hidden `audit/trace.json`, `audit/retry.json` and `audit/trace.txt`, beyond the documented report-artifact scope. |
 | 2026-12-12 | Traced fields.json contents from Apply form answers to report publishing: recorded JH-070 because applicant-provided values can be copied to the configured report remote without redaction. |
