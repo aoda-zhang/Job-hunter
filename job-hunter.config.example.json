@@ -131,7 +131,11 @@
   "applications": {
     "externalApply": false,
     "scope": "matched",
-    "requireNoAccount": true,
+    "accountCreation": {
+      "enabled": true,
+      "email": "",
+      "password": ""
+    },
     "requireExternalRedirect": true,
     "screening": {
       "yearsOfExperience": "",

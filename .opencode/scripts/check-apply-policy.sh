@@ -40,7 +40,8 @@ print(
 PY
 [ $? -eq 0 ] || exit 2
 
-APPLY_DOC="$REPO/.opencode/skills/job-apply/SKILL.md"
+POLICY_DOC="$REPO/.opencode/skills/job-apply/references/application-policy.md"
+FORM_DOC="$REPO/.opencode/skills/job-apply/references/form-handling.md"
 AGENT_DOC="$REPO/.opencode/agents/job-hunter.md"
 DOCS=(
   "$REPO"/.opencode/agents/*.md
@@ -49,31 +50,28 @@ DOCS=(
 )
 
 for required in \
-  "## 4c. Mandatory post-fill verification" \
   "Every eligible JD is attempted; no inference-based skipping." \
   "Third-party errors are per job, never per run." \
-  "A run may end early only for an explicit reason." \
-  ".opencode/scripts/check-apply-coverage.sh"; do
-  if ! grep -qF -- "$required" "$APPLY_DOC"; then
-    print -u2 -- "apply-policy: job-apply is missing required safety gate: $required"
-    exit 1
-  fi
-done
-
-for required in \
-  "Every matched JD gets a real attempt; third-party errors are per job." \
-  "The apply pass ends only when every matched vacancy has a recorded outcome"; do
-  if ! grep -qF -- "$required" "$AGENT_DOC"; then
-    print -u2 -- "apply-policy: job-hunter agent is missing required apply rule: $required"
-    exit 1
-  fi
-done
-
-for required in \
+  "Do not abandon matched vacancies because of volume or elapsed time." \
+  ".opencode/scripts/check-apply-coverage.sh" \
   "Account creation and sign-in are allowed." \
   "applications.accountCreation"; do
-  if ! grep -qF -- "$required" "$APPLY_DOC"; then
-    print -u2 -- "apply-policy: job-apply lost the account-creation policy: $required"
+  if ! grep -qF -- "$required" "$POLICY_DOC"; then
+    print -u2 -- "apply-policy: application-policy reference is missing required rule: $required"
+    exit 1
+  fi
+done
+
+if ! grep -qF -- "## 4c. Mandatory post-fill verification" "$FORM_DOC"; then
+  print -u2 -- "apply-policy: form-handling reference is missing mandatory post-fill verification"
+  exit 1
+fi
+
+for required in \
+  "Within each Discovery run, process matched English JDs first, German JDs second" \
+  "Scheduled Apply is bounded by the wrapper's continuation policy"; do
+  if ! grep -qF -- "$required" "$AGENT_DOC"; then
+    print -u2 -- "apply-policy: job-hunter agent is missing required execution rule: $required"
     exit 1
   fi
 done
