@@ -416,6 +416,24 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not weaken native `required` or `aria-required` detection, or infer mandatory status from unrelated page text.
 - Acceptance: A fixture with two sibling fields (one required and one optional) inside a shared container proves only the required field is marked required; explicit and localized label markers remain supported when attached to the correct field.
 
+### JH-033 — Coverage gate bypasses required attempt timestamps for log-backed outcomes
+
+- Status: Confirmed by static inspection of current main; runtime fixture not yet run.
+- Evidence: `.opencode/skills/job-apply/SKILL.md` §6 requires `applyAttemptedAt` for `submitted`, `blocked`, `failed` and `skipped` outcomes. In `.opencode/scripts/check-apply-coverage.sh`, the `skipped` branch accepts a matching applications-log row directly (`logged in {"skipped", "failed"}`) without calling `field_ok`; for other outcomes, `evidence_ok` also accepts a matching log status without requiring `fields.json.applyAttemptedAt`. The gate therefore accepts log-backed `Submitted` / `Skipped` outcomes even when the required timestamp is absent from `fields.json`.
+- Risk: The coverage gate can report complete while the per-vacancy audit record violates the documented schema, weakening traceability and making downstream consumers see incomplete state.
+- Direction: Enforce the required timestamp at the authoritative record boundary for every status that requires it. If the applications log is intentionally sufficient evidence for a specific status, explicitly amend the schema and downstream contract rather than silently bypassing the field requirement.
+- Non-goals: Do not require an `attempts[]` trail for statuses where the Skill does not require one; do not change read-only inspection semantics in this finding.
+- Acceptance: Fixtures for each applicable status fail when `applyAttemptedAt` is missing and pass when it is present; log-only and fields-only paths obey the same documented contract.
+
+### JH-034 — Read-only inspection timestamp requirements contradict each other
+
+- Status: Confirmed documentation-contract inconsistency on current main.
+- Evidence: `.opencode/skills/job-apply/SKILL.md` §6 says `applyInspectedAt` is mandatory for `inspected` and that `applyAttemptedAt` is not used for read-only inspection. The same section's read-only handling paragraph later says to set `applyAttemptedAt` from discovery. The coverage gate's `read_only_external_inspection()` checks `applyInspectedAt` and does not require `applyAttemptedAt`.
+- Risk: Different Apply runs may write different timestamp fields for the same inspected outcome; the coverage gate and written instructions disagree about which record is canonical.
+- Direction: Keep `applyInspectedAt` as the sole timestamp for read-only inspection, remove the contradictory `applyAttemptedAt` instruction, and align all report/update examples.
+- Non-goals: Do not add an application attempt for read-only inspection; do not change the `externalApply: false` policy.
+- Acceptance: The Skill, coverage gate and a read-only inspection fixture agree: `applyInspectedAt` is required, `applyAttemptedAt` and `attempts[]` are not required.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -426,7 +444,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031 and JH-032 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033 and JH-034 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -562,6 +580,8 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-030 | Required-answer blocker reporting fix | Include mapped required fields with missing values or failed fills in blocker output |
 | JH-031 | Stable field locator fix | Support unique name-based locators when fields have no id; fail closed on ambiguity |
 | JH-032 | Required-marker association fix | Associate label markers with their own field, not shared ancestor text |
+| JH-033 | Apply timestamp contract enforcement | Require applyAttemptedAt wherever the Skill mandates it, including log-backed coverage paths |
+| JH-034 | Read-only inspection timestamp contract fix | Use applyInspectedAt consistently; do not treat inspection as an application attempt |
 
 ## 8. Current implementation PR handling
 
@@ -611,3 +631,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed form-fill.js result construction: recorded JH-030 because required fields with a known mapping but no configured value appear in skipped, not unmappedRequired. |
 | 2026-12-12 | Reviewed ordinary field locator logic: recorded JH-031 because fields without an id are skipped even when the scanner identifies a usable name. |
 | 2026-12-12 | Reviewed scanner label fallback and required detection: recorded JH-032 because asterisk detection can consume shared ancestor text containing neighboring field labels. |
+| 2026-12-12 | Continued JH-A05 outcome-record review: recorded JH-033 because log-backed Submitted/Skipped outcomes can pass coverage without the mandatory applyAttemptedAt field, and JH-034 because the Skill contradicts itself on timestamps for read-only inspection. |
