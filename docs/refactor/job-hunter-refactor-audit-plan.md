@@ -247,13 +247,25 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not permit P2 achievements, metrics or project details to be repeated in P3.
 - Acceptance: Add a Manulife fixture that passes when the required target-company mention is present, plus negative fixtures that still reject references to Manulife as the candidate's prior employer or repeated P2 proof.
 
+### JH-018 — PR #18 removes the standalone Cover Letter routing path
+
+- Status: Confirmed in the proposed PR #18 Primary Agent diff; current main retains the route.
+- Evidence:
+  - Current-main `.opencode/agents/job-hunter.md` routes explicit requests for a cover letter or cover-letter PDF to the `cover-letter` skill and its renderer/checker.
+  - PR #18's replacement Primary Agent retains job discovery, application, vacancy inspection, interview preparation and company research routes, but has no route for a user directly asking to write, generate, inspect or render a cover letter.
+  - The new Agent still mentions cover-letter language rules during application processing, but that does not replace a standalone task route.
+- Risk: A user request for a standalone or revised cover letter may not load the correct skill, and the renderer / validation workflow may be bypassed.
+- Direction: Restore a narrow route for explicit cover-letter requests to the `cover-letter` skill. Keep it separate from routine Discovery / Apply routing and do not load it unless the user requests cover-letter work or the application workflow requires it.
+- Non-goals: Do not change P1–P4 wording, P2 immutability, P3 logic or the cover-letter renderer in this routing fix.
+- Acceptance: Agent routing tests or manual scenarios prove standalone cover-letter creation, PDF rendering and revision load the cover-letter skill, while routine job discovery does not load it unnecessarily.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
 
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
-| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
+| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011, JH-012 and JH-018 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 identifies an invalid enabled/empty-credential example in PR #18; complete the field-by-field schema inventory before changing any |
@@ -378,6 +390,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-015 | PR #14 P3 validator fix | Enforce exactly two dynamic sentences after the immutable Foundation |
 | JH-016 | P3 guidance / review PR | Enforce first-person voice throughout dynamic P3 content without repetitive sentence starts |
 | JH-017 | PR #14 P3 validator fix | Allow required target-company mention while still blocking repeated P2 evidence |
+| JH-018 | PR #18 Primary Agent routing fix | Restore explicit standalone Cover Letter skill routing |
 
 ## 8. Current implementation PR handling
 
@@ -413,3 +426,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Started JH-A02 review of open PR #14 and recorded JH-014 (German A2 P3 lower-bound mismatch) and JH-015 (P3 validator accepts more than the required two dynamic sentences). |
 | 2026-12-12 | Compared current-main and PR #14 P3 guidance with the user's first-person requirement; recorded JH-016 because the dynamic sentences are not explicitly constrained to first-person voice. |
 | 2026-12-12 | Reviewed PR #14's P2 anti-repetition validator against its required company-name check; recorded JH-017, which prevents a valid Manulife-targeted P3 from passing. |
+| 2026-12-12 | Compared current-main and PR #18 Primary Agent routes; recorded JH-018 because explicit standalone Cover Letter requests no longer route to the cover-letter skill. |
