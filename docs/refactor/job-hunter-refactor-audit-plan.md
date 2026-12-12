@@ -462,7 +462,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041 and JH-042 confirmed; continue checking remaining outcome and report-integrity cases |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042 and JH-043 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -608,6 +608,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-040 | Escape-aware Markdown table parsing | Parse escaped pipe characters without shifting report or application-log columns |
 | JH-041 | Exclude manual-review rows from apply coverage | Do not count unresolved review candidates as matched vacancies requiring an application outcome |
 | JH-042 | Validate application evidence timestamps | Require parseable ISO date-times for inspection, attempt and per-step evidence timestamps |
+| JH-043 | Scope extra-folder deduplication by vacancy identity | Do not treat matching role titles at different employers as duplicate folders |
 
 ### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
 
@@ -662,6 +663,15 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Direction: Validate all required timestamp fields against one documented ISO-8601/RFC-3339-compatible contract before accepting evidence. Reject malformed values; do not add ordering or retry-count constraints unless separately specified.
 - Non-goals: Do not require timestamp ordering across different action types in this change; do not reject valid timezone offsets or otherwise change the accepted timezone policy without documenting it.
 - Acceptance: Add negative fixtures for malformed `applyAttemptedAt`, `applyInspectedAt` and `attempts[].at`; add positive fixtures for valid ISO timestamps with timezone offsets. A malformed timestamp must not satisfy coverage.
+
+### JH-043 — Extra-folder coverage deduplication ignores the employer
+
+- Status: Confirmed on current main.
+- Evidence: In `.opencode/scripts/check-apply-coverage.sh`, `used_roles` is built as a list of role titles only (lines 479–480). When processing folders with `jd.txt` that were not claimed by a report row, the script skips a folder if `title_match_loose(info["role"], role)` matches any title in `used_roles` (lines 482–486). This comparison does not include company, canonical URL or another vacancy identifier. Therefore, an unclaimed folder for Company B can be silently treated as a duplicate of a report-claimed folder for Company A solely because both roles have the same title.
+- Risk: A distinct vacancy folder can be omitted from `extra_total` and from `unattempted`, allowing coverage to pass without any outcome for that vacancy.
+- Direction: Deduplicate folders using the same stable vacancy identity as report/log matching. At minimum, require company identity as well as role-title compatibility; prefer canonical URL/job ID when available. Ambiguous matches must not silently suppress a folder.
+- Non-goals: Do not count a second folder for the same vacancy twice when it is genuinely an alias/duplicate; do not treat same-title roles at different companies as duplicates.
+- Acceptance: With a report row and JD folder for Company A / Senior Frontend Engineer plus an unclaimed JD folder for Company B / Senior Frontend Engineer, the Company B folder must be counted and must fail coverage until it has its own valid outcome. A true duplicate folder for the same vacancy must still be reconciled once.
 
 ## 8. Current implementation PR handling
 
@@ -719,3 +729,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Continued Coverage Gate boundary review: recorded JH-039 because log outcomes are matched by incomplete company/title identity (including blank-field wildcards and lossy title normalization), and JH-040 because Markdown escaped pipes are split as column delimiters. |
 | 2026-12-12 | Found a report-scope defect: recorded JH-041 because the coverage parser does not exclude the same-format Needs manual review section, causing unresolved review candidates to be counted as matched applications. |
 | 2026-12-12 | Completed another evidence-contract check: recorded JH-042 because the gate checks timestamp presence but never parses the ISO date-time fields required by the Apply Skill. |
+| 2026-12-12 | Reviewed extra JD-folder accounting: recorded JH-043 because duplicate-folder suppression compares role titles without company or stable vacancy identity, allowing a different employer's same-title vacancy to disappear from coverage. |
