@@ -472,7 +472,7 @@ These areas were identified as needing further inspection. They are not declared
 
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
-| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
+| JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011, JH-012, JH-072 and JH-074 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-064 confirmed; JH-065 is a conditional shared-lock constraint, not an active issue under the user's current schedule; JH-050 and JH-066 record the user's intentional rolling job-audit dedupe and manual catch-up workflow, not implementation defects; Potential JH-P01 (combined-run report preservation) requires reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
@@ -755,8 +755,8 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
   - The injected `STOP_RULE` in `daily-run.sh`, the primary `.opencode/agents/job-hunter.md` agent, and the canonical Job Discovery / Job Apply skills describe a primary-platform signal as stopping the entire run / all applications. The Job Apply rule also says never switch to the other platform.
 - Risk: A LinkedIn-only trust signal can suppress an otherwise-safe Indeed Apply phase after Indeed Discovery has already consumed time and created a report. The reverse direction is also unsafe if the shared file is used for an Indeed-originated halt. This is cross-platform coupling, not a justified safety control.
 - Required behavior: Halt only the platform that emitted the primary-platform trust signal. A LinkedIn halt must prevent further LinkedIn navigation / Discovery / Apply / retry for the rest of the day, while a clear Indeed phase may proceed. An Indeed halt must not suppress LinkedIn. Third-party ATS signals remain per-vacancy blockers.
-- Direction: Replace the shared all-platform halt state with platform-scoped halt records (for example, `apply-halt-YYYY-MM-DD-linkedin.json` and `apply-halt-YYYY-MM-DD-indeed.json`) or an equivalent schema keyed by `platform`. Make each source lifecycle check only its own halt state before every browser phase. Update the injected `STOP_RULE`, the primary `job-hunter` agent and both canonical skills to the same platform-scoped rule. Preserve exact signal text, URL, timestamp and manual-clear policy per platform.
-- Acceptance: (1) LinkedIn halt during LinkedIn Discovery prevents LinkedIn Apply and later LinkedIn browser work but permits Indeed Discovery + Apply when Indeed is clear; (2) LinkedIn halt during LinkedIn Apply permits Indeed when clear; (3) Indeed halt prevents Indeed Apply / further Indeed browser work but does not suppress LinkedIn; (4) the primary agent, Discovery skill, Apply skill and scheduler prompt all express the same source-scoped rule; (5) no halt preserves current independent source order; (6) a halted source is not accidentally re-entered by coverage continuation, trace retry or later scheduled invocation that day.
+- Direction: Replace the shared all-platform halt state with platform-scoped halt records (for example, `apply-halt-YYYY-MM-DD-linkedin.json` and `apply-halt-YYYY-MM-DD-indeed.json`) or an equivalent schema keyed by `platform`. Make each source lifecycle check only its own halt state before every browser phase. Update the injected `STOP_RULE`, the primary `job-hunter` agent, the Discovery and Apply skills, and the LinkedIn / Indeed platform references to the same platform-scoped rule. Preserve exact signal text, URL, timestamp and manual-clear policy per platform.
+- Acceptance: (1) LinkedIn halt during LinkedIn Discovery prevents LinkedIn Apply and later LinkedIn browser work but permits Indeed Discovery + Apply when Indeed is clear; (2) LinkedIn halt during LinkedIn Apply permits Indeed when clear; (3) Indeed halt prevents Indeed Apply / further Indeed browser work but does not suppress LinkedIn; (4) the primary agent, Discovery skill, Apply skill, both platform references and scheduler prompt all express the same source-scoped rule; (5) no halt preserves current independent source order; (6) a halted source is not accidentally re-entered by coverage continuation, trace retry or later scheduled invocation that day.
 - Relationship to JH-047: JH-047's original claim that continuing Indeed Discovery was a defect remains withdrawn. JH-049 records the actual defect: the shared halt incorrectly suppresses the other platform's Apply phase and the canonical policy says to stop both.
 
 
@@ -1032,6 +1032,30 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Direction: Keep full `fields.json` local. Publish only a deliberately sanitized, non-sensitive projection when needed; do not rely on the report remote being private unless that is explicitly enforced and verified.
 - Acceptance: A publish fixture containing synthetic name, email, phone, address and screening answers in `fields.json` leaves none of those values in the remote; local evidence remains intact.
 
+### JH-072 — Step 1 still refers to an undefined `appliedOn` skip source
+
+- Status: Confirmed stale / ambiguous deduplication instruction on current main.
+- Evidence:
+  - `.opencode/skills/job-discovery/SKILL.md` §2 defines the active applied set as rows in today's `reports/applications/YYYY-MM-DD.md`, keyed by normalized company + title + city.
+  - `job-discovery/references/job-index-and-audit.md` explicitly retires `reports/job-index.json` and limits normal cross-run dedupe to the previous job-search run's `job-audit.md` plus today's applications log.
+  - `.opencode/skills/job-discovery/references/step-1-collect.md` §4 nevertheless says cards “with `appliedOn` set” are skipped, without defining an active source for that field.
+- Risk: The stage reference can be interpreted as requiring a lookup in the retired job index or in an unspecified per-vacancy record, contradicting the authoritative skip-source contract.
+- Direction: Replace the `appliedOn` phrase with the explicit active rule: skip only keys in the previous-run audit set or today's applications log; keep cross-source skips tied to today's log. Do not add a new historical lookup.
+- Non-goals: Do not expand the rolling previous-run window or add automatic interrupted-run recovery.
+- Acceptance: No active Discovery instruction refers to an undefined `appliedOn` source; fixtures use only the previous-run `job-audit.md` and today's application log under the approved policy.
+
+### JH-074 — Step 1 hardcodes LinkedIn filter labels instead of resolving config
+
+- Status: Confirmed config-contract mismatch; impact occurs when a valid configuration differs from the shipped example defaults.
+- Evidence:
+  - `.opencode/skills/job-discovery/references/step-1-collect.md` §2 resolves the effective lookback and says to apply only filters enabled in the platform config, but its verification checklist hardcodes LinkedIn `Past 24 hours` and `Full-time` as mandatory active pills.
+  - `.opencode/skills/job-discovery/references/linkedin.md` §2 maps `lookbackHours` to `Past 24 hours`, `Past week`, `Past month` or no date filter, and applies employment types only when `common.employmentTypes` is a real subset.
+  - The shipped example happens to use a 24-hour lookback and `Full-time`, but the config schema permits other lookbacks and employment-type subsets.
+- Risk: A valid non-default config can be incorrectly rejected as an unfiltered source, or the agent can apply a filter the user did not configure.
+- Direction: Derive expected LinkedIn filter pills from the resolved lookback and enabled filter set. Require date only when the effective lookback maps to a date bucket; require exactly the configured employment types only when that filter is enabled.
+- Non-goals: Do not change the user's configured search scope, matching rules or platform-specific filter mappings.
+- Acceptance: Fixtures cover 24-hour / Full-time, 48-hour / Full-time, 7-day / multiple employment types, empty employment types and a lookback above the platform's date-filter range; the expected active pills follow config exactly.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1112,6 +1136,8 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reclassified JH-065 after the user clarified the operating schedule: Indeed runs once on weekends and is not intended to overlap LinkedIn. The shared-lock rejection is real but conditional, so no queue/redesign is justified unless configured times or run duration create overlap. |
 | 2026-12-12 | Reclassified JH-066 after user confirmation: unfinished Apply work is checked and handled manually; the next run keeps the existing job-audit-only previous-run dedupe behavior and does not automatically resume prior Apply work. This is an intentional workflow, not a defect. |
 | 2026-12-12 | Audited the opt-in LinkedIn feed workflows and their references: recorded JH-067 because Feed Jobs still reads the retired `reports/job-index.json` despite the active audit contract forbidding that lookup. |
+| 2026-12-12 | Compared Step 1's `appliedOn` wording with the active previous-run audit / today's application-log sources: recorded JH-072 because the stage reference still implies a legacy field without naming a valid source. |
+| 2026-12-12 | Compared generic Step 1 LinkedIn filter checks with config-driven platform mapping: recorded JH-074 because the reference hardcodes `Past 24 hours` and `Full-time` regardless of configured lookback and employment-type subset. |
 | 2026-12-12 | Compared report-publisher pruning with the private application-log policy: recorded JH-068 because the publisher's broad Markdown allowlist preserves any existing `reports/applications/*.md` files in the remote repo. |
 | 2026-12-12 | Compared Desktop-copy implementation with trace-audit outputs: recorded JH-069 because the recursive copy loop includes non-hidden `audit/trace.json`, `audit/retry.json` and `audit/trace.txt`, beyond the documented report-artifact scope. |
 | 2026-12-12 | Traced fields.json contents from Apply form answers to report publishing: recorded JH-070 because applicant-provided values can be copied to the configured report remote without redaction. |
