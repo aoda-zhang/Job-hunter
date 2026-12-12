@@ -80,7 +80,7 @@ Any other missing field is not fatal for the whole run: fill what is known, leav
 Read only the procedure needed for the current vacancy and stage:
 
 - Before processing matched rows, read `references/application-routing.md`.
-- If a portal presents login, registration, email verification, SSO, or a guest-entry screen, read `references/account-and-login.md`.
+- For a platform one-click flow, or an employer/ATS form when `applications.externalApply` is `true`, read `references/account-and-login.md` if a login, registration, email-verification, SSO, or guest-entry screen appears. When `externalApply` is `false`, keep employer/ATS forms read-only; do not create an account or sign in.
 - For a platform one-click / Quick Apply form, read `references/one-click.md`.
 - Before submitting any form, read `references/verification.md` and complete its verification checklist.
 - If a third-party bot check needs retry or the trace audit triggers, read `references/recovery.md`.
