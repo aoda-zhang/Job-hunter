@@ -1269,6 +1269,20 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not reload on every poll when the ranking data is unchanged; do not change the ranking formula or provider inventory.
 - Acceptance: (1) Changing context limit with IDs unchanged recomputes rank and default; (2) changing name/reasoning/output metadata recomputes the relevant ranking/tie-break; (3) an unchanged inventory does not reload repeatedly; (4) fallback order matches the refreshed ranking.
 
+
+### JH-092 — Upload helper can attach a file to the wrong file input
+
+- Status: Confirmed form-targeting and verification gap on current main; a multi-file-field browser fixture remains outstanding.
+- Evidence:
+  - `.opencode/scripts/form-upload.sh` first clicks a visible upload control whose text matches the supplied label regex.
+  - Its separate `PICK` step then selects the first visible `input[type=file]`, or the first file input when none is visible. It does not associate that input with the control just clicked, its label, its form or its container.
+  - The verification step reports `attached: true` when **any** file input on the page has a file. It does not verify that the selected target input contains the requested file.
+  - `.opencode/skills/job-apply/SKILL.md` requires the correct CV and the current vacancy's own cover-letter PDF to be placed in their corresponding fields, then verified before Submit.
+- Risk: On a form with multiple upload fields, the helper can mount a CV or cover letter on the wrong input and still report `attached: true` because another input already contains a file. The wrong or missing document may reach the final review unless the later per-field verification catches it.
+- Direction: Resolve the file input associated with the clicked control using its label/for relationship, owning form and nearest upload container. Require one unambiguous target; fail closed when multiple candidates remain. Verify the selected input specifically contains the requested filename, not merely that some input has a file.
+- Non-goals: Do not change the supported file types, upload workflow or rule that the helper never clicks Submit.
+- Acceptance: (1) A single upload control maps to its own input; (2) a form with separate CV and cover-letter inputs maps each control to the correct input; (3) an unrelated pre-attached file cannot make verification pass; (4) ambiguous associations fail closed; (5) verification checks the requested filename on the intended input; (6) no Submit action occurs.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1289,6 +1303,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 ## 9. Change log
 
 | Date | Change |
+| 2026-12-12 | Rechecked form-upload targeting and verification: recorded JH-092 because the helper clicks a label-matched control but independently selects the first file input, then reports success if any file input contains a file. Static source confirmation; multi-file browser fixtures remain outstanding. |
 | 2026-12-12 | Inspected auto-model-switch cache invalidation: recorded JH-091 because the cache key includes only provider/model IDs while ranking also depends on context, name, reasoning capability and output limit; metadata-only updates therefore leave the ranked cache stale. Static source confirmation; provider-refresh fixtures remain outstanding. |
 | 2026-12-12 | Compared auto-model-switch startup ordering with the official OpenCode V2 model-transform lifecycle: recorded JH-090 because the transform first runs against an empty ranked cache, while the later initial cache fill does not trigger `ctx.model.reload()`; unchanged delayed checks then skip reload. Static control-flow confirmation; clean OpenCode runtime reproduction remains outstanding. |
 | 2026-12-12 | Rechecked the deterministic form filler against its no-guess policy: recorded JH-089 because an unmatched configured `SELECT` label falls back to option index 1 and is reported as filled without verifying the option text. Static source comparison; option-selection fixtures remain outstanding. |
