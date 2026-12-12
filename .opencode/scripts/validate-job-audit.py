@@ -98,7 +98,7 @@ def read_merged_table(lines: list[str]) -> list[list[str]] | None:
 def validate(run_dir: Path) -> int:
     audit_path = run_dir / "job-audit.md"
     if not audit_path.exists():
-        print("FALLBACK: job-audit.md is missing; use the documented report.md fallback.")
+        print("FALLBACK: job-audit.md is missing; inspect report.md and use it only if it contains the complete dedupe set.")
         return FALLBACK
 
     content = audit_path.read_text(encoding="utf-8")
@@ -109,7 +109,7 @@ def validate(run_dir: Path) -> int:
     merged_heading = any(line.strip() == "**Merged list**" for line in lines)
     merged_rows = read_merged_table(lines)
     if merged_rows is None and not merged_heading:
-        print("FALLBACK: no merged-list table; use the documented report.md fallback.")
+        print("FALLBACK: no merged-list table; inspect report.md and use it only if it contains the complete dedupe set.")
         return FALLBACK
     if merged_rows is None:
         raise AuditError("Merged list heading exists but its table is missing")
