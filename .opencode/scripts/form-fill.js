@@ -128,6 +128,15 @@ const notes = [];
 
 const onlyDigits = (v) => String(v || "").replace(/[^\d+]/g, "");
 
+async function selectExactOption(handle, label) {
+  try {
+    await handle.selectOption({ label });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function fillOne(f) {
   const key = keyOf(f);
   if (!key) {
@@ -199,15 +208,7 @@ async function fillOne(f) {
 
   try {
     if (f.tag === "SELECT") {
-      const ok = await page
-        .selectOption(`#${safeId}`, { label: val })
-        .then(() => true)
-        .catch(() =>
-          page
-            .selectOption(`#${safeId}`, { index: 1 })
-            .then(() => true)
-            .catch(() => false),
-        );
+      const ok = await selectExactOption(handle, val);
       if (ok) filled.push({ field: f.label, value: val });
       else skipped.push({ label: f.label, reason: "select failed" });
       return;
