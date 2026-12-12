@@ -460,7 +460,7 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-064 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-050, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-065 confirmed; Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify remaining phase isolation and failure paths |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043, JH-044, JH-045 and JH-046 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
@@ -951,6 +951,21 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Acceptance: (1) A combined LinkedIn + Indeed run creates one unambiguous run identity; (2) both source sections and both source audit lists survive in the final artifacts; (3) LinkedIn Apply outcomes survive the subsequent Indeed Discovery update; (4) source order and per-source counts reconcile; (5) the final run audit and published / desktop copies point to the same complete report; (6) a two-source fixture detects overwrite, truncation, duplicate sections and stale counts.
 - Non-goals: Do not merge separately scheduled LinkedIn-only and Indeed-only runs; do not change platform-scoped halt behavior; do not claim runtime data loss without reproducing it.
 
+
+### JH-065 — Overlapping LinkedIn and Indeed schedules silently drop one source run
+
+- Status: Confirmed scheduler / lock control-flow defect; an actual simultaneous launchd firing remains a runtime reproduction requirement.
+- Evidence:
+  - `.opencode/scripts/apply-schedule.sh` installs two independent launchd jobs: `ai.jobhunter.daily` with `JOB_HUNTER_PHASES=linkedin`, and `ai.jobhunter.indeed` with `JOB_HUNTER_PHASES=indeed`.
+  - Each job has its own `StartCalendarInterval` configuration, and the schedule generator accepts the same time for both jobs; there is no validation requiring a gap between them.
+  - Both jobs invoke the same `.opencode/scripts/daily-run.sh`, which uses the single shared `reports/runs/.daily-run.lock`.
+  - When the lock holder PID is alive, the second invocation logs `start refused: daily run already active` and exits with code 3 before running any phase.
+  - The generated launchd plists use `StartCalendarInterval` but do not configure a retry queue or a `KeepAlive` policy that would rerun a failed invocation. The scheduler script does not persist a pending-source marker for a later run.
+- Risk: If the LinkedIn and Indeed schedules coincide—or if the first source run is still active when the second schedule fires—the losing source is not searched or applied at that scheduled time and is not automatically resumed. This can silently reduce the intended source coverage for that day.
+- Direction: Preserve single-browser ownership, but make source execution durable: serialize and queue pending source phases, or persist a rejected source run and resume it safely after the active run completes. A simple lock refusal must remain observable and recoverable rather than being treated as a completed schedule event. Do not permit concurrent browser sessions as a workaround.
+- Acceptance: (1) Same-minute LinkedIn and Indeed schedules both eventually execute exactly once; (2) a long-running LinkedIn job does not permanently drop the later Indeed run; (3) pending source state survives process restart; (4) a source-scoped halt on one platform does not cancel the other platform's pending work; (5) no concurrent browser ownership is introduced; (6) logs and run audit clearly identify queued, resumed, completed and failed source phases.
+- Non-goals: Do not remove the shared single-instance lock; do not change the user's platform-isolation requirement; do not assume launchd automatically retries an exit-code-3 run.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1027,6 +1042,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared LinkedIn and Indeed Discovery recovery branches: recorded JH-061 because Indeed can continue after a recovered transport error but retains a non-zero source exit code. |
 | 2026-12-12 | Audited report readiness handling: recorded JH-062 because both source lifecycles discard wait_for_report failure and can treat an incomplete existing report as zero matches. |
 | 2026-12-12 | Traced combined LinkedIn / Indeed source phases against report ownership and Discovery step order: recorded JH-064 because isolated source sessions target the same run artifacts while the wrapper interleaves each source's Apply before the next source's Discovery; runtime overwrite behavior remains unverified. |
+| 2026-12-12 | Traced both launchd source schedules and the shared daily-run lock: recorded JH-065 because overlapping source jobs cause the second invocation to exit 3 without a durable retry or queue. |
 | 2026-12-12 | Compared the mandatory job-audit artifact with previous-run dedupe and scheduler readiness: recorded JH-063 because a present-but-partial merged list is trusted without a completion or integrity check, bypassing the documented report fallback. |
 | 2026-12-12 | Compared multi-city deduplication across Discovery, step-2 merge, application-log rules and Cover Letter / Apply: recorded JH-058 because one-location-per-role conflicts with the explicit never-merge-different-cities rule. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
