@@ -28,6 +28,13 @@ Do not write `reports/job-index.json` (legacy). Record the same facts in `report
 Write `reports/applications/YYYY-MM-DD.md` (create the directory when missing), merge with an existing file, never delete rows:
 
 ```markdown
+# Applications — YYYY-MM-DD
+
+| # | Company | Title | ATS | Status | Applied at | Link | Notes |
+| 1 | Example GmbH | Senior Frontend Engineer | Greenhouse | Submitted | 21:48 | [Open](applyUrl) | confirmation received |
+|---|---|---|---|---|---|---|---|
+```
+
 ## 6a. Blocked-field queue (`help.json`)
 
 `help.json` (repository root) is the machine-readable **question queue** and the user's to-do list. One entry = one distinct question/field, not tied to a company or date. It is local working state: Git-ignored, never published, and never receives applicant values copied from `job-hunter.config.json`. The committed template is `help.example.json`; the schema is `help.schema.json`.
