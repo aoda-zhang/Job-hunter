@@ -332,7 +332,8 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Evidence: `.opencode/scripts/form-fill.sh` currently sets:
   - `house_number: "1"` even though no house-number field exists in the tracked candidate config;
   - `place_of_birth` from postal-address city or `applicant.currentCity`, which is not evidence of place of birth;
-  - `current_employee: "No"` and `security_clearance: "No"` as unconditional literals;
+  - `current_employee: "No"`, `security_clearance: "No"` and `consent: "Yes"` as unconditional literals; the generic consent rule maps privacy / consent / terms labels to that hardcoded answer;
+  - `us_person: "No"` based only on the absence of U.S. citizenship, although U.S.-person status is not equivalent to citizenship alone;
   - `resides_in_germany: "No"` whenever `countryOfResidence` is empty or not exactly Germany;
   - `phone_device_type: "Mobile"` without a corresponding candidate-config field;
   - `noticePeriod` defaults to `"30 days"` when absent, and the script then derives a start date from that invented duration, contrary to `job-apply` §5's missing-notice handling.
@@ -1283,6 +1284,19 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change the supported file types, upload workflow or rule that the helper never clicks Submit.
 - Acceptance: (1) A single upload control maps to its own input; (2) a form with separate CV and cover-letter inputs maps each control to the correct input; (3) an unrelated pre-attached file cannot make verification pass; (4) ambiguous associations fail closed; (5) verification checks the requested filename on the intended input; (6) no Submit action occurs.
 
+
+### JH-093 — A notice period expressed in months is approximated as 30-day blocks
+
+- Status: Confirmed date-calculation defect on current main; calendar-boundary fixtures remain outstanding.
+- Evidence:
+  - `.opencode/scripts/form-fill.sh` parses a notice period with a `month` unit and converts it to `n * 30` days before adding it to the current date.
+  - `.opencode/skills/job-apply/SKILL.md` §4e-ter requires the earliest start date to be calculated from the configured notice period using date arithmetic; its examples include both day-based and month-based durations.
+  - A calendar month is not a fixed 30-day duration. The current conversion can produce an earliest start date that differs from the configured one-month period, depending on the current month and day.
+- Risk: The form filler can submit an incorrect earliest availability date when the configured notice period is expressed in months rather than days or weeks.
+- Direction: Handle month units with calendar-aware month arithmetic and an explicit end-of-month rule; keep day and week units as day-based durations. Do not silently reinterpret a month as 30 days.
+- Non-goals: Do not change the user's configured notice period or invent a fallback when it is missing; the missing-period behavior remains covered by JH-021.
+- Acceptance: (1) Tests cover one month from short and long months; (2) tests cover end-of-month dates and leap years; (3) day and week durations remain exact; (4) output matches the defined calendar-month rule and is not affected by machine locale.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1303,6 +1317,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 ## 9. Change log
 
 | Date | Change |
+| 2026-12-12 | Rechecked form-profile date arithmetic: recorded JH-093 because notice periods expressed in months are converted to fixed 30-day blocks rather than calendar months. Expanded JH-021 evidence for hardcoded consent and U.S.-person answers. Static source comparison; date-boundary fixtures remain outstanding. |
 | 2026-12-12 | Rechecked form-upload targeting and verification: recorded JH-092 because the helper clicks a label-matched control but independently selects the first file input, then reports success if any file input contains a file. Static source confirmation; multi-file browser fixtures remain outstanding. |
 | 2026-12-12 | Inspected auto-model-switch cache invalidation: recorded JH-091 because the cache key includes only provider/model IDs while ranking also depends on context, name, reasoning capability and output limit; metadata-only updates therefore leave the ranked cache stale. Static source confirmation; provider-refresh fixtures remain outstanding. |
 | 2026-12-12 | Compared auto-model-switch startup ordering with the official OpenCode V2 model-transform lifecycle: recorded JH-090 because the transform first runs against an empty ranked cache, while the later initial cache fill does not trigger `ctx.model.reload()`; unchanged delayed checks then skip reload. Static control-flow confirmation; clean OpenCode runtime reproduction remains outstanding. |
