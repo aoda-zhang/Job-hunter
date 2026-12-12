@@ -380,6 +380,15 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not change the configured answer or introduce broader fuzzy matching.
 - Acceptance: Fixtures cover identified single controls, grouped radios, grouped checkboxes and multiple unrelated groups; only the intended group can change, and ambiguous groups remain untouched with a clear result.
 
+### JH-029 — Filler under-reports label-marked required fields
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/form-scan.js` treats an asterisk and required-language markers in the field label as required. `.opencode/scripts/form-fill.js` sets `required` only from the DOM `required` property or `aria-required="true"`, then builds its `unmappedRequired` output from that narrower flag.
+- Risk: A required field marked only in its visible label can be omitted from the filler's `unmappedRequired` report, so downstream handling that relies on the final fill result can miss a submission blocker.
+- Direction: Share one required-field detection rule between scan and fill, including visible label markers, and keep the reported required state consistent across both outputs.
+- Non-goals: Do not infer that every asterisk anywhere in a container marks the field required; use the field's own associated label and explicit required attributes.
+- Acceptance: Fixtures cover native `required`, `aria-required`, asterisk labels and localized required markers; scanner and filler report identical required status and never omit an unmapped required field.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -390,7 +399,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027 and JH-028 confirmed; continue checking output contracts and failure handling |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028 and JH-029 confirmed; continue checking output contracts and failure handling |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -522,6 +531,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-026 | Form mapping contract fix | Use one authoritative mapping source; scanner must not overstate filler capability |
 | JH-027 | Form upload failure-propagation fix | Return non-zero on failed upload/verification and preserve browser command errors |
 | JH-028 | Checkbox/radio group matching fix | Match within the correct group and never fall back to unrelated page-wide options |
+| JH-029 | Required-field detection consistency fix | Share required detection so label-marked mandatory fields are not omitted |
 
 ## 8. Current implementation PR handling
 
@@ -567,3 +577,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared form-scan.js and form-fill.js mapping rules: recorded JH-026 because the scanner marks some required labels as mapped although the filler has no corresponding rule. |
 | 2026-12-12 | Reviewed form-upload.sh failure paths: recorded JH-027 because failed attachment verification is printed but not converted to a failing exit status, and tail pipelines can mask browser command errors. |
 | 2026-12-12 | Reviewed checkbox/radio matching: recorded JH-028 because identified inputs are searched as containers (excluding themselves), while controls without IDs are matched page-wide without using the field label. |
+| 2026-12-12 | Compared required-field detection in form-scan.js and form-fill.js: recorded JH-029 because the filler ignores required markers present only in the associated label. |
