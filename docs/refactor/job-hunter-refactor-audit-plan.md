@@ -121,6 +121,18 @@ Static review found one scope issue that must be resolved before PR #40 is merge
 
 No runtime checks were run for this documentation/context audit. PR #40 is Draft and currently has no submitted reviews or check runs visible.
 
+## PR #35 behavior-preservation review
+
+One pre-existing manual-run safeguard was removed from the Primary Agent but is not present in the replacement Skill or any current `.opencode/scripts/` file:
+
+- **Manual Discovery lock check:** the old Agent required a manually started Discovery run to check `reports/runs/.daily-run.lock` before its first browser action and stop when a scheduled run owned the lock.
+- The current scheduled `daily-run.sh` still creates and checks that lock, but manual OpenCode runs do not execute that wrapper. The current Primary Agent and Discovery Skill contain no equivalent check.
+- This leaves a gap where a manually started Discovery session can drive the same browser while the scheduled runner is active.
+
+**Required:** restore the manual-run lock check in the Discovery workflow (preferably a small reusable check in the existing runner/helper, not another broad policy block). Preserve the scheduled lock behavior. This is a behavior-preservation fix, not an invitation to redesign concurrency or add a new lock system.
+
+Other sampled PR #35 removals were found in their owning Skills/References: apply queue and per-job failure policy, form scanning/filling, post-fill verification, field mapping, reporting, and the existing desktop-copy workflow. The removed apply-policy string checks were replaced by checks against the current authoritative Apply Skill/References.
+
 ## Remaining cross-file duplication
 
 The PR #40 branch still leaves a few instructions in multiple active context sources:
