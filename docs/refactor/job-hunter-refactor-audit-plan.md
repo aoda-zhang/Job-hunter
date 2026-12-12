@@ -1181,11 +1181,11 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Evidence:
   - .opencode/plugins/auto-model-switch/index.ts casts ctx.session to any and probes send, submit, resubmit and retryTurn after switching models.
   - The current official V2 server-plugin reference documents ctx.session.prompt(...) for submitting a user prompt and ctx.session.context(...) for reading session messages; it does not document those four probed methods.
-  - The plugin reads message history from ctx.session.get(...) (messages, turns or history fallbacks), while the documented API separates session metadata (get) from transcript retrieval (context).
-  - The README says the failed message is not resent automatically, but the implementation contains an attempted resend path. That behavior is neither supported by the documented API contract nor described consistently.
-  - Official references: https://opencode.ai/docs/build/plugins/server/ and https://opencode.ai/docs/build/plugins/migrate-v1
-- Risk: The fallback path may silently do nothing on the supported V2 SDK, and the code can give a false impression that a failed turn is retried. The any cast can conceal API drift from TypeScript.
-- Direction: Decide explicitly whether model switching affects only the next prompt or should resubmit the failed prompt. Keep the README and implementation consistent; use only documented V2 session methods and typed return shapes. Do not add automatic resubmission unless its retry semantics are explicitly intended and tested.
+  - The plugin attempts to read message history from ctx.session.get(...) (messages, turns or history fallbacks), but the official Session API returns SessionInfo from get(); transcript messages are retrieved with ctx.session.context({ sessionID }).
+  - Because the attempted resend path depends on finding a message payload in the get() result, it is likely unreachable with the documented response shape. Even if a payload were found, send/submit/resubmit/retryTurn are not methods in the documented SessionContext interface; ctx.session.prompt(...) is the documented user-prompt admission method.
+  - The README's statement that the failed message is not resent automatically is consistent with the documented behavior of the current implementation; the dead/unsupported resend attempt should be removed unless automatic resubmission is deliberately selected and tested.
+  - The event names used by the plugin — model.updated, session.model.selected, session.step.failed and session.execution.failed — are present in the current OpenCode event schema. Do not classify these event names as API mismatches.
+  - Official references: https://opencode.ai/docs/build/plugins/server/ and https://github.com/anomalyco/opencode/blob/dev/packages/schema/src/session-event.ts
 - Non-goals: Do not change model ranking, retry thresholds, or failure-event selection as part of this API-conformance finding.
 - Acceptance: Type-check against the supported @opencode/plugin version with no any-based API probing; fixture/runtime checks prove the chosen next-prompt or resubmission behavior; README matches the observed behavior.
 
@@ -1307,6 +1307,8 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Rechecked current main against the official OpenCode V2 server-plugin reference: the primary Agent still contains Feed re-enable / invocation instructions and both Feed Skills plus feed-review-run.sh remain tracked, so the confirmed Feed-removal decision is not yet reflected in the runtime-facing files; recorded this as remaining JH-067 acceptance work. Inspected auto-model-switch: its V2 entrypoint, model transforms/reload, session model switching and event subscription are documented, but its any-cast probes for session.send/submit/resubmit/retryTurn are not documented, and transcript retrieval is incorrectly attempted through session.get() rather than session.context(); recorded JH-085. Static review only; no SDK type-check or OpenCode runtime test was run. |
 
 | 2026-12-12 | Compared all seven tracked SKILL.md frontmatter blocks with the official Skills discovery/frontmatter/ID rules: each has a description and a path-derived lowercase ID matching its directory. Confirmed the two Feed Skills remain advertised because they are still valid discoverable Skills; disabling their config flags or telling the Agent not to load them does not remove them from OpenCode's registry. No runtime discovery test was run. |
+
+| 2026-12-12 | Rechecked auto-model-switch against the current official V2 server-plugin reference and OpenCode's event schema. Confirmed all four event names used by the plugin are valid; refined JH-085: `session.get()` returns SessionInfo, not transcript messages, and `session.context()` is the documented transcript API. The plugin's `any`-cast send/submit/resubmit/retryTurn probes are not part of SessionContext; the README's next-prompt-only behavior is consistent with documented API behavior. No SDK type-check or runtime test was run. |
 
 ## 10. OpenCode documentation and runtime conformance (mandatory audit area)
 
