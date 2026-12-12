@@ -20,11 +20,13 @@ def main(root: str) -> int:
     files = sorted(Path(root).rglob("cover-letter.json"))
     seen: dict[str, Path] = {}
     duplicates: list[tuple[Path, Path, str]] = []
+    unreadable = 0
 
     for path in files:
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:  # noqa: BLE001
+            unreadable += 1
             print(f"FAIL unreadable {path}: {exc}")
             continue
         text = re.sub(r"\s+", " ", data.get("contribution", "")).strip().lower()
@@ -40,8 +42,9 @@ def main(root: str) -> int:
         print(f"FAIL duplicate P3: {path} == {first}")
         print(f"  {text}")
 
-    ok = not duplicates
-    print("RESULT:", "all checks passed" if ok else f"{len(duplicates)} duplicate(s)")
+    ok = not duplicates and unreadable == 0
+    result = "all checks passed" if ok else f"{len(duplicates)} duplicate(s), {unreadable} unreadable file(s)"
+    print("RESULT:", result)
     return 0 if ok else 1
 
 
