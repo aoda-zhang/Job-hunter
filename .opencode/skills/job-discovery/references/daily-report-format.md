@@ -365,6 +365,4 @@ With `common.dedupe.previousRunOnly` (`true` by default) no older run is read â€
 
 ## 13. Update an existing report
 
-
-
 When a config change reclassifies a job (for example a previously excluded third-party posting now passes and belongs in `Agency / third-party postings`), move the row to the correct table, keep its evidence and counts consistent, and state the reason in Notes. Never leave the same job in two tables.

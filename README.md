@@ -145,7 +145,6 @@ The daily job runs as **four separate OpenCode sessions in a fixed order** — L
 
 **Schedule.** Editing `schedules.linkedinJobSearch` in the config does not change launchd by itself. After changing `times`, `weekdays` or `timezone`, run `.opencode/scripts/apply-schedule.sh` (or ask the agent to change the schedule). launchd uses the Mac's local time, so `timezone` must match the system timezone. An empty `times` array unloads and removes the job search schedule; adding times recreates it.
 
-
 ## 6. How jobs are filtered
 
 Checks run in this order and stop at the first confirmed mismatch:
