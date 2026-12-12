@@ -17,6 +17,8 @@ run_case() {
   local halt_platform="$3"
   local expected="$4"
   local preexisting="${5:-false}"
+  local report_state="${6:-matched}"
+  local expected_exit="${7:-0}"
   local case_root="$TMP_DIR/$name"
   local project="$case_root/project"
   local home="$case_root/home"
@@ -63,7 +65,13 @@ printf '%s/%s\n' "$JOB_HUNTER_PLATFORM" "$JOB_HUNTER_PHASE" >> "$CALL_LOG"
 if [ "$JOB_HUNTER_PHASE" = "discovery" ]; then
   folder="reports/daily/$JOB_HUNTER_RUN_DAY/$JOB_HUNTER_RUN_STAMP"
   mkdir -p "$folder"
-  printf '| Matched | 1 |\n' > "$folder/report.md"
+  if [ "$TEST_REPORT_STATE" = "partial" ]; then
+    printf '# Partial report\n' > "$folder/report.md"
+  elif [ "$TEST_REPORT_STATE" = "zero" ]; then
+    printf '| Matched | 0 |\n' > "$folder/report.md"
+  else
+    printf '| Matched | 1 |\n' > "$folder/report.md"
+  fi
   if [ "$TEST_HALT_PLATFORM" = "$JOB_HUNTER_PLATFORM" ]; then
     mkdir -p reports/runs
     printf '{"platform":"%s","scope":"platform"}\n' "$JOB_HUNTER_PLATFORM" > "reports/runs/apply-halt-$JOB_HUNTER_PLATFORM-$JOB_HUNTER_RUN_DAY.json"
@@ -78,15 +86,19 @@ STUB
     mkdir -p "$project/reports/runs"
     printf '{"platform":"%s","scope":"platform"}\n' "$halt_platform" > "$project/reports/runs/apply-halt-$halt_platform-$(date +%Y-%m-%d).json"
   fi
+  local actual_exit=0
   (
     cd "$project"
     HOME="$home" \
     JOB_HUNTER_PHASES="$phases" \
     JOB_HUNTER_AUDIT=false \
+    JOB_HUNTER_REPORT_WAIT=0 \
+    TEST_REPORT_STATE="$report_state" \
     TEST_HALT_PLATFORM="$halt_platform" \
     CALL_LOG="$calls" \
     zsh "$project/.opencode/scripts/daily-run.sh"
-  ) || fail "$name scheduler exited non-zero"
+  ) || actual_exit=$?
+  [ "$actual_exit" -eq "$expected_exit" ] || fail "$name scheduler exit $actual_exit, expected $expected_exit"
 
   print -r -- "$expected" > "$case_root/expected.log"
   diff -u "$case_root/expected.log" "$calls" || fail "$name launched an unexpected phase sequence"
@@ -100,5 +112,7 @@ run_case "linkedin-halt" "linkedin,indeed" "linkedin" $'linkedin/discovery\ninde
 run_case "indeed-halt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply\nindeed/discovery'
 run_case "linkedin-prehalt" "linkedin,indeed" "linkedin" $'indeed/discovery\nindeed/apply' "true"
 run_case "indeed-prehalt" "linkedin,indeed" "indeed" $'linkedin/discovery\nlinkedin/apply' "true"
+run_case "partial-report" "linkedin" "" "linkedin/discovery" "false" "partial" "1"
+run_case "zero-match" "linkedin" "" "linkedin/discovery" "false" "zero" "0"
 
 print -r -- "PASS: source selection and platform-scoped halt fixtures."
