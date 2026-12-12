@@ -11,7 +11,7 @@
 | Date of birth / Birthday | `applicant.dateOfBirth` | Exact ISO date, formatted as the form requests; never guess |
 | Email | `applicant.email` | exact |
 | Phone country selector / dial code | `applicant.phoneCountryCode` | **Select the country control FIRST, then type the local number.** Never paste `+86 …` into the number field: forms with a country dropdown reject the prefixed string and lose the country match. Only when the form has no country control may the number include the prefix. |
-| Phone / Mobile number | `applicant.phone` | Use the configured number exactly; avoid duplicate country prefixes or truncation; re-verify in §4c |
+| Phone / Mobile number | `applicant.phone` | Use the configured number exactly; avoid duplicate country prefixes or truncation; re-verify in `references/form-handling.md` |
 | Current location / City | `applicant.currentCity` | empty → leave blank |
 | City on a form that only accepts German cities | `applicant.germanFormCity` | use it only when the form rejects the configured city |
 | "Have you worked at <company>?" / "Do you have relatives at <company>?" | `applications.screening.workedAtCompanyOrRelative` | exact Yes/No |
