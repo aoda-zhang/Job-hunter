@@ -1,6 +1,6 @@
 ---
 name: job-apply
-description: Process every matched vacancy's allowed application channel, including one-click and employer/ATS forms when enabled; record outcomes and submit one at a time. Every eligible JD gets its own real attempt; a third-party/ATS error blocks only that vacancy, and only a primary-platform anomaly stops the run.
+description: Process every matched vacancy's allowed application channel, including one-click and employer/ATS forms when enabled; record outcomes and submit one at a time. Every eligible JD gets its own real attempt; a third-party/ATS error blocks only that vacancy, and a primary-platform anomaly halts only its own platform for the rest of the day.
 ---
 
 # Job Apply
