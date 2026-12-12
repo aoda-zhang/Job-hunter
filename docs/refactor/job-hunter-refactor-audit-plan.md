@@ -978,7 +978,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Evidence:
   - `.opencode/skills/job-discovery/references/job-index-and-audit.md` explicitly defines `reports/job-index.json` as legacy and says never to read or write it.
   - `.opencode/skills/job-discovery/SKILL.md` repeats that the legacy index is never read or written.
-  - `.opencode/skills/linkedin-feed-jobs/SKILL.md` §5 nevertheless checks `appliedOn`, `matched` and `review` state in `reports/job-index.json` when deduplicating feed-sourced vacancies.
+  - `.opencode/skills/linkedin-feed-jobs/SKILL.md` §5 first says “Never read `reports/job-index.json`”, but its following skip conditions nevertheless check `appliedOn`, `matched` and `review` state in that same retired index.
   - The shipped config sets `platforms.LinkedIn.feedJobs.enabled` to `false`; `feed-review-run.sh` exits before starting OpenCode when both feed features are disabled. The stale lookup is therefore dormant under the current configuration.
 - Risk: If Feed Jobs is enabled, its dedupe decisions can depend on an obsolete or stale index that the active system no longer maintains, producing inconsistent duplicate suppression.
 - Direction: Remove the retired index lookup from Feed Jobs and use only explicitly supported feed-workflow sources. Keep any feed-specific report-window or application-log checks distinct from normal job-discovery dedupe; do not broaden normal Discovery beyond the user-approved previous-run `job-audit.md` policy.
