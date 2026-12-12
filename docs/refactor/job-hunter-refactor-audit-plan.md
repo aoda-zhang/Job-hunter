@@ -952,19 +952,18 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not merge separately scheduled LinkedIn-only and Indeed-only runs; do not change platform-scoped halt behavior; do not claim runtime data loss without reproducing it.
 
 
-### JH-065 — Overlapping LinkedIn and Indeed schedules silently drop one source run
+### JH-065 — Shared lock rejects overlapping source schedules (not applicable to the current operating schedule)
 
-- Status: Confirmed scheduler / lock control-flow defect; an actual simultaneous launchd firing remains a runtime reproduction requirement.
+- Status: Confirmed conditional behavior; not a current-workflow defect under the user's stated schedule. Retain as an operational constraint, not an implementation priority.
 - Evidence:
   - `.opencode/scripts/apply-schedule.sh` installs two independent launchd jobs: `ai.jobhunter.daily` with `JOB_HUNTER_PHASES=linkedin`, and `ai.jobhunter.indeed` with `JOB_HUNTER_PHASES=indeed`.
   - Each job has its own `StartCalendarInterval` configuration, and the schedule generator accepts the same time for both jobs; there is no validation requiring a gap between them.
   - Both jobs invoke the same `.opencode/scripts/daily-run.sh`, which uses the single shared `reports/runs/.daily-run.lock`.
   - When the lock holder PID is alive, the second invocation logs `start refused: daily run already active` and exits with code 3 before running any phase.
-  - The generated launchd plists use `StartCalendarInterval` but do not configure a retry queue or a `KeepAlive` policy that would rerun a failed invocation. The scheduler script does not persist a pending-source marker for a later run.
-- Risk: If the LinkedIn and Indeed schedules coincide—or if the first source run is still active when the second schedule fires—the losing source is not searched or applied at that scheduled time and is not automatically resumed. This can silently reduce the intended source coverage for that day.
-- Direction: Preserve single-browser ownership, but make source execution durable: serialize and queue pending source phases, or persist a rejected source run and resume it safely after the active run completes. A simple lock refusal must remain observable and recoverable rather than being treated as a completed schedule event. Do not permit concurrent browser sessions as a workaround.
-- Acceptance: (1) Same-minute LinkedIn and Indeed schedules both eventually execute exactly once; (2) a long-running LinkedIn job does not permanently drop the later Indeed run; (3) pending source state survives process restart; (4) a source-scoped halt on one platform does not cancel the other platform's pending work; (5) no concurrent browser ownership is introduced; (6) logs and run audit clearly identify queued, resumed, completed and failed source phases.
-- Non-goals: Do not remove the shared single-instance lock; do not change the user's platform-isolation requirement; do not assume launchd automatically retries an exit-code-3 run.
+- Applicability: The user has clarified that LinkedIn and Indeed will not be run at the same time: Indeed is scheduled once on the weekend, while LinkedIn follows its own schedule. If the configured Indeed start time is outside an active LinkedIn run window, this lock behavior is not encountered. The actual configured times and run durations should be checked if the schedule changes; no assumption is made here that a weekend run can never overlap.
+- Direction: No scheduler redesign or queue implementation is warranted for the current operating model. Keep the single-instance lock to protect the shared browser. Revisit only if the user later schedules overlapping runs or needs one source to queue behind another.
+- Acceptance / operational check: Confirm the configured weekend Indeed time does not overlap a LinkedIn run; retain the lock-refusal log as a visible safeguard if an unexpected overlap occurs.
+- Non-goals: Do not add a queue solely for this hypothetical case; do not remove the shared single-instance lock; do not permit concurrent browser sessions.
 
 ## 8. Current implementation PR handling
 
