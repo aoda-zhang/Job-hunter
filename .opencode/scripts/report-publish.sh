@@ -51,7 +51,7 @@ case "$SRC_ABS" in
 esac
 
 # Normalize harmless path spelling before enforcing destination boundaries.
-DEST="$(print -r -- "$DEST" | sed -E 's#^(\\./)+##; s#//+#/#g; s#/\\./#/#g; s#/\\.$##; s#/$##')"
+DEST="$(print -r -- "$DEST" | sed -E 's#^(\./)+##; s#//+#/#g; s#/\./#/#g; s#/\.$##; s#/$##')"
 
 # Keep every write inside the report cache.
 case "/$DEST/" in
