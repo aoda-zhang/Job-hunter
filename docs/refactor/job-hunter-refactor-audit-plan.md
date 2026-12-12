@@ -462,7 +462,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042 and JH-043 confirmed; continue checking remaining outcome and report-integrity cases |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024, JH-025, JH-026, JH-027, JH-028, JH-029, JH-030, JH-031, JH-032, JH-033, JH-034, JH-035, JH-036, JH-037, JH-038, JH-039, JH-040, JH-041, JH-042, JH-043 and JH-044 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -609,6 +609,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-041 | Exclude manual-review rows from apply coverage | Do not count unresolved review candidates as matched vacancies requiring an application outcome |
 | JH-042 | Validate application evidence timestamps | Require parseable ISO date-times for inspection, attempt and per-step evidence timestamps |
 | JH-043 | Scope extra-folder deduplication by vacancy identity | Do not treat matching role titles at different employers as duplicate folders |
+| JH-044 | Trace audit supports non-platform vacancy identifiers | Do not silently bypass blocked-row trace checks when URLs lack a recognized job-ID pattern |
 
 ### JH-037 — Coverage gate does not detect duplicate report rows reusing one outcome
 
@@ -673,6 +674,15 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not count a second folder for the same vacancy twice when it is genuinely an alias/duplicate; do not treat same-title roles at different companies as duplicates.
 - Acceptance: With a report row and JD folder for Company A / Senior Frontend Engineer plus an unclaimed JD folder for Company B / Senior Frontend Engineer, the Company B folder must be counted and must fail coverage until it has its own valid outcome. A true duplicate folder for the same vacancy must still be reconciled once.
 
+### JH-044 — Trace audit silently skips blocked vacancies without a recognized platform job ID
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/audit-run-trace.py` extracts an ID only for three URL patterns: LinkedIn `/jobs/view/<digits>`, Indeed `?jk=<hex>`, and Indeed `/viewjob/<alphanumeric>` (lines 93–98). During trace association, every report row with no extracted ID immediately `continue`s (lines 326–332), leaving its `start` unset. The later blocked-row verdict loop marks a row `thin` for missing trace only when it reaches the `if not r["start"]` branch (lines 341–350); however, that branch is bypassed for rows classified as `question`, and rows whose URLs have unsupported ID formats cannot be associated with browser events at all. In addition, only recognized IDs are considered when assigning event segments. Employer/ATS URLs and other platform URL shapes commonly do not contain one of the three supported IDs.
+- Risk: A blocked employer/ATS vacancy with an unrecognized URL shape can evade the independent trace-depth check. It may remain `ok` with no per-vacancy browser trace and never enter `retry.json`, even though the audit claims to inspect every blocked row.
+- Direction: Correlate trace events using a stable per-vacancy key that works for all supported sources, such as canonical URL plus observed navigation URL, or an explicit run-local vacancy identifier carried through the browser trace. If correlation is unavailable, mark the blocked row as unverified/thin rather than silently skipping it. Keep genuine question blockers exempt only when their classification is based on the exact required-field evidence.
+- Non-goals: Do not infer that a vacancy was attempted merely because some browser activity occurred during the run; do not let one vacancy's trace satisfy another vacancy's audit.
+- Acceptance: Add fixtures for LinkedIn and Indeed IDs plus Greenhouse/Lever/Workday and arbitrary employer ATS URLs. A blocked row with no correlated browser trace must be thin and included in the retry queue (unless it is a verified question blocker); a row with its own correlated trace must be evaluated only against that trace segment.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -730,3 +740,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Found a report-scope defect: recorded JH-041 because the coverage parser does not exclude the same-format Needs manual review section, causing unresolved review candidates to be counted as matched applications. |
 | 2026-12-12 | Completed another evidence-contract check: recorded JH-042 because the gate checks timestamp presence but never parses the ISO date-time fields required by the Apply Skill. |
 | 2026-12-12 | Reviewed extra JD-folder accounting: recorded JH-043 because duplicate-folder suppression compares role titles without company or stable vacancy identity, allowing a different employer's same-title vacancy to disappear from coverage. |
+| 2026-12-12 | Reviewed independent browser trace correlation: recorded JH-044 because only three platform-specific job-ID URL patterns are supported and unsupported blocked vacancies are skipped during trace association. |
