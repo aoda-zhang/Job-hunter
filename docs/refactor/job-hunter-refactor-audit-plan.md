@@ -325,7 +325,7 @@ Review every instruction change for behavioral completeness and unnecessary word
 
 ### JH-021 — Form-fill profile fabricates candidate answers not present in config
 
-- Status: Confirmed on current main.
+- Status: Confirmed on current main; implementation is in open PR #27.
 - Evidence: `.opencode/scripts/form-fill.sh` currently sets:
   - `house_number: "1"` even though no house-number field exists in the tracked candidate config;
   - `place_of_birth` from postal-address city or `applicant.currentCity`, which is not evidence of place of birth;
