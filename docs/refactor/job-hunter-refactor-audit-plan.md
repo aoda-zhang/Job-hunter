@@ -344,6 +344,15 @@ Review every instruction change for behavioral completeness and unnecessary word
 - Non-goals: Do not broaden fuzzy matching or invent an answer when the configured value is unavailable.
 - Acceptance: Tests prove exact matches are selected, approved equivalents are selected only under explicit mapping, and unmatched values leave the control unchanged with a clear failure result.
 
+### JH-025 — Upload helper can attach a file to the wrong upload field
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/form-upload.sh` accepts a label regex and uses it only to click a matching visible control. Its subsequent picker selects the first visible `input[type=file]` (or the first input when none is visible), without associating that input with the requested CV or Cover Letter field. The Apply workflow requires uploading both documents when both fields are present.
+- Risk: On forms with multiple document fields, the helper can attach a CV to the Cover Letter field or vice versa, while its page-wide verification can report success because any file input contains a file.
+- Direction: Resolve the file input belonging to the requested upload control/field, pass an explicit field identity through selection and verification, and fail closed when the association is ambiguous.
+- Non-goals: Do not change which documents are required, their source paths, or the submit policy.
+- Acceptance: A fixture with separate CV and Cover Letter controls proves each file is attached to its matching input; ambiguous or unmatched controls leave all inputs unchanged and return a clear failure.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -354,7 +363,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 through JH-017 confirmed in open PR #14/current main; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 (combined-run report preservation) and JH-P03 (overlapping launchd schedules) require reproduction; verify manual vs scheduled paths, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch and JH-019 stale / unsupported keys confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023 and JH-024 confirmed; continue checking upload verification, form ownership and output contracts |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023, JH-024 and JH-025 confirmed; continue checking upload verification and output contracts |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | Preserve IDs, status semantics, report shape, dedupe and traceability |
 | JH-A07 | Feed workflows | LinkedIn feed skills, config switches, scheduling | Ensure feed workflows remain isolated from normal job discovery and do not add default context |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | Identify existing regression coverage and gaps; do not claim token savings without measurement |
@@ -482,6 +491,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-022 | Regression test coverage PRs | Add behavior-level tests for Discovery, config, scheduler, form pipeline, audit and Cover Letter |
 | JH-023 | Form pipeline safety fix | Restrict filling to the application form; prove unrelated forms remain untouched |
 | JH-024 | Form pipeline select matching fix | Remove positional fallback; never select an unverified option |
+| JH-025 | Form pipeline upload-target fix | Associate each file with its intended upload field; verify the matching input |
 
 ## 8. Current implementation PR handling
 
@@ -523,3 +533,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed the current-main repository test tree and open PR validation statements; recorded JH-022 because regression tests are concentrated on the Apply coverage gate and most critical workflows lack automated coverage. |
 | 2026-12-12 | Added a concise-writing standard: short, direct, non-repetitive instructions with one authoritative rule location; preserve all behavior and safety constraints. |
 | 2026-12-12 | Continued JH-A05 form-pipeline audit: recorded JH-023 (filler processes fields across all visible forms) and JH-024 (failed select matching falls back to option index 1). |
+| 2026-12-12 | Continued JH-A05 inspection: recorded JH-025 because the upload helper selects the first file input rather than the input associated with the requested document field, and verifies attachment page-wide. |
