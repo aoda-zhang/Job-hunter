@@ -273,6 +273,31 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not change matching thresholds, previous-run dedupe semantics, application scope, platform filters or application-channel behavior as part of documentation cleanup.
 - Acceptance: Every key in the example config has one active consumer and a documented meaning, or is explicitly marked deprecated with a removal path; README and example agree with the active Skill/scripts; a static check detects unknown/stale config keys and required active keys.
 
+### JH-020 — Form pipeline hardcodes China and can truncate a valid local phone number
+
+- Status: Confirmed on current main.
+- Evidence:
+  - `.opencode/scripts/form-fill.sh` sets `profile.phone_country_code` to the literal `"China"` instead of reading `applicant.phoneCountryCode`.
+  - `.opencode/scripts/form-fill.js` independently types `"China"` and selects an option matching China / +86, rather than using the configured country code.
+  - `form-fill.sh` normalizes `applicant.phone` with `re.sub(r"^\\+?\\d{1,3}[\\s-]*", "", ...)`; because the leading plus is optional, this removes the first one to three digits even when the configured value is already a local number without a country prefix.
+- Risk: A non-China phone country is silently replaced with China, and a local phone number beginning with digits can be truncated before it reaches the form. This contradicts the policy that candidate phone data comes only from config.
+- Direction: Pass the configured country code through the generated profile and use it in the selector; remove a phone prefix only when it explicitly matches the configured country calling code (or an explicit leading-plus prefix).
+- Non-goals: Do not infer a phone country from the job location or replace a missing configured country with a hardcoded default.
+- Acceptance: Tests cover China +86, another country code, a local number without a prefix, a number with an explicit +country prefix, and a missing country code; the resulting country and digits must match config exactly.
+
+### JH-021 — Form-fill profile fabricates candidate answers not present in config
+
+- Status: Confirmed on current main.
+- Evidence: `.opencode/scripts/form-fill.sh` currently sets:
+  - `house_number: "1"` even though no house-number field exists in the tracked candidate config;
+  - `place_of_birth` from postal-address city or `applicant.currentCity`, which is not evidence of place of birth;
+  - `current_employee: "No"` and `security_clearance: "No"` as unconditional literals;
+  - `resides_in_germany: "No"` whenever `countryOfResidence` is empty or not exactly Germany.
+- Risk: The pipeline can submit invented or unverified personal/legal answers despite the Agent and Apply policy explicitly requiring unknown values to remain unanswered and never be guessed.
+- Direction: Populate each field only from a matching explicit config value or a separately approved deterministic derivation. If no authoritative value exists, leave the field empty and report it as unmapped / unanswered; never use a fabricated fallback.
+- Non-goals: Do not add personal facts to the tracked example config, infer birthplace from residence, or auto-answer legal declarations.
+- Acceptance: Unit fixtures prove missing values remain blank; configured values are copied exactly; residence is answered only when `countryOfResidence` is explicitly present; house number, birthplace, current-employee and clearance answers are never synthesized.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -406,6 +431,8 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-017 | PR #14 P3 validator fix | Allow required target-company mention while still blocking repeated P2 evidence |
 | JH-018 | PR #18 Primary Agent routing fix | Restore explicit standalone Cover Letter skill routing |
 | JH-019 | Config / README consolidation PR | Remove or implement stale settings; align every example key with an active consumer |
+| JH-020 | Form pipeline phone-data fix | Use configured phone country and preserve local digits during normalization |
+| JH-021 | Form pipeline candidate-data safety fix | Never fabricate house number, birthplace, employment, clearance or residence answers |
 
 ## 8. Current implementation PR handling
 
@@ -443,3 +470,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed PR #14's P2 anti-repetition validator against its required company-name check; recorded JH-017, which prevents a valid Manulife-targeted P3 from passing. |
 | 2026-12-12 | Compared current-main and PR #18 Primary Agent routes; recorded JH-018 because explicit standalone Cover Letter requests no longer route to the cover-letter skill. |
 | 2026-12-12 | Compared the config example and README against active Discovery / Apply / Indeed instructions; recorded JH-019 for stale or unsupported settings and mismatched documentation. |
+| 2026-12-12 | Audited form-fill.sh / form-fill.js against the candidate-data rules; recorded JH-020 (hardcoded China and unsafe phone-prefix stripping) and JH-021 (fabricated personal answers). |
