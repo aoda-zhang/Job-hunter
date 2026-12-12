@@ -345,7 +345,7 @@ Only on a failed, interrupted or largely unusable run; always at the end. Cover 
 
 ## 12. Previous-run dedupe
 
-Deduplication and skip behavior are owned by `references/job-index-and-audit.md` §1. Do not apply a separate report-level dedupe policy.
+Deduplication and skip behavior are owned by `job-index-and-audit.md` §1. Do not apply a separate report-level dedupe policy.
 
 ## 13. Update an existing report
 
