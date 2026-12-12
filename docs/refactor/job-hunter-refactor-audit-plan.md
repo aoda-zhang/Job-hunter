@@ -477,7 +477,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-016 is confirmed on current main; JH-014, JH-015 and JH-017 apply only to the PR #14 diff; JH-076–JH-079 are confirmed on current main; complete remaining P1/P2/P4 and renderer/schema alignment checks |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | In progress: JH-047 withdrawn; JH-048, JH-049 and JH-059–JH-064 confirmed; JH-P01 is superseded by JH-064; JH-065 is a conditional shared-lock constraint, not a current-workflow defect; JH-050 and JH-066 are user-confirmed behavior, not defects; continue remaining phase and failure-path review |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and JH-075 undefined `excludeWords` contract confirmed; complete the field-by-field inventory and active-consumer map |
-| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023–JH-046 and JH-071 confirmed; continue checking remaining outcome and report-integrity cases |
+| JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023–JH-046, JH-071 and JH-084 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | In progress: preserve IDs, status semantics, report shape, dedupe and traceability; JH-068–JH-070 record publisher privacy-boundary and desktop-copy scope gaps |
 | JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | In progress: feed paths are disabled by default and isolated from normal job discovery; JH-067 confirms a stale `job-index.json` lookup in Feed Jobs; complete remaining enabled-path and report-ownership checks |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | In progress: only test-coverage-guard.sh exists with 16 coverage cases; scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope regression coverage remain outstanding (JH-051, JH-063, JH-082) |
@@ -1140,6 +1140,19 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Direction: Align the plugin README with the tracked layout. Either document the three plugins explicitly as disabled and link to `../plugins-disabled/...`, or restore them to the active plugin directory only if they are intended to be enabled. Keep the setup example limited to active paths.
 - Acceptance: Every relative plugin link resolves in the repository; the setup example references only existing active plugin directories; disabled plugin status is explicit.
 
+### JH-084 — Configured application answers are missing from the deterministic filler
+
+- Status: Confirmed mapping-coverage gap on current main.
+- Evidence:
+  - `job-apply/SKILL.md` §5 defines configured answers for `applicant.currentEmployer` and screening fields including `weeklyHours`, `criminalRecordDeclaration`, `additionalEmployment`, `workStylePreference`, `highestEducation`, `bachelorDegreeType`, `willingToRelocate`, `requiresRelocationSupport`, `heardOfCompanyBefore`, `remoteExperience`, `cloudYears`, `techYears`, `governmentEmployee`, `referredBy`, `backgroundCheckConsent`, `interviewRecordingConsent`, `projectHighlights`, `officeAttendance`, `motivation` and `workPermitStatus`.
+  - `.opencode/scripts/form-fill.sh` builds a profile containing only a subset of those values; most of the listed configured answers are not passed into the generated `form-fill.js` profile.
+  - `.opencode/scripts/form-fill.js` has no matching rules for many of those fields, so a required field can be reported as `no rule` / skipped even though the corresponding value exists in `job-hunter.config.json`.
+  - `form-scan.js` also lacks many of these mappings, so the scan/fill output does not provide a deterministic path for configured answers.
+- Risk: Required application questions can remain unanswered or be treated as unanswerable despite having an explicit configured value. This creates unnecessary blockers and makes the standard scan → fill → verify pipeline incomplete.
+- Direction: Complete the mapping from the Apply field contract to the generated profile and scanner/filler rules. For any field intentionally handled manually, define that explicitly and ensure the workflow uses the configured value rather than treating it as unknown.
+- Non-goals: Do not invent missing values, change the user's configured answers, or auto-answer fields that the Skill says must remain unanswered when null.
+- Acceptance: Fixtures cover every supported §5 config-backed field; when a value exists it is passed to the filler and mapped to the correct label, when absent a required field remains unresolved, and scanner output never claims a field is fillable unless the filler or an explicit manual handler can fill it.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1178,6 +1191,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared the config example and README against active Discovery / Apply / Indeed instructions; recorded JH-019 for stale or unsupported settings and mismatched documentation. |
 | 2026-12-12 | Audited form-fill.sh / form-fill.js against the candidate-data rules; recorded JH-020 (hardcoded China and unsafe phone-prefix stripping) and JH-021 (fabricated personal answers). |
 | 2026-12-12 | Compared the form filler’s nationality/citizenship mapping with the Apply field contract: recorded JH-071 because citizenship fields are mapped to the free-text nationality value and the configured citizenship list is not passed to the filler. |
+| 2026-12-12 | Compared the Apply field contract with the deterministic form scripts: recorded JH-084 because many configured screening values are documented as answerable but are not passed to or mapped by form-fill.js. |
 | 2026-12-12 | Reviewed the current-main repository test tree and open PR validation statements; recorded JH-022 because regression tests are concentrated on the Apply coverage gate and most critical workflows lack automated coverage. |
 | 2026-12-12 | Added a concise-writing standard: short, direct, non-repetitive instructions with one authoritative rule location; preserve all behavior and safety constraints. |
 | 2026-12-12 | Continued JH-A05 form-pipeline audit: recorded JH-023 (filler processes fields across all visible forms) and JH-024 (failed select matching falls back to option index 1). |
