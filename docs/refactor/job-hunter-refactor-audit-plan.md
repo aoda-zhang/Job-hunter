@@ -112,8 +112,12 @@ Keep this on-demand structure. Read platform, stage, report, and audit reference
 |---|---|
 | User intent and Skill routing | Primary Agent |
 | Cross-workflow safety constraints | Primary Agent, only when truly global |
-| Discovery workflow | job-discovery/SKILL.md |
-| Discovery stage/platform/report detail | Corresponding Discovery Reference |
+| Discovery workflow and schedule resolution | job-discovery/SKILL.md |
+| Discovery run setup and skip sets | job-discovery/references/step-1-collect.md |
+| Discovery merge, cross-source and shallow filters | job-discovery/references/step-2-merge-filter.md |
+| Full JD checks and cover-letter handoff | job-discovery/references/step-3-jd-review.md |
+| Report layout and ordering | job-discovery/references/daily-report-format.md |
+| Application log and run-audit schema | job-discovery/references/job-index-and-audit.md |
 | Discovery dedupe and application-log state | `job-discovery/references/job-index-and-audit.md` |
 | Apply orchestration and gates | job-apply/SKILL.md |
 | Apply channel routing | job-apply/references/application-routing.md |
