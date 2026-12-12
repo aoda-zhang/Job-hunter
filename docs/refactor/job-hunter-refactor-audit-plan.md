@@ -495,7 +495,7 @@ These areas were identified as needing further inspection. They are not declared
 | JH-A07 | Feed feature removal | Feed scripts, Skills, references, config, launchd scheduling, report outputs and README sections | User decision: remove the entire optional LinkedIn Feed feature set; do not repair, retain, test or re-enable it. Removal scope is recorded below; verify no feed-only references or scheduler artifacts remain after implementation |
 | JH-A08 | Local regression checks | scripts, fixtures and run traces | Static test inventory complete: only test-coverage-guard.sh exists with 16 coverage cases; local regression fixtures for scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope are missing (JH-051, JH-063, JH-082); no runtime tests are claimed |
 | JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Static source review complete: JH-P02 confirms the project default depends on an untracked global `orchestrator`; scheduled entrypoints explicitly select job-hunter; clean-runtime verification remains |
-| JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | Static documentation / link review complete: JH-009, JH-019, JH-049, JH-050, JH-070 and JH-083 record policy drift and broken paths; relative-link scan across all 34 Markdown files found no additional missing links; documentation fixes remain separate implementation work |
+| JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | Static documentation / link review complete: JH-009, JH-019, JH-048, JH-049, JH-050, JH-070, JH-083 and JH-087 record policy, schedule and path drift; relative-link scan across all 34 Markdown files found no additional missing links; documentation fixes remain separate implementation work |
 | JH-A11 | OpenCode documentation and runtime conformance | Config schema, Agents, Skills, plugins, CLI commands and all OpenCode-facing docs | Static review confirms Feed instructions remain in the primary Agent and Feed Skills remain discoverable; JH-085 records V2 Session API drift and JH-086 records incorrect model-transform documentation; full schema validation, clean discovery, SDK type-check and runtime checks remain outstanding |
 
 ### JH-P01 — source-specific scheduler sessions reuse one report folder
@@ -1206,6 +1206,18 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not alter model scoring, filter behavior, plugin ordering, default selection or fallback behavior based only on this finding.
 - Acceptance: Every statement about transform ordering, `editor.list()` and `ctx.model.list()` matches the official docs and a test against the supported SDK version; the existing ranked model set and labels remain unchanged.
 
+### JH-087 — README describes a combined four-session schedule as the normal scheduled run
+
+- Status: Confirmed documentation / scheduler-model mismatch on current main.
+- Evidence:
+  - `README.md` says the daily job always runs four OpenCode sessions in one fixed sequence: LinkedIn Discovery, LinkedIn Apply, Indeed Discovery, Indeed Apply. `README.zh-CN.md` repeats the same claim.
+  - `.opencode/scripts/apply-schedule.sh` creates two independent launchd jobs: `ai.jobhunter.daily` sets `JOB_HUNTER_PHASES=linkedin`; `ai.jobhunter.indeed` sets `JOB_HUNTER_PHASES=indeed`.
+  - Each scheduled source invocation therefore runs its own Discovery and Apply sessions. The four-session sequence applies only when `daily-run.sh` is invoked with both source phases enabled, not to each normal scheduled invocation.
+- Risk: The README gives the wrong operational model for source schedules and makes the user's weekly Indeed run appear coupled to the LinkedIn daily run.
+- Direction: Update all README variants to explain the two independent source schedules and the two sessions per selected source. Describe combined/manual execution separately only if it remains supported.
+- Non-goals: Do not change launchd schedules, add concurrency or a queue, or change the user's LinkedIn-daily / Indeed-weekend operating model.
+- Acceptance: Each README's schedule explanation matches the generated launchd jobs and states which source runs in each scheduled invocation.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1306,7 +1318,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Compared multi-city deduplication across Discovery, step-2 merge, application-log rules and Cover Letter / Apply: recorded JH-058 because one-location-per-role conflicts with the explicit never-merge-different-cities rule. |
 | 2026-12-12 | Compared launchd's Indeed-only phase setting with daily-run.sh post-processing: recorded JH-048 because the intentionally skipped LinkedIn phase is still treated as a missing-report failure, forcing a non-zero overall exit. |
 
-## 9. Audit activity log\n\n| 2026-12-12 | Compared both active-plugin READMEs with the current official OpenCode V2 server-plugin transform contract: recorded JH-086 because they incorrectly claim model transforms do not observe earlier removals and that `editor.list()` always returns the raw model set. Official docs state transforms build on earlier registrations and run in order over the active-provider candidate collection. Static documentation comparison only; no SDK/runtime test was run. |\n\n
+## 9. Audit activity log\n\n| 2026-12-12 | Compared README scheduling claims with `apply-schedule.sh`: recorded JH-087 because README.md and README.zh-CN.md describe four sessions as one normal daily run, while launchd installs separate LinkedIn-only and Indeed-only jobs, each running its own Discovery and Apply sessions. Static source comparison only; no launchd runtime test was run. |\n\n| 2026-12-12 | Compared both active-plugin READMEs with the current official OpenCode V2 server-plugin transform contract: recorded JH-086 because they incorrectly claim model transforms do not observe earlier removals and that `editor.list()` always returns the raw model set. Official docs state transforms build on earlier registrations and run in order over the active-provider candidate collection. Static documentation comparison only; no SDK/runtime test was run. |\n\n
 
 | 2026-12-12 | Revalidated the scheduler findings against current `main`: JH-048 still runs post-discovery lifecycle code for unselected sources because `run_phase()` returns success without guarding its caller; JH-049 still uses one shared daily halt file and the scheduler / Agent / Discovery / Apply instructions still contain global-stop wording, contrary to the user's platform-isolation requirement; JH-061 / JH-062 control-flow asymmetries remain present. This is a fresh static source confirmation only; no local runtime reproduction or regression fixture execution is claimed. |
 
