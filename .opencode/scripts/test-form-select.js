@@ -1,0 +1,44 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const vm = require("node:vm");
+
+const source = fs.readFileSync(path.join(__dirname, "form-fill.js"), "utf8");
+const match = source.match(/async function selectExactOption\(handle, label\) \{[\s\S]*?\n\}/);
+assert.ok(match, "selectExactOption helper must exist");
+
+const sandbox = {};
+vm.runInNewContext(`${match[0]}; this.selectExactOption = selectExactOption;`, sandbox);
+const selectExactOption = sandbox.selectExactOption;
+
+(async () => {
+  {
+    const calls = [];
+    const handle = {
+      async selectOption(option) {
+        calls.push(option);
+      },
+    };
+
+    assert.equal(await selectExactOption(handle, "Germany"), true);
+    assert.equal(JSON.stringify(calls), JSON.stringify([{ label: "Germany" }]));
+  }
+
+  {
+    const calls = [];
+    const handle = {
+      async selectOption(option) {
+        calls.push(option);
+        throw new Error("No exact option");
+      },
+    };
+
+    assert.equal(await selectExactOption(handle, "Germany"), false);
+    assert.equal(JSON.stringify(calls), JSON.stringify([{ label: "Germany" }]));
+  }
+
+  process.stdout.write("PASS: dropdown selection uses the exact configured label only.\n");
+})().catch((error) => {
+  process.stderr.write(`${error.stack || error}\n`);
+  process.exitCode = 1;
+});
