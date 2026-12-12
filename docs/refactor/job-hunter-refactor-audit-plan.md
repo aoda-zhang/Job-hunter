@@ -908,10 +908,10 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
   - `.opencode/scripts/daily-run.sh` lines 41–53 implement the advertised single-instance lock by checking whether `.daily-run.lock` exists, reading and probing its PID, then writing the current PID.
   - The existence check and PID write are separate filesystem operations; there is no atomic lock primitive such as `mkdir`, `flock` or an exclusive-create operation around acquisition.
   - `.opencode/scripts/apply-schedule.sh` creates separate launchd jobs for LinkedIn and Indeed, both invoking `daily-run.sh`. Their schedules can overlap or fire close together, so both processes can observe no lock before either writes it.
-  - `.opencode/scripts/feed-review-run.sh` independently repeats the same check-then-write lock acquisition and unconditionally removes the lock in its EXIT trap; this caller will be removed under the user's feed-removal decision. The remaining lock defect concerns normal job-search invocations.
+  - The Feed runner's separate lock usage is covered by the complete deletion scope in JH-067; it is not part of the retained job-search lock design.
   - The EXIT trap removes the shared lock path unconditionally. If competing processes pass the race, one process can remove the lock while another is still active, allowing a third process to start.
 - Risk: If two runs are started concurrently, they could control the same Chrome session and race on shared state. The user has confirmed that LinkedIn and Indeed are not run concurrently, so this is not a reason to redesign the local scheduler now.
-- Direction: Keep the current simple single-run guard. Revisit atomic ownership only if the actual operating schedule changes or a real overlap is observed.
+- Direction: Keep the current simple single-run guard. Revisit atomic ownership only if the actual operating schedule changes or a real overlap is observed. JH-065 separately records the expected refusal when two source schedules actually overlap; that is an operational safeguard, not a second lock defect.
 - Acceptance: No concurrency implementation or concurrency regression test is required under the user's confirmed sequential operating schedule. Retain the existing simple guard; revisit atomic ownership only if the operating schedule changes or a real overlapping invocation is observed.
 - Non-goals: Do not serialize LinkedIn and Indeed sequentially within a single run; do not change platform-scoped trust halts; this lock only prevents concurrent browser sessions.
 
