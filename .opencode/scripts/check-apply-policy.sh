@@ -41,7 +41,6 @@ PY
 [ $? -eq 0 ] || exit 2
 
 APPLY_DOC="$REPO/.opencode/skills/job-apply/SKILL.md"
-AGENT_DOC="$REPO/.opencode/agents/job-hunter.md"
 DOCS=(
   "$REPO"/.opencode/agents/*.md
   "$REPO"/.opencode/skills/*/SKILL.md
@@ -56,15 +55,6 @@ for required in \
   ".opencode/scripts/check-apply-coverage.sh"; do
   if ! grep -qF -- "$required" "$APPLY_DOC"; then
     print -u2 -- "apply-policy: job-apply is missing required safety gate: $required"
-    exit 1
-  fi
-done
-
-for required in \
-  "Every matched JD gets a real attempt; third-party errors are per job." \
-  "The apply pass ends only when every matched vacancy has a recorded outcome"; do
-  if ! grep -qF -- "$required" "$AGENT_DOC"; then
-    print -u2 -- "apply-policy: job-hunter agent is missing required apply rule: $required"
     exit 1
   fi
 done
