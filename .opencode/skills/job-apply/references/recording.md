@@ -22,7 +22,7 @@ Do not write `reports/job-index.json` (legacy). Record the same facts in `report
 - `attemptEvidence`: one line naming the concrete evidence for the recorded outcome — the `applyUrl` opened, the control clicked, the page/step reached and the exact on-screen text. Mandatory for every `blocked`, `failed` or `skipped` row; a row without it may not claim an ATS blocker.
 - `applicationRef`: confirmation number/text only when the site shows one.
 - `applyNote`: one short verifiable fact, e.g. `blocked: sign-in rejected` or `skipped: already applied on LinkedIn`.
-- `verification`: `pass` only when `verification-recovery.md` passed every item; otherwise `fail: <item>` (and no submission). Also store the per-item object in the job's `fields.json`.
+- `verification`: `pass` only when `verification.md` passed every item; otherwise `fail: <item>` (and no submission). Also store the per-item object in the job's `fields.json`.
 - `appliedOn`: set only when the application was actually submitted (user-confirmed, or `applications.externalApply: true`).
 
 Write `reports/applications/YYYY-MM-DD.md` (create the directory when missing), merge with an existing file, never delete rows:
