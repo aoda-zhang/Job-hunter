@@ -222,6 +222,18 @@ Never describe a potential issue as a confirmed bug. Never claim runtime validat
 - Non-goals: Do not rewrite the Foundation or change the three-sentence design.
 - Acceptance: Tests prove one or three-plus dynamic sentences fail, exactly two dynamic sentences pass, and punctuation edge cases do not create false boundaries.
 
+### JH-016 — P3 guidance does not explicitly enforce the user's first-person voice requirement
+
+- Status: Confirmed as a documentation gap on current main and in the open PR #14 guidance.
+- Evidence:
+  - The current-main `p3-guidance.md` requires company context, a reason for interest and a potential contribution, but does not explicitly require first-person wording.
+  - Its examples use first-person phrasing, but examples alone do not establish a binding generation rule.
+  - PR #14 adds an immutable first-person Foundation sentence, but its rules for the two dynamic sentences still do not explicitly require the candidate's first-person perspective.
+- Risk: The model can write impersonal company descriptions or generic JD restatements in the dynamic sentences, even when the paragraph begins with a first-person Foundation.
+- Direction: State explicitly that P3 must remain in the candidate's first-person voice throughout: the company-alignment sentence must express the candidate's own interest, and the contribution sentence must describe what the candidate could contribute. Avoid detached company summaries or second-/third-person claims.
+- Non-goals: Do not require every sentence to begin with “I”; do not make the prose repetitive or force a mechanical template.
+- Acceptance: Add positive and negative examples; review fixtures reject impersonal company summaries and JD paraphrases while accepting natural first-person sentences in both English and German.
+
 ## 4. Additional audit areas — not yet signed off
 
 These areas were identified as needing further inspection. They are not declared defective until evidence is recorded.
@@ -229,7 +241,7 @@ These areas were identified as needing further inspection. They are not declared
 | ID | Area | Files / surfaces to inspect | Required outcome |
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011 and JH-012 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
-| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014 and JH-015 confirmed in open PR #14; continue reviewing evidence, first-person voice, P1/P2/P4 invariants and script/test alignment |
+| JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-014, JH-015 and JH-016 confirmed; continue reviewing P1/P2/P4 invariants and script/test alignment |
 | JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, phase environment variables | In progress: Potential JH-P01 requires a two-source report-preservation test; also verify manual vs scheduled paths, source ordering, continuation, failure propagation and exit codes |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 identifies an invalid enabled/empty-credential example in PR #18; complete the field-by-field schema inventory before changing any |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | Verify script/reference contracts, input/output schemas, submit gating and failure handling |
@@ -328,6 +340,7 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 | JH-013 | Apply completion-policy PR | Separate one-time trace audit retry from manual coverage loop; retain bounded scheduled behavior |
 | JH-014 | PR #14 P3 validator fix | Align German A2 minimum with the documented 25-word lower bound |
 | JH-015 | PR #14 P3 validator fix | Enforce exactly two dynamic sentences after the immutable Foundation |
+| JH-016 | P3 guidance / review PR | Enforce first-person voice throughout dynamic P3 content without repetitive sentence starts |
 
 ## 8. Current implementation PR handling
 
@@ -359,3 +372,4 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 | 2026-12-12 | Reviewed PR #18's Primary Agent diff against Discovery entrypoints and recorded JH-012: the manual-run live scheduler-lock check is removed but not relocated. |
 | 2026-12-12 | Compared Apply's general coverage-loop rule with §4g and PR #18's extracted retry reference; recorded JH-013, a confirmed conflict between manual continuation and post-audit stop instructions. |
 | 2026-12-12 | Started JH-A02 review of open PR #14 and recorded JH-014 (German A2 P3 lower-bound mismatch) and JH-015 (P3 validator accepts more than the required two dynamic sentences). |
+| 2026-12-12 | Compared current-main and PR #14 P3 guidance with the user's first-person requirement; recorded JH-016 because the dynamic sentences are not explicitly constrained to first-person voice. |
