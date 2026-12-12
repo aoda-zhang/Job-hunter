@@ -16,7 +16,7 @@
 # destination ending in report.md publishes the folder that contains it, so old
 # invocations keep working without creating a directory named report.md.
 #
-# A file source is published as that single file (e.g. a feed review markdown).
+# A file source is published as that single file.
 #
 # Every publish uses a descriptive commit message containing the report destination.
 set -u

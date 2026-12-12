@@ -37,7 +37,7 @@ The folder exists for every matched row that has an apply control. One-click for
 - `report.md` never contains field tables; its `Apply form` cell carries only the short status.
 - Two runs that start in the same minute: append `-2`, `-3`, … (`2026-11-20-2101-2/`). Never merge them.
 - A second run on the same day gets its own new folder. **Never merge across runs, never append today's results to an earlier run's folder, and never rewrite an earlier run's report.**
-- The same run keeps one folder: a later step of that run (`job-apply`) edits the files the run created, not "today's report". Feed hiring posts are written only by the separate feed pass, never by `job-discovery`.
+- The same run keeps one folder: a later step of that run (`job-apply`) edits the files the run created, not "today's report".
 - Create the directories when missing.
 - Deduplicate inside a run's report by canonical URL; without one, use `source + company + title + location` and flag a possible duplicate.
 - Keep `runs/` and `reports/applications/` out of the report and out of `common.reportRepo`. Run folders (report plus per-job `fields.json`, `cover-letter.json`, `jd.txt` and the PDF) are published. `report-publish.sh` copies only `*.md`, `*.pdf`, `fields.json`, `cover-letter.json` and per-vacancy `jd.txt`, so hidden scratch helpers (`.step2.py`, `.q1.tsv`, `.DS_Store`, JSON/TSV dumps) are never pushed.
@@ -64,7 +64,6 @@ Translate `Daily Job Findings`; keep ` — YYYY-MM-DD HH:MM` (the run's start ti
 - Run summary
 - Matched jobs — one section per source, in `sources` order (LinkedIn first, then Indeed)
 - `Agency / third-party postings` — only with confirmed third-party postings that passed every other check
-- Feed-sourced jobs — only with matching feed hiring posts
 - `Submitted` — only when at least one application was submitted
 - `Blocked / needs your answer` — an independent section listing today's `help.json` questions, written even when no job table exists
 - Exception note — only on failure
@@ -243,7 +242,7 @@ A single top-level section, always immediately before the excluded table (sectio
 |---|---|---|---|---|---|---|---|---|---|---|
 
 - Heading: `Submitted` (translated in the report language).
-- Only matched rows whose application was submitted (`applyStatus: "submitted"` / `appliedOn` set, `Apply form` = `Submitted`); excluded, review and feed rows never appear here.
+- Only matched rows whose application was submitted (`applyStatus: "submitted"` / `appliedOn` set, `Apply form` = `Submitted`); excluded and review rows never appear here.
 - Same columns as Matched jobs. Number `#` from 1 across the whole section.
 - Order by `sources` order first (LinkedIn, then Indeed), then `common.sortBy`/`common.sortDirection`; ties keep the order they had in the matched table.
 - When an application is submitted, move the row out of its source section into this section and renumber the source section's `#`.
@@ -264,29 +263,7 @@ Only with at least one confirmed third-party posting that passed every active ch
 - Never infer full-time, on-site/hybrid or a seniority level from the poster type; read it from the posting. JD language is never a gate.
 - These rows count as matched in the summary, cross-day repeats and possible-duplicate checks.
 
-## 6. Feed-sourced jobs
-
-Only with at least one matching feed hiring post. Never write an empty section. `job-discovery` must preserve this section.
-
-- Only confirmed matches; non-matching hiring posts appear nowhere.
-- Following status is irrelevant.
-- Role and location are mandatory; conflicting stack, mode, employment type or seniority goes in Notes, never a drop. The post's language is never a drop reason.
-- Never infer company, role or location.
-
-```markdown
-| # | Company | Notes | Link | Title | Location | Matched keywords | Source |
-|---|---|---|---|---|---|---|---|
-| 1 | Example GmbH | From feed; hiring manager post | [Open](URL) | Senior Frontend Engineer | Berlin | Hybrid | 2h ago | React, TypeScript | LinkedIn Feed |
-```
-
-- `Source`: `LinkedIn Feed`.
-- `Matched keywords`: configured terms named; `None matched` when a stack is named but no term matches; `Not stated` when no stack.
-- `Notes`: start with `From feed`, then one verifiable fact.
-- `Link`: copied permalink or `Link unavailable`.
-- Deduplicate against matched, review and existing feed rows. One job = one section.
-- Renumber `#` after merging.
-
-## 6b. Needs registration / login
+## 6. Needs registration / login
 
 A dedicated section for vacancies whose only remaining obstacle is a portal account: registration, sign-in, SSO, or an email verification link. They are separated from ordinary blockers so the user can clear the account once and unlock every vacancy on that portal.
 
@@ -363,10 +340,6 @@ Only on a failed, interrupted or largely unusable run; always at the end. Cover 
 - Write `Not specified` for missing fields; never infer location, mode, type, date or company business.
 - Keep URLs exactly as found; never assemble one.
 - One job appears at most once in a report; a match and an exclusion never both count.
-- Feed jobs use post text only; never open external links to verify.
-- Feed jobs match on role + location only; other dimensions never exclude.
-- A non-matching feed hiring post appears nowhere, including the excluded table.
-- A feed job appears only in the feed section; do not duplicate a matched or review row.
 - The top-applicant marker is ordering metadata only; it never creates or removes a job.
 - Never output candidate-fit, salary or visa judgments.
 
@@ -391,9 +364,5 @@ With `common.dedupe.previousRunOnly` (`true` by default) no older run is read �
 - Use `MM-DD HH:MM` in markers so a repeat points at the exact run.
 
 ## 13. Update an existing report
-
-Only the current run's own file may be updated, and only by this run's later step (`job-apply`). Feed hiring posts belong to the separate feed pass. Never reopen or edit another run's report, and never merge two runs into one file.
-
-Keep existing entries and evidence inside that file. Preserve `Agency / third-party postings` and `Feed-sourced jobs` sections and their rows. Add or correct only with new evidence. Never silently rewrite an old conclusion; state the reason when new config changes a decision. When the header's time range becomes outdated, update that line.
 
 When a config change reclassifies a job (for example a previously excluded third-party posting now passes and belongs in `Agency / third-party postings`), move the row to the correct table, keep its evidence and counts consistent, and state the reason in Notes. Never leave the same job in two tables.

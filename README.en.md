@@ -27,7 +27,7 @@ First copy `job-hunter.config.example.json` to `job-hunter.config.json`, then cu
   - `common.reportRepo`: optional Git URL where the daily report is pushed after each run.
   - `common.reportExpiryHours`: default `0` (off). With `reportRepo` set, a pushed report is removed from that repo once its publishing commit is older than this many hours; expiry is armed per publish as a one-shot launchd job (`reportExpiryCheckMinutes` is ignored) and `common.reportExpiryMode` is `purge-history` (default: rewrite the branch to one empty root commit) or `delete-repo`. The local report is never deleted.
   - `common.preferredReportLanguage`: language of the daily report, e.g. `English`, `German`, `Chinese`; defaults to `English`.
-- `platforms.LinkedIn`: `enabled`, `premium` (order `You'd be a top applicant` matches first), `search.queryMode`, `feedReview` (with `enabled`, default `false` — the feed/comment pass is off), `feedJobs`.
+- `platforms.LinkedIn`: `enabled`, `premium`, `search.queryMode`.
 - `platforms.Indeed`: `enabled`, `domain`, and `search` — `queryMode` (`titles` by default, or `custom` with `queries`), `maxPagesPerQuery`, `lookbackHours`, `filters` (`date` / `employmentType` / `language` / `remote` / `quickApply`).
 
 Country, location and posting date define search scope only. Without `locations`, the scope is the whole configured country and the report groups matched rows by the cities shown on the vacancy pages. Vacancy filtering uses exactly job title, technical keywords from the CV's Frontend Development and Backend Development sections (at least `minMatches` distinct terms; generic supporting-only terms never count alone) and the configured work mode / employment type / seniority. The JD language is never a criterion.
@@ -83,7 +83,6 @@ Phase 2 is separate from daily LinkedIn discovery and never runs automatically.
 - `.opencode/skills/job-apply/SKILL.md` — application-form handling and submission.
 - `.opencode/skills/cover-letter/SKILL.md` — vacancy-specific cover-letter generation and PDF rendering.
 - `.opencode/skills/company-research/SKILL.md` — Phase 2: company research, role analysis and interview preparation.
-- `.opencode/skills/linkedin-feed-review/SKILL.md` and `linkedin-feed-jobs/SKILL.md` — optional LinkedIn feed workflows (disabled by default).
 - `.opencode/skills/report-cleanup/SKILL.md` — report cleanup and retention.
 
 The skills are capabilities used by the Primary Agent, not separate workflows you need to coordinate manually.

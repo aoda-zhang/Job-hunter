@@ -4,9 +4,6 @@
 #
 # LinkedIn job search: schedules.linkedinJobSearch.times[] / .timezone
 # Indeed (weekly phase):        schedules.indeedJobSearch.times[] / .timezone
-# LinkedIn feed review:         platforms.LinkedIn.feedReview.enabled (or feedJobs.enabled)
-#                               schedules.linkedinFeedReview.times[] / .timezone
-#                               disabled when both flags are false; empty times = no job
 # Report expiry:                common.reportExpiryHours
 #                               event-driven: report-publish.sh arms a one-shot
 #                               launchd job at publish + TTL (no polling timer)
@@ -17,8 +14,6 @@ REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 CONFIG="${JOB_HUNTER_CONFIG:-$REPO/job-hunter.config.json}"
 JOB_LABEL="ai.jobhunter.daily"
 JOB_PLIST="${JOB_HUNTER_PLIST:-$HOME/Library/LaunchAgents/${JOB_LABEL}.plist}"
-FEED_LABEL="ai.jobhunter.feedreview"
-FEED_PLIST="${JOB_HUNTER_FEED_PLIST:-$HOME/Library/LaunchAgents/${FEED_LABEL}.plist}"
 INDEED_LABEL="ai.jobhunter.indeed"
 INDEED_PLIST="${JOB_HUNTER_INDEED_PLIST:-$HOME/Library/LaunchAgents/${INDEED_LABEL}.plist}"
 EXPIRE_LABEL="ai.jobhunter.expire"
@@ -163,6 +158,11 @@ disable_job() {
   print -r -- "$message"
 }
 
+# Remove the LaunchAgent installed by older versions; no feed job is created.
+cleanup_legacy_feed_job() {
+  disable_job "ai.jobhunter.feedreview" "${JOB_HUNTER_FEED_PLIST:-$HOME/Library/LaunchAgents/ai.jobhunter.feedreview.plist}" "removed legacy LinkedIn feed LaunchAgent"
+}
+
 apply_job_search() {
   if [ "$(jq -r '(.schedules.linkedinJobSearch // null) != null' "$CONFIG")" != "true" ]; then
     disable_job "$JOB_LABEL" "$JOB_PLIST" "no schedules.linkedinJobSearch block; job search job disabled"
@@ -238,85 +238,6 @@ EOF
   fi
 
   print -r -- "job search job applied: ${(j:,:)TIMES} $(weekday_label) (${tz:-system time}), label $JOB_LABEL"
-}
-
-apply_feed_review() {
-  local feed_review feed_jobs
-  feed_review="$(jq -r '.platforms.LinkedIn.feedReview.enabled // false' "$CONFIG")"
-  feed_jobs="$(jq -r '.platforms.LinkedIn.feedJobs.enabled // false' "$CONFIG")"
-  if [ "$feed_review" != "true" ] && [ "$feed_jobs" != "true" ]; then
-    disable_job "$FEED_LABEL" "$FEED_PLIST" "feedReview.enabled and feedJobs.enabled are false; feed review job disabled"
-    return 0
-  fi
-  if [ "$(jq -r '(.schedules.linkedinFeedReview // null) != null' "$CONFIG")" != "true" ]; then
-    disable_job "$FEED_LABEL" "$FEED_PLIST" "no schedules.linkedinFeedReview block; feed review job disabled"
-    return 0
-  fi
-
-  local tz
-  tz="$(jq -r '.schedules.linkedinFeedReview.timezone // .schedules.linkedinJobSearch.timezone // empty' "$CONFIG")"
-  check_timezone "$tz" || return 1
-  read_times '.schedules.linkedinFeedReview.times' 'schedules.linkedinFeedReview.times' || return 1
-  read_weekdays '.schedules.linkedinFeedReview.weekdays' 'schedules.linkedinFeedReview.weekdays' || return 1
-
-  if [ "$DRY_RUN" = "1" ]; then
-    if [ ${#TIMES[@]} -eq 0 ]; then
-      print -r -- "feed review job: disabled (empty times), timezone=${tz:-system}, plist=$FEED_PLIST"
-    else
-      print -r -- "feed review job: times=${(j:,:)TIMES}, $(weekday_label), timezone=${tz:-system}, plist=$FEED_PLIST"
-    fi
-    return 0
-  fi
-
-  if [ ${#TIMES[@]} -eq 0 ]; then
-    disable_job "$FEED_LABEL" "$FEED_PLIST" "feed review times empty; $FEED_LABEL unloaded and plist removed"
-    return 0
-  fi
-
-  mkdir -p "$(dirname "$FEED_PLIST")"
-  {
-    cat <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
-  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key>
-  <string>$FEED_LABEL</string>
-  <key>ProgramArguments</key>
-  <array>
-    <string>/bin/zsh</string>
-    <string>$REPO/.opencode/scripts/feed-review-run.sh</string>
-  </array>
-  <key>WorkingDirectory</key>
-  <string>$REPO</string>
-  <key>StartCalendarInterval</key>
-  <array>
-EOF
-    emit_calendar_entries
-    cat <<EOF
-  </array>
-  <key>StandardOutPath</key>
-  <string>$HOME/Library/Logs/jobhunter-feed-review.launchd.log</string>
-  <key>StandardErrorPath</key>
-  <string>$HOME/Library/Logs/jobhunter-feed-review.launchd.err.log</string>
-</dict>
-</plist>
-EOF
-  } > "$FEED_PLIST"
-
-  if ! plutil -lint "$FEED_PLIST" >/dev/null 2>&1; then
-    print -u2 -- "generated plist is invalid: $FEED_PLIST"
-    return 1
-  fi
-
-  launchctl bootout "gui/$(id -u)/$FEED_LABEL" 2>/dev/null || true
-  if ! launchctl bootstrap "gui/$(id -u)" "$FEED_PLIST"; then
-    print -u2 -- "launchctl bootstrap failed for $FEED_PLIST"
-    return 1
-  fi
-
-  print -r -- "feed review job applied: ${(j:,:)TIMES} $(weekday_label) (${tz:-system time}), label $FEED_LABEL"
 }
 
 apply_indeed_search() {
@@ -433,6 +354,6 @@ apply_report_expiry() {
 rc=0
 apply_job_search || rc=1
 apply_indeed_search || rc=1
-apply_feed_review || rc=1
+cleanup_legacy_feed_job || rc=1
 apply_report_expiry || rc=1
 exit $rc

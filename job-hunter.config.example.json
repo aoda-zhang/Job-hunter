@@ -167,58 +167,6 @@
       "search": {
         "queryMode": "titles",
         "maxPagesPerQuery": 10
-      },
-      "feedReview": {
-        "enabled": false,
-        "lookbackHours": 24,
-        "maxPosts": 3,
-        "searchTopics": [
-          "frontend developer Germany",
-          "frontend engineer Germany",
-          "React developer Germany",
-          "TypeScript frontend Germany",
-          "Node.js fullstack developer Germany",
-          "fullstack JavaScript developer Germany"
-        ],
-        "maxQueries": 6,
-        "maxPagesPerQuery": 2,
-        "excludeTopics": [
-          "politics",
-          "jokes and memes",
-          "personal life",
-          "sports and entertainment",
-          "religion",
-          "war and conflict",
-          "crypto and hustle culture",
-          "ads, sponsored or promoted posts, and pure product marketing",
-          "pure link, article or video shares with no commentary",
-          "reposts with no added commentary",
-          "job ads, recruiter posts, and we are hiring / apply here posts",
-          "engagement bait such as Agree? or Thoughts? with no substance",
-          "pure announcements or low-effort posts with nothing to reply to"
-        ],
-        "replyLanguage": "auto"
-      },
-      "feedJobs": {
-        "enabled": false,
-        "lookbackHours": 24,
-        "searchKeywords": [
-          "hiring",
-          "we're hiring",
-          "we are hiring",
-          "open role",
-          "open position",
-          "job opening",
-          "looking for",
-          "join our team",
-          "vacancy",
-          "DM me"
-        ],
-        "maxQueries": 12,
-        "maxPagesPerQuery": 3,
-        "maxScreens": 6,
-        "locationTerms": [],
-        "includeRecentFeed": false
       }
     },
     "Indeed": {
@@ -255,17 +203,6 @@
         "15:00"
       ],
       "weekdays": [
-        5
-      ],
-      "timezone": "Asia/Shanghai"
-    },
-    "linkedinFeedReview": {
-      "times": [],
-      "weekdays": [
-        1,
-        2,
-        3,
-        4,
         5
       ],
       "timezone": "Asia/Shanghai"
