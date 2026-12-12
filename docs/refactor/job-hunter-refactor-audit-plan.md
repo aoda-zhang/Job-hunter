@@ -1255,6 +1255,20 @@ A PR is not ready to merge while any required item is FAIL or lacks evidence.
 - Non-goals: Do not change ranking weights, tier thresholds, model eligibility, retry counts or fallback order.
 - Acceptance: (1) On a clean startup with a stable model inventory, the default is pinned and every active model receives the correct rank label; (2) delayed checks with an unchanged inventory do not cause repeated reloads; (3) a later model inventory change refreshes the cache and reapplies the transform; (4) a fixture with an empty initial cache proves the first transform pass is not the final applied state.
 
+
+### JH-091 — Model ranking cache ignores changes to ranking inputs
+
+- Status: Confirmed cache-invalidation gap on current main; a provider metadata-change runtime fixture remains outstanding.
+- Evidence:
+  - `.opencode/plugins/auto-model-switch/index.ts` calculates ranking from each model's context limit, model ID/name, reasoning capability and output limit through `contextScore`, `codingScore` and `outputOf`.
+  - `refreshCache()` builds `cacheKey` only from `providerID/id`. If a provider refresh changes a model's context limit, name, reasoning capability or output limit without changing its ID, the key remains identical.
+  - When the key is identical, `refreshCache()` returns `false` before replacing `rankedCache`; `refreshAndReload()` then skips `ctx.model.reload()`.
+  - The plugin subscribes to `model.updated`, but that event still cannot refresh ranking when the model identifiers remain unchanged.
+- Risk: The displayed rank labels, pinned default and fallback ordering can remain based on stale model metadata after a provider refresh, even though the ranking inputs have changed.
+- Direction: Invalidate the cache using the actual ranking inputs (or a stable fingerprint of the relevant model metadata), then replace `rankedCache` and reload only when that fingerprint changes.
+- Non-goals: Do not reload on every poll when the ranking data is unchanged; do not change the ranking formula or provider inventory.
+- Acceptance: (1) Changing context limit with IDs unchanged recomputes rank and default; (2) changing name/reasoning/output metadata recomputes the relevant ranking/tie-break; (3) an unchanged inventory does not reload repeatedly; (4) fallback order matches the refreshed ranking.
+
 ## 8. Current implementation PR handling
 
 PR #18 (refactor(job-hunter): split apply skill and align execution policy) was created before this audit baseline existed and contains multiple concerns:
@@ -1275,6 +1289,7 @@ Keep PR #18 as Draft / not mergeable while this plan is reviewed. Treat it as a 
 ## 9. Change log
 
 | Date | Change |
+| 2026-12-12 | Inspected auto-model-switch cache invalidation: recorded JH-091 because the cache key includes only provider/model IDs while ranking also depends on context, name, reasoning capability and output limit; metadata-only updates therefore leave the ranked cache stale. Static source confirmation; provider-refresh fixtures remain outstanding. |
 | 2026-12-12 | Compared auto-model-switch startup ordering with the official OpenCode V2 model-transform lifecycle: recorded JH-090 because the transform first runs against an empty ranked cache, while the later initial cache fill does not trigger `ctx.model.reload()`; unchanged delayed checks then skip reload. Static control-flow confirmation; clean OpenCode runtime reproduction remains outstanding. |
 | 2026-12-12 | Rechecked the deterministic form filler against its no-guess policy: recorded JH-089 because an unmatched configured `SELECT` label falls back to option index 1 and is reported as filled without verifying the option text. Static source comparison; option-selection fixtures remain outstanding. |
 |---|---|
