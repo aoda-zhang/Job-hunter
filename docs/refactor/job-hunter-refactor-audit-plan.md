@@ -475,37 +475,35 @@ These areas were identified as needing further inspection. They are not declared
 |---|---|---|---|
 | JH-A01 | Discovery architecture | job-discovery/SKILL.md, references/step-1-collect.md, step-2-merge-filter.md, step-3-jd-review.md, platform references | In progress: JH-008, JH-009, JH-011, JH-012, JH-072 and JH-074 confirmed; continue checking stage ownership, conditional reference loading and source behavior |
 | JH-A02 | Cover Letter rules | cover-letter/SKILL.md, references/structure.md, p3-guidance.md, jd-analysis.md, fields.md, review.md, render scripts | In progress: JH-016 is confirmed on current main; JH-014, JH-015 and JH-017 apply only to the PR #14 diff; JH-076–JH-079 are confirmed on current main; complete remaining P1/P2/P4 and renderer/schema alignment checks |
-| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | In progress: JH-047 withdrawn (platform-isolated halt policy correction); JH-048, JH-049, JH-052, JH-053, JH-054, JH-055, JH-056, JH-059 through JH-064 confirmed; JH-065 is a conditional shared-lock constraint, not an active issue under the user's current schedule; JH-050 and JH-066 record the user's intentional rolling job-audit dedupe and manual catch-up workflow, not implementation defects; Potential JH-P01 (combined-run report preservation) requires reproduction; verify remaining phase isolation and failure paths |
+| JH-A03 | Scheduler and phases | daily-run.sh, apply-schedule.sh, opencode.json, primary agent, canonical skills and phase environment variables | In progress: JH-047 withdrawn; JH-048, JH-049 and JH-059–JH-064 confirmed; JH-P01 is superseded by JH-064; JH-065 is a conditional shared-lock constraint, not a current-workflow defect; JH-050 and JH-066 are user-confirmed behavior, not defects; continue remaining phase and failure-path review |
 | JH-A04 | Config schema | job-hunter.config.example.json, config readers, validators, scripts and docs | In progress: JH-010 account-policy mismatch, JH-019 stale / unsupported keys and JH-075 undefined `excludeWords` contract confirmed; complete the field-by-field inventory and active-consumer map |
 | JH-A05 | Deterministic form pipeline | form-scan.js, form-fill.js, shell wrappers and form references | In progress: JH-020, JH-021, JH-023–JH-046 and JH-071 confirmed; continue checking remaining outcome and report-integrity cases |
 | JH-A06 | Application audit and reports | job-index-and-audit.md, daily-report-format.md, audit/coverage/report scripts | In progress: preserve IDs, status semantics, report shape, dedupe and traceability; JH-068–JH-070 record publisher privacy-boundary and desktop-copy scope gaps |
 | JH-A07 | Feed workflows | LinkedIn feed skills, references, config switches, feed runner and scheduling | In progress: feed paths are disabled by default and isolated from normal job discovery; JH-067 confirms a stale `job-index.json` lookup in Feed Jobs; complete remaining enabled-path and report-ownership checks |
 | JH-A08 | Tests and observability | package scripts, CI workflows, fixtures, test files, run traces | In progress: only test-coverage-guard.sh exists with 16 coverage cases; scheduler, previous-run audit integrity, form pipeline, cover-letter validation and report privacy/copy-scope regression coverage remain outstanding (JH-051, JH-063, JH-082) |
-| JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | Confirm configured default agent exists and all entrypoints select the intended agent |
+| JH-A09 | Agent defaults and runtime | .opencode/opencode.json, agent files, scheduler CLI invocations | In progress: JH-P02 remains runtime-dependent; scheduled entrypoints explicitly select job-hunter, but interactive default-agent resolution requires the user's actual OpenCode runtime |
 | JH-A10 | Documentation and references | README variants, plugin docs, all Skill/Reference links and scripts | In progress: global platform-halt wording remains in all README variants (JH-049); stale config descriptions remain in translated READMEs (JH-019); JH-083 confirms broken plugin paths in `.opencode/plugins/README.md`; continue checking inline script/reference paths and cross-language parity |
 
-### Potential JH-P01 — source-specific scheduler sessions reuse one report folder
+### JH-P01 — source-specific scheduler sessions reuse one report folder
 
-- Status: Potential; report preservation behavior not yet reproduced.
+- Status: Superseded by JH-064; not a separate open finding. Its combined-run report-ownership concern is retained in JH-064, including the unverified runtime overwrite behavior.
 - Evidence:
   - `.opencode/scripts/daily-run.sh` defaults `JOB_HUNTER_PHASES` to `linkedin,indeed`; when both are enabled in one invocation, it creates one `JOB_HUNTER_RUN_STAMP` and reuses it for the LinkedIn cycle and the later Indeed cycle.
   - Both source-specific Discovery prompts target the same `reports/daily/YYYY-MM-DD/YYYY-MM-DD-HHMM/report.md` path.
   - `.opencode/scripts/apply-schedule.sh` normally installs separate launchd jobs with `JOB_HUNTER_PHASES=linkedin` and `JOB_HUNTER_PHASES=indeed`, so those scheduled invocations receive separate run stamps. The shared-folder concern applies to combined/manual wrapper invocations, not the normal separately scheduled jobs.
   - The report format defines one report containing source sections.
 - Risk: If the Indeed Discovery session treats the existing report as a new report and overwrites it, LinkedIn results and application updates could be lost. If it intentionally updates the same report, the current instructions should make that preservation contract explicit.
-- Required verification: Trace the report-writing path for a second source when `JOB_HUNTER_PHASES=linkedin,indeed` and `report.md` / `job-audit.md` already exist. Use a two-source fixture with LinkedIn rows and application outcomes already present, then run the Indeed Discovery update and assert that all LinkedIn rows, statuses, notes, audit entries and source order survive. Separately confirm the two launchd jobs use independent run folders.
-- Do not change the shared run stamp or report-writing behavior until this is reproduced and the intended report lifecycle is confirmed.
+- Remaining verification is tracked only under JH-064: reproduce the combined two-source run and verify that LinkedIn rows, statuses, notes, audit entries and source order survive the Indeed Discovery update. Do not maintain a duplicate acceptance path here.
 
-### Potential JH-P03 — simultaneous launchd source schedules may cause one source run to be rejected
+### JH-P03 — simultaneous launchd source schedules may cause one source run to be rejected
 
-- Status: Potential; no overlapping schedule has been reproduced.
+- Status: Superseded by JH-065 after the user's operating schedule clarification; not a current-workflow defect.
 - Evidence:
   - `.opencode/scripts/apply-schedule.sh` installs separate launchd jobs for LinkedIn and Indeed, each invoking `.opencode/scripts/daily-run.sh`.
   - `daily-run.sh` uses one shared `reports/runs/.daily-run.lock`; if another invocation is active, the new invocation exits with code 3 rather than waiting or queueing.
   - The schedule generator accepts independent times for the two jobs and does not visibly enforce a minimum gap between them.
 - Risk: If LinkedIn and Indeed are configured for the same or overlapping start times, one source may be rejected by the lock and not retried automatically.
-- Required verification: Generate a dry-run plist with both source schedules at the same time; confirm whether launchd can start both and whether the second job is reliably retried or is lost. Check staggered schedules and long-running first-source runs as well.
-- Do not remove the lock or allow concurrent browser sessions as a workaround. Any fix must preserve single-browser ownership and make skipped source execution observable/recoverable.
+- No implementation work is planned under the current operating schedule: LinkedIn and Indeed are not run concurrently, and Indeed runs once on weekends. Revisit only if the configured schedule or observed run duration changes. Preserve the single-browser lock.
 
 ### Potential JH-P02 — repository default agent is not present in the tracked agent directory
 
